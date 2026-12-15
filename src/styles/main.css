@@ -473,13 +473,6 @@ textarea:focus-visible {
 }
 
 /* Presets */
-.preset-header-tools {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
 .presets-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

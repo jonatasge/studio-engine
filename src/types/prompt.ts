@@ -83,7 +83,6 @@ export interface DirectionPreset {
   tagline: string;
   specBadge: string;
   imageUrl: string;
-  realImageUrl: string;
   values: {
     format: FormatId;
     mode: ShootingModeId;
