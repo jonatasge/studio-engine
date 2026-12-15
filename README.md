@@ -38,7 +38,7 @@ studio-engine/
 │   ├── services/
 │   │   └── storage.ts            # Persistência do rascunho atual e histórico dos últimos 10 prompts
 │   ├── styles/
-│   │   └── main.css              # Design system escuro editorial/técnico (#0A0A0A, #141414, #262626, #F5F5F5)
+│   │   └── main.css              # Design system Obsidian + AmberLux (max-width 1280px)
 │   ├── types/
 │   │   └── prompt.ts             # Contratos e tipos TypeScript estritos
 │   ├── ui/

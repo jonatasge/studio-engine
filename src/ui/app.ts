@@ -166,7 +166,7 @@ export class StudioEngineApp {
           </div>
 
           <div class="header-meta">
-            <span class="meta-pill"><span class="meta-dot"></span>Trava 100% Fidelidade</span>
+            <span class="meta-pill meta-pill-amber"><span class="meta-dot"></span>Trava 100% Fidelidade</span>
             <span class="meta-pill">100% Local · Offline</span>
           </div>
         </div>
