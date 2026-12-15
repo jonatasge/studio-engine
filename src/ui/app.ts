@@ -208,7 +208,13 @@ export class StudioEngineApp {
             <div class="field-group">
               <div class="field-label-row">
                 <label class="field-label" for="product-desc-input">Descrição Estrutural Exata do Produto</label>
-                <button type="button" class="inline-link-btn" id="clear-desc-btn">Limpar texto</button>
+                <button type="button" class="inline-link-btn" id="clear-desc-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
+                  </svg>
+                  <span>Limpar texto</span>
+                </button>
               </div>
               <textarea
                 id="product-desc-input"
@@ -251,7 +257,14 @@ export class StudioEngineApp {
                 <h2 class="panel-title">Parâmetros Individuais &amp; Combinação Ousada</h2>
               </div>
               <button type="button" class="randomize-btn" id="randomize-btn">
-                <span aria-hidden="true">🎲</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="3" />
+                  <circle cx="8.5" cy="8.5" r="1" fill="currentColor" stroke="none" />
+                  <circle cx="15.5" cy="8.5" r="1" fill="currentColor" stroke="none" />
+                  <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none" />
+                  <circle cx="8.5" cy="15.5" r="1" fill="currentColor" stroke="none" />
+                  <circle cx="15.5" cy="15.5" r="1" fill="currentColor" stroke="none" />
+                </svg>
                 <span>Sortear Direção Ousada</span>
               </button>
             </div>
@@ -358,19 +371,31 @@ export class StudioEngineApp {
               <span id="prompt-refs-count">0 referências travadas</span>
             </div>
 
-            <div class="primary-actions">
+            <div class="action-bar">
               <button type="button" class="copy-btn" id="copy-prompt-btn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg id="copy-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <rect x="9" y="9" width="13" height="13" rx="2" />
                   <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
                 </svg>
                 <span id="copy-btn-label">Copiar Prompt</span>
               </button>
 
-              <div class="secondary-actions">
-                <button type="button" class="secondary-btn" id="save-history-btn">+ Salvar Snapshot</button>
-                <button type="button" class="secondary-btn" id="reset-direction-btn">Resetar Direção</button>
-              </div>
+              <button type="button" class="secondary-btn" id="save-history-btn" title="Salvar snapshot no histórico local">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                  <polyline points="17 21 17 13 7 13 7 21" />
+                  <polyline points="7 3 7 8 15 8" />
+                </svg>
+                <span>Salvar</span>
+              </button>
+
+              <button type="button" class="secondary-btn" id="reset-direction-btn" title="Resetar direção fotográfica">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
+                <span>Resetar</span>
+              </button>
             </div>
           </article>
 
@@ -381,7 +406,16 @@ export class StudioEngineApp {
                 <span class="panel-kicker">05 // Histórico Local</span>
                 <h2 class="panel-title">Últimos ${MAX_HISTORY_ITEMS} Prompts</h2>
               </div>
-              <button type="button" class="inline-link-btn" id="clear-history-btn">Limpar tudo</button>
+              <button type="button" class="inline-link-btn" id="clear-history-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="3 6 5 6 21 6" />
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                  <path d="M10 11v6" />
+                  <path d="M14 11v6" />
+                  <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                </svg>
+                <span>Limpar tudo</span>
+              </button>
             </div>
 
             <div class="history-list" id="history-list"></div>
@@ -754,7 +788,7 @@ export class StudioEngineApp {
     if (this.history.length === 0) {
       listEl.innerHTML = `
         <div class="history-empty">
-          Nenhum prompt salvo ainda. Clique em <strong>Copiar Prompt</strong> ou <strong>+ Salvar Snapshot</strong> para guardar até ${MAX_HISTORY_ITEMS} direções localmente.
+          Nenhum prompt salvo ainda. Clique em <strong>Copiar Prompt</strong> ou <strong>Salvar</strong> para guardar até ${MAX_HISTORY_ITEMS} direções localmente.
         </div>
       `;
       return;
@@ -775,9 +809,31 @@ export class StudioEngineApp {
             <div class="history-summary">${escapeHtml(entry.summary)}</div>
             <div class="history-snippet">${escapeHtml(entry.prompt)}</div>
             <div class="history-actions">
-              <button type="button" class="history-btn is-primary" data-history-action="load" data-history-id="${entry.id}">Reutilizar</button>
-              <button type="button" class="history-btn" data-history-action="copy" data-history-id="${entry.id}">${isCopied ? 'Copiado!' : 'Copiar'}</button>
-              <button type="button" class="history-btn is-danger" data-history-action="delete" data-history-id="${entry.id}" aria-label="Remover do histórico">Remover</button>
+              <button type="button" class="history-btn is-primary" data-history-action="load" data-history-id="${entry.id}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
+                <span>Reutilizar</span>
+              </button>
+              <button type="button" class="history-btn" data-history-action="copy" data-history-id="${entry.id}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  ${
+                    isCopied
+                      ? '<polyline points="20 6 9 17 4 12" />'
+                      : '<rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />'
+                  }
+                </svg>
+                <span>${isCopied ? 'Copiado!' : 'Copiar'}</span>
+              </button>
+              <button type="button" class="history-btn is-danger" data-history-action="delete" data-history-id="${entry.id}" aria-label="Remover do histórico">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="3 6 5 6 21 6" />
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                  <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                </svg>
+                <span>Remover</span>
+              </button>
             </div>
           </div>
         `;
@@ -788,10 +844,14 @@ export class StudioEngineApp {
   private showCopyFeedback(): void {
     const copyBtn = this.root.querySelector<HTMLButtonElement>('#copy-prompt-btn');
     const copyLabel = this.root.querySelector<HTMLElement>('#copy-btn-label');
+    const copyIcon = this.root.querySelector<SVGSVGElement>('#copy-btn-icon');
     if (!copyBtn || !copyLabel) return;
 
     copyBtn.classList.add('is-copied');
     copyLabel.textContent = 'Copiado!';
+    if (copyIcon) {
+      copyIcon.innerHTML = '<polyline points="20 6 9 17 4 12" />';
+    }
 
     if (this.copyTimer !== null) {
       window.clearTimeout(this.copyTimer);
@@ -799,6 +859,10 @@ export class StudioEngineApp {
     this.copyTimer = window.setTimeout(() => {
       copyBtn.classList.remove('is-copied');
       copyLabel.textContent = 'Copiar Prompt';
+      if (copyIcon) {
+        copyIcon.innerHTML =
+          '<rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />';
+      }
     }, 1800);
   }
 
