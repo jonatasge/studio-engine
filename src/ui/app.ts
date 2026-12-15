@@ -112,6 +112,8 @@ export class StudioEngineApp {
   private flashTimer: number | null = null;
   private copiedHistoryId: string | null = null;
   private historyCopyTimer: number | null = null;
+  private activeModalEntryId: string | null = null;
+  private modalCopyTimer: number | null = null;
 
   constructor(root: HTMLElement) {
     this.root = root;
@@ -457,6 +459,55 @@ export class StudioEngineApp {
         <span>STUDIO ENGINE // PROMPT DIRECTOR</span>
         <span>Execução 100% local no navegador · Histórico salvo em localStorage</span>
       </footer>
+
+      <div class="modal-backdrop" id="history-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-card">
+          <div class="modal-header">
+            <div>
+              <span class="panel-kicker" id="modal-kicker">Histórico // Visualização Completa</span>
+              <h3 class="modal-title" id="modal-title">Prompt Salvo</h3>
+              <div class="modal-meta" id="modal-meta"></div>
+            </div>
+            <button type="button" class="modal-close-btn" id="modal-close-btn" aria-label="Fechar modal">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="modal-summary" id="modal-summary"></div>
+          <div class="modal-prompt-box" id="modal-prompt-content"></div>
+
+          <div class="modal-footer">
+            <span class="modal-stats" id="modal-stats"></span>
+            <div class="modal-actions">
+              <button type="button" class="copy-btn modal-copy-btn" id="modal-copy-btn">
+                <svg id="modal-copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <span id="modal-copy-label">Copiar Prompt</span>
+              </button>
+              <button type="button" class="secondary-btn" id="modal-load-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
+                <span>Reutilizar</span>
+              </button>
+              <button type="button" class="secondary-btn modal-delete-btn" id="modal-delete-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="3 6 5 6 21 6" />
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                  <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                </svg>
+                <span>Remover</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     `;
   }
 
@@ -598,42 +649,202 @@ export class StudioEngineApp {
     });
 
     historyList?.addEventListener('click', async (event) => {
-      const target = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>(
+      const targetBtn = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>(
         'button[data-history-action]'
       );
-      if (!target) return;
-      const action = target.dataset.historyAction;
-      const entryId = target.dataset.historyId;
-      if (!action || !entryId) return;
 
-      const entry = this.history.find((item) => item.id === entryId);
-      if (!entry) return;
+      if (targetBtn) {
+        const action = targetBtn.dataset.historyAction;
+        const entryId = targetBtn.dataset.historyId;
+        if (!action || !entryId) return;
 
-      if (action === 'load') {
-        this.state = {
-          ...entry.state,
-          references: [...entry.state.references],
-        };
-        this.persistAndSync(true);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else if (action === 'copy') {
-        const ok = await copyTextToClipboard(entry.prompt);
-        if (ok) {
-          this.copiedHistoryId = entry.id;
-          this.renderHistory();
-          if (this.historyCopyTimer !== null) {
-            window.clearTimeout(this.historyCopyTimer);
-          }
-          this.historyCopyTimer = window.setTimeout(() => {
-            this.copiedHistoryId = null;
+        const entry = this.history.find((item) => item.id === entryId);
+        if (!entry) return;
+
+        if (action === 'load') {
+          this.loadHistoryEntry(entry);
+        } else if (action === 'copy') {
+          const ok = await copyTextToClipboard(entry.prompt);
+          if (ok) {
+            this.copiedHistoryId = entry.id;
             this.renderHistory();
-          }, 1600);
+            if (this.historyCopyTimer !== null) {
+              window.clearTimeout(this.historyCopyTimer);
+            }
+            this.historyCopyTimer = window.setTimeout(() => {
+              this.copiedHistoryId = null;
+              this.renderHistory();
+            }, 1600);
+          }
+        } else if (action === 'delete') {
+          this.history = deleteHistoryEntry(entry.id, this.history);
+          if (this.activeModalEntryId === entry.id) {
+            this.closeHistoryModal();
+          }
+          this.renderHistory();
         }
-      } else if (action === 'delete') {
-        this.history = deleteHistoryEntry(entry.id, this.history);
-        this.renderHistory();
+        return;
+      }
+
+      const itemCard = (event.target as HTMLElement | null)?.closest<HTMLElement>(
+        '.history-item[data-entry-id]'
+      );
+      if (!itemCard) return;
+      const entryId = itemCard.dataset.entryId;
+      if (!entryId) return;
+      const entry = this.history.find((item) => item.id === entryId);
+      if (entry) {
+        this.openHistoryModal(entry);
       }
     });
+
+    historyList?.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      const target = event.target as HTMLElement | null;
+      if (!target || !target.classList.contains('history-item')) return;
+      event.preventDefault();
+      const entryId = target.dataset.entryId;
+      const entry = this.history.find((item) => item.id === entryId);
+      if (entry) {
+        this.openHistoryModal(entry);
+      }
+    });
+
+    const modalBackdrop = this.root.querySelector<HTMLElement>('#history-modal');
+    const modalCloseBtn = this.root.querySelector<HTMLButtonElement>('#modal-close-btn');
+    const modalCopyBtn = this.root.querySelector<HTMLButtonElement>('#modal-copy-btn');
+    const modalLoadBtn = this.root.querySelector<HTMLButtonElement>('#modal-load-btn');
+    const modalDeleteBtn = this.root.querySelector<HTMLButtonElement>('#modal-delete-btn');
+
+    modalCloseBtn?.addEventListener('click', () => this.closeHistoryModal());
+
+    modalBackdrop?.addEventListener('click', (event) => {
+      if (event.target === modalBackdrop) {
+        this.closeHistoryModal();
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && this.activeModalEntryId !== null) {
+        this.closeHistoryModal();
+      }
+    });
+
+    modalCopyBtn?.addEventListener('click', async () => {
+      const entry = this.history.find((item) => item.id === this.activeModalEntryId);
+      if (!entry) return;
+      const ok = await copyTextToClipboard(entry.prompt);
+      if (ok) {
+        this.showModalCopyFeedback();
+      }
+    });
+
+    modalLoadBtn?.addEventListener('click', () => {
+      const entry = this.history.find((item) => item.id === this.activeModalEntryId);
+      if (!entry) return;
+      this.closeHistoryModal();
+      this.loadHistoryEntry(entry);
+    });
+
+    modalDeleteBtn?.addEventListener('click', () => {
+      if (!this.activeModalEntryId) return;
+      this.history = deleteHistoryEntry(this.activeModalEntryId, this.history);
+      this.closeHistoryModal();
+      this.renderHistory();
+    });
+  }
+
+  private loadHistoryEntry(entry: HistoryEntry): void {
+    this.state = {
+      ...entry.state,
+      references: [...entry.state.references],
+    };
+    this.persistAndSync(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  private openHistoryModal(entry: HistoryEntry): void {
+    const modal = this.root.querySelector<HTMLElement>('#history-modal');
+    const titleEl = this.root.querySelector<HTMLElement>('#modal-title');
+    const metaEl = this.root.querySelector<HTMLElement>('#modal-meta');
+    const summaryEl = this.root.querySelector<HTMLElement>('#modal-summary');
+    const contentEl = this.root.querySelector<HTMLElement>('#modal-prompt-content');
+    const statsEl = this.root.querySelector<HTMLElement>('#modal-stats');
+    const copyBtn = this.root.querySelector<HTMLButtonElement>('#modal-copy-btn');
+    const copyLabel = this.root.querySelector<HTMLElement>('#modal-copy-label');
+    const copyIcon = this.root.querySelector<SVGSVGElement>('#modal-copy-icon');
+
+    if (!modal) return;
+    this.activeModalEntryId = entry.id;
+
+    if (titleEl) {
+      titleEl.textContent = entry.brandLabel;
+    }
+    if (metaEl) {
+      const modelLabel =
+        entry.state.targetModel === 'gemini-nano-banana'
+          ? 'Nano Banana / Gemini'
+          : 'Geral (Qualquer IA)';
+      metaEl.innerHTML = `
+        <span class="history-cat">${escapeHtml(entry.categoryLabel)}</span>
+        <span class="history-cat">${escapeHtml(modelLabel)}</span>
+        <span class="history-time">${escapeHtml(formatTimestamp(entry.createdAt))}</span>
+      `;
+    }
+    if (summaryEl) {
+      summaryEl.textContent = entry.summary;
+    }
+    if (contentEl) {
+      contentEl.innerHTML = formatPromptWithHighlight(entry.prompt);
+      contentEl.scrollTop = 0;
+    }
+    if (statsEl) {
+      const words = entry.prompt.trim().split(/\s+/).filter(Boolean).length;
+      statsEl.textContent = `${words} palavras · ${entry.prompt.length} caracteres`;
+    }
+    if (copyBtn && copyLabel && copyIcon) {
+      copyBtn.classList.remove('is-copied');
+      copyLabel.textContent = 'Copiar Prompt';
+      copyIcon.innerHTML =
+        '<rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />';
+    }
+
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  private closeHistoryModal(): void {
+    const modal = this.root.querySelector<HTMLElement>('#history-modal');
+    if (modal) {
+      modal.hidden = true;
+    }
+    this.activeModalEntryId = null;
+    document.body.style.overflow = '';
+  }
+
+  private showModalCopyFeedback(): void {
+    const copyBtn = this.root.querySelector<HTMLButtonElement>('#modal-copy-btn');
+    const copyLabel = this.root.querySelector<HTMLElement>('#modal-copy-label');
+    const copyIcon = this.root.querySelector<SVGSVGElement>('#modal-copy-icon');
+    if (!copyBtn || !copyLabel) return;
+
+    copyBtn.classList.add('is-copied');
+    copyLabel.textContent = 'Copiado!';
+    if (copyIcon) {
+      copyIcon.innerHTML = '<polyline points="20 6 9 17 4 12" />';
+    }
+
+    if (this.modalCopyTimer !== null) {
+      window.clearTimeout(this.modalCopyTimer);
+    }
+    this.modalCopyTimer = window.setTimeout(() => {
+      copyBtn.classList.remove('is-copied');
+      copyLabel.textContent = 'Copiar Prompt';
+      if (copyIcon) {
+        copyIcon.innerHTML =
+          '<rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />';
+      }
+    }, 1800);
   }
 
   private applyChipSelection(group: string, value: string): void {
@@ -853,7 +1064,7 @@ export class StudioEngineApp {
       .map((entry) => {
         const isCopied = this.copiedHistoryId === entry.id;
         return `
-          <div class="history-item">
+          <div class="history-item" data-entry-id="${entry.id}" role="button" tabindex="0" title="Clique para visualizar o prompt completo">
             <div class="history-item-top">
               <div class="history-item-meta">
                 <span class="history-brand">${escapeHtml(entry.brandLabel)}</span>
