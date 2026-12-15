@@ -1,10 +1,11 @@
 import {
+  ANGLE_OPTIONS,
   ATTITUDE_OPTIONS,
-  CAMERA_OPTIONS,
   DEFAULT_STATE,
   DIRECTION_PRESETS,
   FILM_OPTIONS,
   FORMAT_OPTIONS,
+  LENS_OPTIONS,
   LIGHTING_OPTIONS,
   MODE_OPTIONS,
   PRODUCT_CATEGORIES,
@@ -46,7 +47,7 @@ export function sanitizeState(raw: unknown): PromptDirectorState {
     return { ...DEFAULT_STATE, references: [...DEFAULT_STATE.references] };
   }
 
-  const candidate = raw as Partial<PromptDirectorState>;
+  const candidate = raw as Partial<PromptDirectorState> & { camera?: unknown };
   const validRefs: ReferenceTypeId[] = Array.isArray(candidate.references)
     ? candidate.references.filter((r): r is ReferenceTypeId =>
         isValidId(REFERENCE_TYPES, r)
@@ -59,6 +60,22 @@ export function sanitizeState(raw: unknown): PromptDirectorState {
       : isValidId(DIRECTION_PRESETS, candidate.activePreset)
         ? candidate.activePreset
         : DEFAULT_STATE.activePreset;
+
+  // Seamless migration for legacy saved drafts/history that stored a single `camera` field
+  const legacyCamera = candidate.camera;
+  const resolvedLens = isValidId(LENS_OPTIONS, candidate.lens)
+    ? candidate.lens
+    : isValidId(LENS_OPTIONS, legacyCamera)
+      ? legacyCamera
+      : legacyCamera === 'zenital-flat-lay'
+        ? '85mm-retrato'
+        : DEFAULT_STATE.lens;
+
+  const resolvedAngle = isValidId(ANGLE_OPTIONS, candidate.angle)
+    ? candidate.angle
+    : isValidId(ANGLE_OPTIONS, legacyCamera)
+      ? legacyCamera
+      : DEFAULT_STATE.angle;
 
   return {
     brandName: typeof candidate.brandName === 'string' ? candidate.brandName : DEFAULT_STATE.brandName,
@@ -83,9 +100,8 @@ export function sanitizeState(raw: unknown): PromptDirectorState {
     lighting: isValidId(LIGHTING_OPTIONS, candidate.lighting)
       ? candidate.lighting
       : DEFAULT_STATE.lighting,
-    camera: isValidId(CAMERA_OPTIONS, candidate.camera)
-      ? candidate.camera
-      : DEFAULT_STATE.camera,
+    lens: resolvedLens,
+    angle: resolvedAngle,
     film: isValidId(FILM_OPTIONS, candidate.film)
       ? candidate.film
       : DEFAULT_STATE.film,

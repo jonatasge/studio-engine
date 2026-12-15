@@ -1,10 +1,11 @@
 import {
+  ANGLE_OPTIONS,
   ATTITUDE_OPTIONS,
-  CAMERA_OPTIONS,
   DEFAULT_STATE,
   DIRECTION_PRESETS,
   FILM_OPTIONS,
   FORMAT_OPTIONS,
+  LENS_OPTIONS,
   LIGHTING_OPTIONS,
   MODE_OPTIONS,
   OPTION_PLACEHOLDER_IMAGE,
@@ -29,11 +30,12 @@ import {
 } from '../services/storage';
 import type {
   AttitudeId,
-  CameraLensId,
+  CameraAngleId,
   CatalogOption,
   FilmStockId,
   FormatId,
   HistoryEntry,
+  LensId,
   LightingId,
   PresetId,
   ProductCategoryId,
@@ -428,9 +430,16 @@ export class StudioEngineApp {
               </div>
 
               <div class="selector-block">
-                <span class="field-label">Câmera e Lente</span>
+                <span class="field-label">Lente / Óptica</span>
                 <div class="option-cards-grid">
-                  ${this.renderOptionCardsHtml('camera', CAMERA_OPTIONS)}
+                  ${this.renderOptionCardsHtml('lens', LENS_OPTIONS)}
+                </div>
+              </div>
+
+              <div class="selector-block">
+                <span class="field-label">Ângulo de Câmera</span>
+                <div class="option-cards-grid">
+                  ${this.renderOptionCardsHtml('angle', ANGLE_OPTIONS)}
                 </div>
               </div>
 
@@ -1012,7 +1021,8 @@ export class StudioEngineApp {
       mode: preset.values.mode,
       scenario: preset.values.scenario,
       lighting: preset.values.lighting,
-      camera: preset.values.camera,
+      lens: preset.values.lens,
+      angle: preset.values.angle,
       film: preset.values.film,
       attitude: preset.values.attitude,
     };
@@ -1085,7 +1095,8 @@ export class StudioEngineApp {
       mode: { label: 'Modo', list: MODE_OPTIONS },
       scenario: { label: 'Cenário', list: SCENARIO_OPTIONS },
       lighting: { label: 'Iluminação', list: LIGHTING_OPTIONS },
-      camera: { label: 'Câmera e Lente', list: CAMERA_OPTIONS },
+      lens: { label: 'Lente / Óptica', list: LENS_OPTIONS },
+      angle: { label: 'Ângulo de Câmera', list: ANGLE_OPTIONS },
       film: { label: 'Película / Acabamento', list: FILM_OPTIONS },
       attitude: { label: 'Atitude / Ação', list: ATTITUDE_OPTIONS },
     };
@@ -1256,8 +1267,11 @@ export class StudioEngineApp {
       case 'lighting':
         this.state.lighting = value as LightingId;
         break;
-      case 'camera':
-        this.state.camera = value as CameraLensId;
+      case 'lens':
+        this.state.lens = value as LensId;
+        break;
+      case 'angle':
+        this.state.angle = value as CameraAngleId;
         break;
       case 'film':
         this.state.film = value as FilmStockId;
@@ -1332,7 +1346,8 @@ export class StudioEngineApp {
       mode: this.state.mode,
       scenario: this.state.scenario,
       lighting: this.state.lighting,
-      camera: this.state.camera,
+      lens: this.state.lens,
+      angle: this.state.angle,
       film: this.state.film,
       attitude: this.state.attitude,
     };
@@ -1408,7 +1423,8 @@ export class StudioEngineApp {
       const format = findOption(FORMAT_OPTIONS, this.state.format);
       const mode = findOption(MODE_OPTIONS, this.state.mode);
       const lighting = findOption(LIGHTING_OPTIONS, this.state.lighting);
-      const camera = findOption(CAMERA_OPTIONS, this.state.camera);
+      const lens = findOption(LENS_OPTIONS, this.state.lens);
+      const angle = findOption(ANGLE_OPTIONS, this.state.angle);
       const film = findOption(FILM_OPTIONS, this.state.film);
       const preset = findPreset(this.state.activePreset);
 
@@ -1417,7 +1433,8 @@ export class StudioEngineApp {
         `<span class="spec-chip">${escapeHtml(format.shortLabel ?? format.label)}</span>`,
         `<span class="spec-chip">${escapeHtml(mode.shortLabel ?? mode.label)}</span>`,
         `<span class="spec-chip">${escapeHtml(lighting.shortLabel ?? lighting.label)}</span>`,
-        `<span class="spec-chip">${escapeHtml(camera.shortLabel ?? camera.label)}</span>`,
+        `<span class="spec-chip">${escapeHtml(lens.shortLabel ?? lens.label)}</span>`,
+        `<span class="spec-chip">${escapeHtml(angle.shortLabel ?? angle.label)}</span>`,
         `<span class="spec-chip">${escapeHtml(film.shortLabel ?? film.label)}</span>`,
       ].filter(Boolean);
 

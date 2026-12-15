@@ -1,9 +1,10 @@
 import {
+  ANGLE_OPTIONS,
   ATTITUDE_OPTIONS,
-  CAMERA_OPTIONS,
   CATEGORY_GROUNDING,
   FILM_OPTIONS,
   FORMAT_OPTIONS,
+  LENS_OPTIONS,
   LIGHTING_OPTIONS,
   MODE_OPTIONS,
   PRODUCT_CATEGORIES,
@@ -158,7 +159,8 @@ function buildDirectionBlock(state: PromptDirectorState): string {
   const mode = findOption(MODE_OPTIONS, state.mode);
   const scenarioText = resolveScenarioForLighting(state.scenario, state.lighting, isEn);
   const lighting = findOption(LIGHTING_OPTIONS, state.lighting);
-  const camera = findOption(CAMERA_OPTIONS, state.camera);
+  const lens = findOption(LENS_OPTIONS, state.lens);
+  const angle = findOption(ANGLE_OPTIONS, state.angle);
   const film = findOption(FILM_OPTIONS, state.film);
   const attitude = findOption(ATTITUDE_OPTIONS, state.attitude);
 
@@ -168,9 +170,8 @@ function buildDirectionBlock(state: PromptDirectorState): string {
     lines.push(`[DIRECTION] ${format.promptEn}. ${mode.promptEn}.`);
     lines.push(`Set: ${scenarioText}.`);
     lines.push(`Lighting: ${lighting.promptEn}.`);
-    lines.push(
-      `Camera & Optics: ${camera.promptEn}${preset ? `; ${preset.directiveEn}` : ''}.`
-    );
+    lines.push(`Lens & Optics: ${lens.promptEn}${preset ? `; ${preset.directiveEn}` : ''}.`);
+    lines.push(`Camera Angle: ${angle.promptEn}.`);
     lines.push(`Film/Finish: ${film.promptEn}.`);
     if (state.mode === 'com-modelo') {
       lines.push(`Subject Action: ${attitude.promptEn}.`);
@@ -182,9 +183,8 @@ function buildDirectionBlock(state: PromptDirectorState): string {
     lines.push(`[DIREÇÃO] ${format.promptPt}. ${mode.promptPt}.`);
     lines.push(`Cenário: ${scenarioText}.`);
     lines.push(`Iluminação: ${lighting.promptPt}.`);
-    lines.push(
-      `Câmera & Óptica: ${camera.promptPt}${preset ? `; ${preset.directivePt}` : ''}.`
-    );
+    lines.push(`Lente & Óptica: ${lens.promptPt}${preset ? `; ${preset.directivePt}` : ''}.`);
+    lines.push(`Ângulo de Câmera: ${angle.promptPt}.`);
     lines.push(`Película/Acabamento: ${film.promptPt}.`);
     if (state.mode === 'com-modelo') {
       lines.push(`Atitude/Ação: ${attitude.promptPt}.`);
@@ -231,14 +231,16 @@ export function buildPrompt(state: PromptDirectorState): string {
 export function buildDirectionSummary(state: PromptDirectorState): string {
   const preset = findPreset(state.activePreset);
   const lighting = findOption(LIGHTING_OPTIONS, state.lighting);
-  const camera = findOption(CAMERA_OPTIONS, state.camera);
+  const lens = findOption(LENS_OPTIONS, state.lens);
+  const angle = findOption(ANGLE_OPTIONS, state.angle);
   const film = findOption(FILM_OPTIONS, state.film);
 
   const specs = [
     lighting.shortLabel ?? lighting.label,
-    camera.shortLabel ?? camera.label,
+    lens.shortLabel ?? lens.label,
+    angle.id !== 'nivel-olhos' ? (angle.shortLabel ?? angle.label) : '',
     film.shortLabel ?? film.label,
-  ];
+  ].filter(Boolean);
 
   return preset ? `${preset.label} · ${specs.join(' · ')}` : specs.join(' · ');
 }

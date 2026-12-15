@@ -54,6 +54,23 @@ describe('storage service', () => {
     expect(loaded).toEqual(custom);
   });
 
+  it('migrates legacy camera field into separate lens and angle fields safely', () => {
+    const storage = createMemoryStorage();
+    storage.setItem(
+      'studio-engine:draft:v1',
+      JSON.stringify({
+        ...DEFAULT_STATE,
+        lens: undefined,
+        angle: undefined,
+        camera: 'zenital-flat-lay',
+      })
+    );
+
+    const loaded = loadDraftState(storage);
+    expect(loaded.angle).toBe('zenital-flat-lay');
+    expect(loaded.lens).toBe('85mm-retrato');
+  });
+
   it('returns default state when localStorage has corrupted JSON', () => {
     const storage = createMemoryStorage();
     storage.setItem('studio-engine:draft:v1', '{broken-json');

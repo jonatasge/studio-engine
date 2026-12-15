@@ -34,23 +34,24 @@ describe('randomizeBoldDirection', () => {
     expect(next.language).toBe(input.language);
   });
 
-  it('changes scenario, lighting, camera, film, format, and attitude away from the immediately previous roll', () => {
-    const next = randomizeBoldDirection(DEFAULT_STATE, createSequenceRng([0.2, 0.3, 0.5, 0.6, 0.4, 0.8, 0.1]));
+  it('changes scenario, lighting, lens, angle, film, format, and attitude away from the immediately previous roll', () => {
+    const next = randomizeBoldDirection(DEFAULT_STATE, createSequenceRng([0.2, 0.3, 0.5, 0.6, 0.4, 0.7, 0.8, 0.1]));
 
     expect(next.format).not.toBe(DEFAULT_STATE.format);
     expect(next.scenario).not.toBe(DEFAULT_STATE.scenario);
     expect(next.lighting).not.toBe(DEFAULT_STATE.lighting);
-    expect(next.camera).not.toBe(DEFAULT_STATE.camera);
+    expect(next.lens).not.toBe(DEFAULT_STATE.lens);
+    expect(next.angle).not.toBe(DEFAULT_STATE.angle);
     expect(next.film).not.toBe(DEFAULT_STATE.film);
     expect(next.attitude).not.toBe(DEFAULT_STATE.attitude);
   });
 
-  it('never pairs ecommerce-still format or zenital flat-lay with com-modelo mode', () => {
+  it('never pairs ecommerce-still format or zenital flat-lay angle with com-modelo mode', () => {
     for (let i = 0; i < 40; i += 1) {
       const state = randomizeBoldDirection(DEFAULT_STATE, createSequenceRng([0.05, (i * 0.17) % 1, (i * 0.31) % 1]));
       expect(state.mode).toBe('com-modelo');
       expect(state.format).not.toBe('ecommerce-still');
-      expect(state.camera).not.toBe('zenital-flat-lay');
+      expect(state.angle).not.toBe('zenital-flat-lay');
     }
   });
 

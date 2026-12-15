@@ -30,13 +30,17 @@ export type LightingId =
   | 'estudio-negative-fill'
   | 'contraluz-dramatica';
 
-export type CameraLensId =
+export type LensId =
   | '24-28mm-proxima'
   | '35mm-editorial'
   | '50mm-anamorfica'
   | '85mm-retrato'
-  | 'macro-detalhes'
+  | 'macro-detalhes';
+
+export type CameraAngleId =
+  | 'nivel-olhos'
   | 'contra-plongee-extremo'
+  | 'plongee-alto'
   | 'zenital-flat-lay'
   | 'angulo-holandes';
 
@@ -89,7 +93,8 @@ export interface DirectionPreset {
     mode: ShootingModeId;
     scenario: ScenarioId;
     lighting: LightingId;
-    camera: CameraLensId;
+    lens: LensId;
+    angle: CameraAngleId;
     film: FilmStockId;
     attitude: AttitudeId;
   };
@@ -107,7 +112,8 @@ export interface PromptDirectorState {
   mode: ShootingModeId;
   scenario: ScenarioId;
   lighting: LightingId;
-  camera: CameraLensId;
+  lens: LensId;
+  angle: CameraAngleId;
   film: FilmStockId;
   attitude: AttitudeId;
   antiAiLock: boolean;

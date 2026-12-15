@@ -1,10 +1,11 @@
 import type {
   AttitudeId,
-  CameraLensId,
+  CameraAngleId,
   CatalogOption,
   DirectionPreset,
   FilmStockId,
   FormatId,
+  LensId,
   LightingId,
   PresetId,
   ProductCategoryId,
@@ -373,7 +374,7 @@ export const LIGHTING_OPTIONS: readonly CatalogOption<LightingId>[] = [
   },
 ];
 
-export const CAMERA_OPTIONS: readonly CatalogOption<CameraLensId>[] = [
+export const LENS_OPTIONS: readonly CatalogOption<LensId>[] = [
   {
     id: '24-28mm-proxima',
     label: '24mm / 28mm próxima (distorção crua)',
@@ -408,11 +409,22 @@ export const CAMERA_OPTIONS: readonly CatalogOption<CameraLensId>[] = [
   },
   {
     id: 'macro-detalhes',
-    label: 'Macro (detalhes / materiais)',
-    shortLabel: 'Macro detalhes',
+    label: 'Macro 100mm (detalhes / materiais)',
+    shortLabel: 'Macro 100mm',
     imageUrl: OPTION_PLACEHOLDER_IMAGE,
     promptPt: 'Lente macro 100mm em f/8, close-up fechado destacando costuras, escovado, gravações, trama e micro-relevo físico',
     promptEn: '100mm macro lens at f/8, tight close-up resolving stitching, brushed grain, engravings, weave, and physical micro-relief',
+  },
+];
+
+export const ANGLE_OPTIONS: readonly CatalogOption<CameraAngleId>[] = [
+  {
+    id: 'nivel-olhos',
+    label: 'Nível dos olhos (reto)',
+    shortLabel: 'Nível dos olhos',
+    imageUrl: OPTION_PLACEHOLDER_IMAGE,
+    promptPt: 'Câmera posicionada no nível dos olhos / eixo horizontal reto, verticais paralelas sem inclinação',
+    promptEn: 'Eye-level straight horizontal camera axis with clean parallel verticals and zero tilt',
   },
   {
     id: 'contra-plongee-extremo',
@@ -423,9 +435,17 @@ export const CAMERA_OPTIONS: readonly CatalogOption<CameraLensId>[] = [
     promptEn: 'Camera placed at ground level in extreme low-angle worm’s-eye perspective looking sharply upward, monumental scale',
   },
   {
+    id: 'plongee-alto',
+    label: 'Plongée (de cima 45°)',
+    shortLabel: 'Plongée 45°',
+    imageUrl: OPTION_PLACEHOLDER_IMAGE,
+    promptPt: 'Ângulo plongée elevado em ~45° olhando de cima para baixo, revelando volume superior e geometria da superfície',
+    promptEn: 'Elevated ~45-degree high-angle plongée looking downward, revealing top-plane volume and surface geometry',
+  },
+  {
     id: 'zenital-flat-lay',
-    label: 'Zenital (flat lay)',
-    shortLabel: 'Zenital / Flat lay',
+    label: 'Zenital (flat lay 90°)',
+    shortLabel: 'Zenital 90°',
     imageUrl: OPTION_PLACEHOLDER_IMAGE,
     promptPt: 'Enquadramento zenital estrito a 90° perpendicular ao plano (flat lay), zero inclinação e alinhamento geométrico rígido',
     promptEn: 'Strict 90-degree overhead top-down zenital flat lay perpendicular to surface, zero tilt, rigid geometric alignment',
@@ -542,7 +562,8 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       mode: 'com-modelo',
       scenario: 'asfalto-molhado-noite',
       lighting: 'flash-direto',
-      camera: '24-28mm-proxima',
+      lens: '24-28mm-proxima',
+      angle: 'nivel-olhos',
       film: 'kodak-portra-400',
       attitude: 'flagrante-movimento',
     },
@@ -560,7 +581,8 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       mode: 'com-modelo',
       scenario: 'ceu-azul-chapado',
       lighting: 'sol-brutal',
-      camera: 'contra-plongee-extremo',
+      lens: '24-28mm-proxima',
+      angle: 'contra-plongee-extremo',
       film: 'kodak-ektar-100',
       attitude: 'olhar-dominante',
     },
@@ -578,7 +600,8 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       mode: 'com-modelo',
       scenario: 'interior-carro',
       lighting: 'luz-mista-noturna',
-      camera: '50mm-anamorfica',
+      lens: '50mm-anamorfica',
+      angle: 'nivel-olhos',
       film: 'cinestill-800t',
       attitude: 'ignorando-camera',
     },
@@ -596,7 +619,8 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       mode: 'com-modelo',
       scenario: 'fachada-brutalista',
       lighting: 'chiaroscuro-lateral',
-      camera: '35mm-editorial',
+      lens: '35mm-editorial',
+      angle: 'nivel-olhos',
       film: 'medio-formato-cru',
       attitude: 'enquadramento-assimetrico',
     },
@@ -614,7 +638,8 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       mode: 'still',
       scenario: 'estudio-cru',
       lighting: 'estudio-negative-fill',
-      camera: '85mm-retrato',
+      lens: '85mm-retrato',
+      angle: 'nivel-olhos',
       film: 'medio-formato-cru',
       attitude: 'enquadramento-assimetrico',
     },
@@ -632,7 +657,8 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       mode: 'com-modelo',
       scenario: 'elevador-inox',
       lighting: 'flash-direto',
-      camera: '24-28mm-proxima',
+      lens: '24-28mm-proxima',
+      angle: 'angulo-holandes',
       film: 'pb-35mm-puxado',
       attitude: 'enquadramento-assimetrico',
     },
@@ -650,7 +676,8 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       mode: 'still',
       scenario: 'pedra-mineral',
       lighting: 'chiaroscuro-lateral',
-      camera: 'macro-detalhes',
+      lens: 'macro-detalhes',
+      angle: 'plongee-alto',
       film: 'medio-formato-cru',
       attitude: 'enquadramento-assimetrico',
     },
@@ -668,7 +695,8 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       mode: 'com-modelo',
       scenario: 'fachada-brutalista',
       lighting: 'contraluz-dramatica',
-      camera: '85mm-retrato',
+      lens: '85mm-retrato',
+      angle: 'nivel-olhos',
       film: 'kodak-portra-400',
       attitude: 'ignorando-camera',
     },
@@ -686,7 +714,8 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       mode: 'still',
       scenario: 'pedra-mineral',
       lighting: 'sol-brutal',
-      camera: 'zenital-flat-lay',
+      lens: '85mm-retrato',
+      angle: 'zenital-flat-lay',
       film: 'kodak-ektar-100',
       attitude: 'enquadramento-assimetrico',
     },
@@ -705,7 +734,8 @@ export const DEFAULT_STATE: PromptDirectorState = {
   mode: 'com-modelo',
   scenario: 'asfalto-molhado-noite',
   lighting: 'flash-direto',
-  camera: '24-28mm-proxima',
+  lens: '24-28mm-proxima',
+  angle: 'nivel-olhos',
   film: 'kodak-portra-400',
   attitude: 'flagrante-movimento',
   antiAiLock: true,
@@ -735,7 +765,8 @@ export function detectMatchingPreset(state: PromptDirectorState): PresetId | nul
       state.mode === v.mode &&
       state.scenario === v.scenario &&
       state.lighting === v.lighting &&
-      state.camera === v.camera &&
+      state.lens === v.lens &&
+      state.angle === v.angle &&
       state.film === v.film;
 
     if (!baseMatch) continue;

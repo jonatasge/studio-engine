@@ -1,18 +1,20 @@
 import {
+  ANGLE_OPTIONS,
   ATTITUDE_OPTIONS,
-  CAMERA_OPTIONS,
   FILM_OPTIONS,
   FORMAT_OPTIONS,
+  LENS_OPTIONS,
   LIGHTING_OPTIONS,
   SCENARIO_OPTIONS,
   detectMatchingPreset,
 } from './catalog';
 import type {
   AttitudeId,
-  CameraLensId,
+  CameraAngleId,
   CatalogOption,
   FilmStockId,
   FormatId,
+  LensId,
   LightingId,
   PromptDirectorState,
   ScenarioId,
@@ -54,14 +56,8 @@ export function randomizeBoldDirection(
   current: PromptDirectorState,
   rng: RandomFn = Math.random
 ): PromptDirectorState {
-  // Bold editorial bias: keep both modes reachable (~70% com-modelo, ~30% still)
-  // while still allowing free variation so it never gets stuck in one mode.
-  const nextMode: ShootingModeId =
-    rng() < 0.68
-      ? 'com-modelo'
-      : 'still';
+  const nextMode: ShootingModeId = rng() < 0.68 ? 'com-modelo' : 'still';
 
-  // Pick a coherent format for the chosen mode (avoiding E-commerce/Still paired with Com Modelo)
   const allowedFormats: readonly FormatId[] =
     nextMode === 'com-modelo'
       ? FORMAT_OPTIONS.filter((f) => f.id !== 'ecommerce-still').map((f) => f.id)
@@ -70,15 +66,15 @@ export function randomizeBoldDirection(
   const nextFormat: FormatId = pickFromIds(allowedFormats, current.format, rng);
   const nextScenario: ScenarioId = pickDifferent(SCENARIO_OPTIONS, current.scenario, rng);
   const nextLighting: LightingId = pickDifferent(LIGHTING_OPTIONS, current.lighting, rng);
+  const nextLens: LensId = pickDifferent(LENS_OPTIONS, current.lens, rng);
 
-  // When com-modelo is active, flat-lay zenital is less natural than dynamic optical lenses,
-  // whereas Still unlocks every single lens including zenital & macro freely.
-  const allowedCameras: readonly CameraLensId[] =
+  // Zenital 90° flat lay belongs naturally to Still mode; Com Modelo uses dynamic angles
+  const allowedAngles: readonly CameraAngleId[] =
     nextMode === 'com-modelo'
-      ? CAMERA_OPTIONS.filter((c) => c.id !== 'zenital-flat-lay').map((c) => c.id)
-      : CAMERA_OPTIONS.map((c) => c.id);
+      ? ANGLE_OPTIONS.filter((a) => a.id !== 'zenital-flat-lay').map((a) => a.id)
+      : ANGLE_OPTIONS.map((a) => a.id);
 
-  const nextCamera: CameraLensId = pickFromIds(allowedCameras, current.camera, rng);
+  const nextAngle: CameraAngleId = pickFromIds(allowedAngles, current.angle, rng);
   const nextFilm: FilmStockId = pickDifferent(FILM_OPTIONS, current.film, rng);
   const nextAttitude: AttitudeId = pickDifferent(ATTITUDE_OPTIONS, current.attitude, rng);
 
@@ -88,13 +84,13 @@ export function randomizeBoldDirection(
     format: nextFormat,
     scenario: nextScenario,
     lighting: nextLighting,
-    camera: nextCamera,
+    lens: nextLens,
+    angle: nextAngle,
     film: nextFilm,
     attitude: nextAttitude,
     activePreset: null,
   };
 
-  // If the random roll happens to match a built-in preset, surface that badge cleanly.
   nextState.activePreset = detectMatchingPreset(nextState);
   return nextState;
 }
