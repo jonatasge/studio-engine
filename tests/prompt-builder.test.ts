@@ -114,7 +114,9 @@ describe('prompt-builder', () => {
     expect(genericPrompt).toContain('Ignore completamente fundo, luz');
   });
 
-  it('detects all 5 built-in direction presets accurately without duplicating film/lighting tokens', () => {
+  it('detects all 9 built-in direction presets accurately with valid reference images and no token duplication', () => {
+    expect(DIRECTION_PRESETS.length).toBe(9);
+
     for (const preset of DIRECTION_PRESETS) {
       const state: PromptDirectorState = {
         ...DEFAULT_STATE,
@@ -125,8 +127,9 @@ describe('prompt-builder', () => {
       const summary = buildDirectionSummary(state);
       expect(summary).toContain(preset.label);
 
+      expect(preset.imageUrl).toMatch(/^\.\/presets\/[a-z0-9-]+\.jpg$/);
+
       const prompt = buildPrompt(state);
-      // Verify film name is not repeated twice inside the prompt
       const ektarMatches = prompt.match(/Kodak Ektar 100/g) ?? [];
       expect(ektarMatches.length).toBeLessThanOrEqual(1);
     }

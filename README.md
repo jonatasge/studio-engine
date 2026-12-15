@@ -12,8 +12,8 @@ Projetado no mesmo padrão do `cleanmeta` para publicação direta no **GitHub P
   - Campo opcional de Marca/Estética e seletor rápido de Categoria (Moda & Acessórios, Relógios & Joias, Beleza & Cosméticos, Tech & Objetos, Automotivo, Alimentos & Bebidas, Outro).
   - Campo de descrição estrutural exata do produto e checkboxes de referências anexadas no chat (`Frente`, `Lateral / 3-4`, `Macro / Detalhe`, `Logo`, `Ref. de Modelo / Cenário`).
   - Todo prompt começa obrigatoriamente com uma **trava rígida de fidelidade 100%** proibindo suavizar, redesenhar ou padronizar formas irregulares/orgânicas e mandando ignorar fundo e iluminação originais das referências.
-- **Presets de Direção (1 Clique) — Zero Clichês de IA**:
-  - `Paparazzi Noturno`, `Sol Brutal`, `Cinema 35mm`, `Arquitetônico Cru` e `E-commerce / Packshot Studio`.
+- **Presets de Direção (1 Clique) com Miniaturas Visuais**:
+  - 9 direções autorais (`Paparazzi Noturno`, `Sol Brutal`, `Cinema 35mm`, `Arquitetônico Cru`, `Packshot Studio`, `Elevador P&B`, `Escultura Mineral`, `Contraluz Silhueta` e `Flat Lay Gráfico`), cada uma com foto de referência clicável para visualização ampliada em modal.
 - **Seletores Modulares + Sorteio Ousado**:
   - Chips clicáveis para Formato, Modo (`Com Modelo` vs. `Still / Produto Isolado`), Cenário, Iluminação, Câmera/Lente, Película/Acabamento e Atitude/Ação.
   - Botão **🎲 Sortear Direção Ousada** baseado em `Math.random()` evitando repetição da combinação anterior.

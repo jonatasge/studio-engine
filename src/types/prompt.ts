@@ -59,7 +59,11 @@ export type PresetId =
   | 'sol-brutal'
   | 'cinema-35mm'
   | 'arquitetonico-cru'
-  | 'ecommerce-packshot';
+  | 'ecommerce-packshot'
+  | 'elevador-pb'
+  | 'escultura-mineral'
+  | 'contraluz-silhueta'
+  | 'flat-lay-grafico';
 
 export type PromptLanguage = 'pt' | 'en';
 
@@ -78,6 +82,7 @@ export interface DirectionPreset {
   label: string;
   tagline: string;
   specBadge: string;
+  imageUrl: string;
   values: {
     format: FormatId;
     mode: ShootingModeId;

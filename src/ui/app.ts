@@ -114,6 +114,7 @@ export class StudioEngineApp {
   private historyCopyTimer: number | null = null;
   private activeModalEntryId: string | null = null;
   private modalCopyTimer: number | null = null;
+  private activePresetModalId: PresetId | null = null;
 
   constructor(root: HTMLElement) {
     this.root = root;
@@ -139,14 +140,39 @@ export class StudioEngineApp {
   private mountShell(): void {
     const presetsHtml = DIRECTION_PRESETS.map(
       (preset) => `
-        <button type="button" class="preset-card" data-preset="${preset.id}">
-          <div class="preset-top">
-            <span class="preset-name">${escapeHtml(preset.label)}</span>
-            <span class="preset-indicator" aria-hidden="true"></span>
+        <div class="preset-card" data-preset="${preset.id}" role="button" tabindex="0" aria-pressed="false">
+          <div class="preset-thumb-wrap">
+            <img
+              class="preset-thumb"
+              src="${preset.imageUrl}"
+              alt="Referência visual: ${escapeHtml(preset.label)}"
+              loading="lazy"
+              decoding="async"
+            />
+            <button
+              type="button"
+              class="preset-zoom-btn"
+              data-preset-preview="${preset.id}"
+              aria-label="Ampliar imagem de ${escapeHtml(preset.label)}"
+              title="Clique para visualizar maior"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                <line x1="11" y1="8" x2="11" y2="14" />
+                <line x1="8" y1="11" x2="14" y2="11" />
+              </svg>
+            </button>
           </div>
-          <span class="preset-spec">${escapeHtml(preset.specBadge)}</span>
-          <span class="preset-desc">${escapeHtml(preset.tagline)}</span>
-        </button>
+          <div class="preset-body">
+            <div class="preset-top">
+              <span class="preset-name">${escapeHtml(preset.label)}</span>
+              <span class="preset-indicator" aria-hidden="true"></span>
+            </div>
+            <span class="preset-spec">${escapeHtml(preset.specBadge)}</span>
+            <span class="preset-desc">${escapeHtml(preset.tagline)}</span>
+          </div>
+        </div>
       `
     ).join('');
 
@@ -264,7 +290,7 @@ export class StudioEngineApp {
             <div class="panel-header">
               <div>
                 <span class="panel-kicker">02 // Presets de Direção (1 Clique)</span>
-                <h2 class="panel-title">Direções Autorais — Zero Clichês de IA</h2>
+                <h2 class="panel-title">Direções Autorais</h2>
               </div>
               <span class="panel-badge" id="active-preset-badge">Custom</span>
             </div>
@@ -508,6 +534,39 @@ export class StudioEngineApp {
           </div>
         </div>
       </div>
+
+      <div class="modal-backdrop" id="preset-image-modal" hidden role="dialog" aria-modal="true" aria-labelledby="preset-modal-title">
+        <div class="modal-card preset-modal-card">
+          <div class="modal-header">
+            <div>
+              <span class="panel-kicker" id="preset-modal-spec">REFERÊNCIA VISUAL</span>
+              <h3 class="modal-title" id="preset-modal-title">Preset</h3>
+            </div>
+            <button type="button" class="modal-close-btn" id="preset-modal-close-btn" aria-label="Fechar visualização">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="preset-modal-image-wrap">
+            <img id="preset-modal-img" class="preset-modal-img" src="" alt="" />
+          </div>
+
+          <div class="modal-footer">
+            <span class="preset-modal-tagline" id="preset-modal-tagline"></span>
+            <div class="modal-actions">
+              <button type="button" class="copy-btn modal-copy-btn" id="preset-modal-apply-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                <span>Aplicar Direção</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     `;
   }
 
@@ -561,24 +620,43 @@ export class StudioEngineApp {
       });
     });
 
-    this.root.querySelectorAll<HTMLButtonElement>('button[data-preset]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const presetId = btn.dataset.preset as PresetId;
-        const preset = findPreset(presetId);
-        if (!preset) return;
-        this.state = {
-          ...this.state,
-          activePreset: preset.id,
-          format: preset.values.format,
-          mode: preset.values.mode,
-          scenario: preset.values.scenario,
-          lighting: preset.values.lighting,
-          camera: preset.values.camera,
-          film: preset.values.film,
-          attitude: preset.values.attitude,
-        };
-        this.persistAndSync(true);
+    this.root.querySelectorAll<HTMLElement>('.preset-card[data-preset]').forEach((card) => {
+      const presetId = card.dataset.preset as PresetId;
+
+      card.addEventListener('click', (event) => {
+        const target = event.target as HTMLElement | null;
+        if (target?.closest('.preset-thumb-wrap')) {
+          event.stopPropagation();
+          this.openPresetImageModal(presetId);
+          return;
+        }
+        this.applyPreset(presetId);
       });
+
+      card.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        const target = event.target as HTMLElement | null;
+        if (target?.closest('.preset-zoom-btn')) return;
+        event.preventDefault();
+        this.applyPreset(presetId);
+      });
+    });
+
+    const presetModal = this.root.querySelector<HTMLElement>('#preset-image-modal');
+    const presetModalCloseBtn = this.root.querySelector<HTMLButtonElement>('#preset-modal-close-btn');
+    const presetModalApplyBtn = this.root.querySelector<HTMLButtonElement>('#preset-modal-apply-btn');
+
+    presetModalCloseBtn?.addEventListener('click', () => this.closePresetImageModal());
+    presetModal?.addEventListener('click', (event) => {
+      if (event.target === presetModal) {
+        this.closePresetImageModal();
+      }
+    });
+    presetModalApplyBtn?.addEventListener('click', () => {
+      if (!this.activePresetModalId) return;
+      const presetId = this.activePresetModalId;
+      this.closePresetImageModal();
+      this.applyPreset(presetId);
     });
 
     this.root.querySelectorAll<HTMLButtonElement>('button[data-group]').forEach((btn) => {
@@ -725,7 +803,10 @@ export class StudioEngineApp {
     });
 
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && this.activeModalEntryId !== null) {
+      if (event.key !== 'Escape') return;
+      if (this.activePresetModalId !== null) {
+        this.closePresetImageModal();
+      } else if (this.activeModalEntryId !== null) {
         this.closeHistoryModal();
       }
     });
@@ -752,6 +833,62 @@ export class StudioEngineApp {
       this.closeHistoryModal();
       this.renderHistory();
     });
+  }
+
+  private applyPreset(presetId: PresetId): void {
+    const preset = findPreset(presetId);
+    if (!preset) return;
+    this.state = {
+      ...this.state,
+      activePreset: preset.id,
+      format: preset.values.format,
+      mode: preset.values.mode,
+      scenario: preset.values.scenario,
+      lighting: preset.values.lighting,
+      camera: preset.values.camera,
+      film: preset.values.film,
+      attitude: preset.values.attitude,
+    };
+    this.persistAndSync(true);
+  }
+
+  private openPresetImageModal(presetId: PresetId): void {
+    const preset = findPreset(presetId);
+    const modal = this.root.querySelector<HTMLElement>('#preset-image-modal');
+    const imgEl = this.root.querySelector<HTMLImageElement>('#preset-modal-img');
+    const titleEl = this.root.querySelector<HTMLElement>('#preset-modal-title');
+    const specEl = this.root.querySelector<HTMLElement>('#preset-modal-spec');
+    const taglineEl = this.root.querySelector<HTMLElement>('#preset-modal-tagline');
+    if (!preset || !modal) return;
+
+    this.activePresetModalId = preset.id;
+    if (imgEl) {
+      imgEl.src = preset.imageUrl;
+      imgEl.alt = `Referência visual: ${preset.label}`;
+    }
+    if (titleEl) {
+      titleEl.textContent = preset.label;
+    }
+    if (specEl) {
+      specEl.textContent = preset.specBadge;
+    }
+    if (taglineEl) {
+      taglineEl.textContent = preset.tagline;
+    }
+
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  private closePresetImageModal(): void {
+    const modal = this.root.querySelector<HTMLElement>('#preset-image-modal');
+    if (modal) {
+      modal.hidden = true;
+    }
+    this.activePresetModalId = null;
+    if (this.activeModalEntryId === null) {
+      document.body.style.overflow = '';
+    }
   }
 
   private loadHistoryEntry(entry: HistoryEntry): void {
@@ -920,10 +1057,10 @@ export class StudioEngineApp {
     });
 
     // Presets
-    this.root.querySelectorAll<HTMLButtonElement>('button[data-preset]').forEach((btn) => {
-      const isMatch = btn.dataset.preset === this.state.activePreset;
-      btn.classList.toggle('is-active', isMatch);
-      btn.setAttribute('aria-pressed', String(isMatch));
+    this.root.querySelectorAll<HTMLElement>('.preset-card[data-preset]').forEach((card) => {
+      const isMatch = card.dataset.preset === this.state.activePreset;
+      card.classList.toggle('is-active', isMatch);
+      card.setAttribute('aria-pressed', String(isMatch));
     });
 
     if (activePresetBadge) {
