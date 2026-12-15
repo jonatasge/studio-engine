@@ -115,6 +115,7 @@ export class StudioEngineApp {
   private activeModalEntryId: string | null = null;
   private modalCopyTimer: number | null = null;
   private activePresetModalId: PresetId | null = null;
+  private presetPhotoSource: 'real' | 'generated' = 'real';
 
   constructor(root: HTMLElement) {
     this.root = root;
@@ -144,7 +145,8 @@ export class StudioEngineApp {
           <div class="preset-thumb-wrap">
             <img
               class="preset-thumb"
-              src="${preset.imageUrl}"
+              data-preset-img="${preset.id}"
+              src="${preset.realImageUrl}"
               alt="Referência visual: ${escapeHtml(preset.label)}"
               loading="lazy"
               decoding="async"
@@ -292,7 +294,13 @@ export class StudioEngineApp {
                 <span class="panel-kicker">02 // Presets de Direção (1 Clique)</span>
                 <h2 class="panel-title">Direções Autorais</h2>
               </div>
-              <span class="panel-badge" id="active-preset-badge">Custom</span>
+              <div class="preset-header-tools">
+                <div class="lang-switch" role="group" aria-label="Origem das fotos dos presets">
+                  <button type="button" class="lang-btn is-active" data-photo-source="real">Marcas Reais</button>
+                  <button type="button" class="lang-btn" data-photo-source="generated">Geradas</button>
+                </div>
+                <span class="panel-badge" id="active-preset-badge">Custom</span>
+              </div>
             </div>
 
             <div class="presets-grid">
@@ -659,6 +667,15 @@ export class StudioEngineApp {
       this.applyPreset(presetId);
     });
 
+    this.root.querySelectorAll<HTMLButtonElement>('button[data-photo-source]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const source = btn.dataset.photoSource;
+        if (source !== 'real' && source !== 'generated') return;
+        this.presetPhotoSource = source;
+        this.syncPresetImages();
+      });
+    });
+
     this.root.querySelectorAll<HTMLButtonElement>('button[data-group]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const group = btn.dataset.group;
@@ -852,6 +869,35 @@ export class StudioEngineApp {
     this.persistAndSync(true);
   }
 
+  private getPresetImageUrl(presetId: PresetId): string {
+    const preset = findPreset(presetId);
+    if (!preset) return '';
+    return this.presetPhotoSource === 'real' ? preset.realImageUrl : preset.imageUrl;
+  }
+
+  private syncPresetImages(): void {
+    this.root.querySelectorAll<HTMLButtonElement>('button[data-photo-source]').forEach((btn) => {
+      const isActive = btn.dataset.photoSource === this.presetPhotoSource;
+      btn.classList.toggle('is-active', isActive);
+      btn.setAttribute('aria-pressed', String(isActive));
+    });
+
+    this.root.querySelectorAll<HTMLImageElement>('img[data-preset-img]').forEach((img) => {
+      const presetId = img.dataset.presetImg as PresetId;
+      const url = this.getPresetImageUrl(presetId);
+      if (url && img.getAttribute('src') !== url) {
+        img.src = url;
+      }
+    });
+
+    if (this.activePresetModalId) {
+      const modalImg = this.root.querySelector<HTMLImageElement>('#preset-modal-img');
+      if (modalImg) {
+        modalImg.src = this.getPresetImageUrl(this.activePresetModalId);
+      }
+    }
+  }
+
   private openPresetImageModal(presetId: PresetId): void {
     const preset = findPreset(presetId);
     const modal = this.root.querySelector<HTMLElement>('#preset-image-modal');
@@ -863,7 +909,7 @@ export class StudioEngineApp {
 
     this.activePresetModalId = preset.id;
     if (imgEl) {
-      imgEl.src = preset.imageUrl;
+      imgEl.src = this.getPresetImageUrl(preset.id);
       imgEl.alt = `Referência visual: ${preset.label}`;
     }
     if (titleEl) {

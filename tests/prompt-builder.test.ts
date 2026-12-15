@@ -128,6 +128,7 @@ describe('prompt-builder', () => {
       expect(summary).toContain(preset.label);
 
       expect(preset.imageUrl).toMatch(/^\.\/presets\/[a-z0-9-]+\.jpg$/);
+      expect(preset.realImageUrl).toMatch(/^\.\/presets-real\/[a-z0-9-]+\.jpg$/);
 
       const prompt = buildPrompt(state);
       const ektarMatches = prompt.match(/Kodak Ektar 100/g) ?? [];

@@ -497,6 +497,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
     tagline: 'Flash direto estourado, 28mm, alto contraste, estética crua de rua à noite.',
     specBadge: 'FLASH · 28MM · NOITE CRUA',
     imageUrl: './presets/paparazzi-noturno.jpg',
+    realImageUrl: './presets-real/paparazzi-noturno.jpg',
     values: {
       format: 'campanha',
       mode: 'com-modelo',
@@ -515,6 +516,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
     tagline: 'Contra-plongée extremo, céu azul chapado, sol duro de meio-dia, f/8, Ektar 100.',
     specBadge: 'F/8 · SOL DURO · EKTAR 100',
     imageUrl: './presets/sol-brutal.jpg',
+    realImageUrl: './presets-real/sol-brutal.jpg',
     values: {
       format: 'campanha',
       mode: 'com-modelo',
@@ -533,6 +535,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
     tagline: 'Anamórfica 50mm, frame através de vidro de carro, luz mista, CineStill 800T.',
     specBadge: '50MM ANAMÓRFICA · 800T',
     imageUrl: './presets/cinema-35mm.jpg',
+    realImageUrl: './presets-real/cinema-35mm.jpg',
     values: {
       format: 'editorial',
       mode: 'com-modelo',
@@ -551,6 +554,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
     tagline: 'Brutalismo, sombras geométricas duras, corte assimétrico, médio formato cru.',
     specBadge: 'BRUTALISMO · MÉDIO FORMATO',
     imageUrl: './presets/arquitetonico-cru.jpg',
+    realImageUrl: './presets-real/arquitetonico-cru.jpg',
     values: {
       format: 'editorial',
       mode: 'com-modelo',
@@ -569,6 +573,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
     tagline: 'Fundo neutro controlado, negative fill, foco total na construção do produto.',
     specBadge: 'PACKSHOT · NEGATIVE FILL',
     imageUrl: './presets/ecommerce-packshot.jpg',
+    realImageUrl: './presets-real/ecommerce-packshot.jpg',
     values: {
       format: 'ecommerce-still',
       mode: 'still',
@@ -587,6 +592,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
     tagline: 'Cabine de inox, flash direto estourado, 28mm próxima, 35mm P&B ISO 3200.',
     specBadge: 'INOX · FLASH · P&B 3200',
     imageUrl: './presets/elevador-pb.jpg',
+    realImageUrl: './presets-real/elevador-pb.jpg',
     values: {
       format: 'editorial',
       mode: 'com-modelo',
@@ -605,6 +611,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
     tagline: 'Still macro sobre basalto poroso, luz lateral rasante, médio formato cru.',
     specBadge: 'MACRO · BASALTO · 90°',
     imageUrl: './presets/escultura-mineral.jpg',
+    realImageUrl: './presets-real/escultura-mineral.jpg',
     values: {
       format: 'campanha',
       mode: 'still',
@@ -623,6 +630,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
     tagline: 'Recorte de luz atrás do sujeito, 85mm telefoto, fachada brutalista, Portra 400.',
     specBadge: '85MM · CONTRALUZ · PORTRA',
     imageUrl: './presets/contraluz-silhueta.jpg',
+    realImageUrl: './presets-real/contraluz-silhueta.jpg',
     values: {
       format: 'campanha',
       mode: 'com-modelo',
@@ -641,6 +649,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
     tagline: 'Zenital estrito a 90° sobre basalto, sol duro lateral, sombras secas, Ektar 100.',
     specBadge: 'ZENITAL 90° · SOL DURO',
     imageUrl: './presets/flat-lay-grafico.jpg',
+    realImageUrl: './presets-real/flat-lay-grafico.jpg',
     values: {
       format: 'lookbook',
       mode: 'still',
