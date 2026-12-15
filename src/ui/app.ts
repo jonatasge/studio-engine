@@ -404,12 +404,12 @@ export class StudioEngineApp {
             </div>
 
             <div class="action-bar">
-              <button type="button" class="copy-btn" id="copy-prompt-btn">
-                <svg id="copy-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="9" y="9" width="13" height="13" rx="2" />
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              <button type="button" class="secondary-btn" id="reset-direction-btn" title="Resetar direção fotográfica">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                  <path d="M3 3v5h5" />
                 </svg>
-                <span id="copy-btn-label">Copiar Prompt</span>
+                <span>Resetar</span>
               </button>
 
               <button type="button" class="secondary-btn" id="save-history-btn" title="Salvar snapshot no histórico local">
@@ -421,12 +421,12 @@ export class StudioEngineApp {
                 <span>Salvar</span>
               </button>
 
-              <button type="button" class="secondary-btn" id="reset-direction-btn" title="Resetar direção fotográfica">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-                  <path d="M3 3v5h5" />
+              <button type="button" class="copy-btn" id="copy-prompt-btn">
+                <svg id="copy-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
                 </svg>
-                <span>Resetar</span>
+                <span id="copy-btn-label">Copiar Prompt</span>
               </button>
             </div>
           </article>
@@ -482,12 +482,13 @@ export class StudioEngineApp {
           <div class="modal-footer">
             <span class="modal-stats" id="modal-stats"></span>
             <div class="modal-actions">
-              <button type="button" class="copy-btn modal-copy-btn" id="modal-copy-btn">
-                <svg id="modal-copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="9" y="9" width="13" height="13" rx="2" />
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              <button type="button" class="secondary-btn modal-delete-btn" id="modal-delete-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="3 6 5 6 21 6" />
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                  <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
                 </svg>
-                <span id="modal-copy-label">Copiar Prompt</span>
+                <span>Remover</span>
               </button>
               <button type="button" class="secondary-btn" id="modal-load-btn">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -496,13 +497,12 @@ export class StudioEngineApp {
                 </svg>
                 <span>Reutilizar</span>
               </button>
-              <button type="button" class="secondary-btn modal-delete-btn" id="modal-delete-btn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polyline points="3 6 5 6 21 6" />
-                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                  <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+              <button type="button" class="copy-btn modal-copy-btn" id="modal-copy-btn">
+                <svg id="modal-copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
                 </svg>
-                <span>Remover</span>
+                <span id="modal-copy-label">Copiar Prompt</span>
               </button>
             </div>
           </div>
