@@ -171,7 +171,6 @@ export class StudioEngineApp {
             </div>
             <span class="preset-spec">${escapeHtml(preset.specBadge)}</span>
             <span class="preset-desc">${escapeHtml(preset.tagline)}</span>
-            <span class="preset-refs-teaser">Ref: ${escapeHtml(preset.refTeaser)}</span>
           </div>
         </div>
       `
@@ -551,15 +550,8 @@ export class StudioEngineApp {
             </button>
           </div>
 
-          <div class="preset-modal-scroll">
-            <div class="preset-modal-image-wrap">
-              <img id="preset-modal-img" class="preset-modal-img" src="" alt="" />
-            </div>
-
-            <div class="preset-refs-section">
-              <span class="field-label">Referências Profissionais de Moda &amp; Fotografia</span>
-              <div class="preset-refs-grid" id="preset-modal-refs"></div>
-            </div>
+          <div class="preset-modal-image-wrap">
+            <img id="preset-modal-img" class="preset-modal-img" src="" alt="" />
           </div>
 
           <div class="modal-footer">
@@ -867,8 +859,6 @@ export class StudioEngineApp {
     const titleEl = this.root.querySelector<HTMLElement>('#preset-modal-title');
     const specEl = this.root.querySelector<HTMLElement>('#preset-modal-spec');
     const taglineEl = this.root.querySelector<HTMLElement>('#preset-modal-tagline');
-    const refsEl = this.root.querySelector<HTMLElement>('#preset-modal-refs');
-    const scrollEl = this.root.querySelector<HTMLElement>('.preset-modal-scroll');
     if (!preset || !modal) return;
 
     this.activePresetModalId = preset.id;
@@ -884,34 +874,6 @@ export class StudioEngineApp {
     }
     if (taglineEl) {
       taglineEl.textContent = preset.tagline;
-    }
-    if (refsEl) {
-      refsEl.innerHTML = preset.references
-        .map((ref) => {
-          const href = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(ref.searchQuery)}`;
-          return `
-            <div class="preset-ref-card">
-              <div class="preset-ref-head">
-                <div>
-                  <div class="preset-ref-name">${escapeHtml(ref.name)}</div>
-                  <div class="preset-ref-role">${escapeHtml(ref.role)}</div>
-                </div>
-                <a class="preset-ref-link" href="${href}" target="_blank" rel="noopener noreferrer">
-                  <span>Ver fotos</span>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M7 17 17 7" />
-                    <path d="M7 7h10v10" />
-                  </svg>
-                </a>
-              </div>
-              <p class="preset-ref-note">${escapeHtml(ref.note)}</p>
-            </div>
-          `;
-        })
-        .join('');
-    }
-    if (scrollEl) {
-      scrollEl.scrollTop = 0;
     }
 
     modal.hidden = false;

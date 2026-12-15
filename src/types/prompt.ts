@@ -77,21 +77,12 @@ export interface CatalogOption<T extends string> {
   promptEn: string;
 }
 
-export interface FashionReference {
-  name: string;
-  role: string;
-  note: string;
-  searchQuery: string;
-}
-
 export interface DirectionPreset {
   id: PresetId;
   label: string;
   tagline: string;
   specBadge: string;
   imageUrl: string;
-  refTeaser: string;
-  references: readonly FashionReference[];
   values: {
     format: FormatId;
     mode: ShootingModeId;
