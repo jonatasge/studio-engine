@@ -9,28 +9,28 @@ describe('prompt-builder', () => {
 
     expect(prompt.startsWith('[TRAVA DE FIDELIDADE 100%')).toBe(true);
     expect(prompt).toContain('100% de fidelidade');
-    expect(prompt).toContain('suavizar, redesenhar');
-    expect(prompt).toContain('formas irregulares, orgânicas');
-    expect(prompt).toContain('IGNORE COMPLETAMENTE o fundo, a iluminação');
+    expect(prompt).toContain('Proibido suavizar, redesenhar');
+    expect(prompt).toContain('formas irregulares/orgânicas');
+    expect(prompt).toContain('Ignore completamente fundo, luz e cenário originais');
   });
 
-  it('includes brand, category, exact structural description, and selected references', () => {
+  it('includes brand, category, exact structural description, references, and category-specific physical grounding', () => {
     const state: PromptDirectorState = {
       ...DEFAULT_STATE,
       brandName: 'KRONOS LAB',
       category: 'relogios-joias',
+      mode: 'com-modelo',
       productDescription: 'Caixa octogonal irregular em titânio escovado com dial preto fosco e logo gravado às 12h.',
       references: ['frente', 'macro-detalhe', 'logo'],
     };
 
     const prompt = buildPrompt(state);
 
-    expect(prompt).toContain('Marca/Estética: KRONOS LAB');
+    expect(prompt).toContain('Marca: KRONOS LAB');
     expect(prompt).toContain('Categoria: Relógios & Joias');
-    expect(prompt).toContain('Caixa octogonal irregular em titânio escovado');
-    expect(prompt).toContain('Vista frontal do produto');
-    expect(prompt).toContain('Macro de materiais');
-    expect(prompt).toContain('Aplicação exata de logo');
+    expect(prompt).toContain('Construção exata: Caixa octogonal irregular em titânio escovado');
+    expect(prompt).toContain('frente, macro de textura/material, logo/tipografia exata');
+    expect(prompt).toContain('escala milimétrica real');
   });
 
   it('includes attitude block only when mode is com-modelo and omits it in still mode', () => {
@@ -45,18 +45,36 @@ describe('prompt-builder', () => {
       attitude: 'olhar-dominante',
     });
 
-    expect(withModel).toContain('Atitude & Ação:');
-    expect(stillOnly).not.toContain('Atitude & Ação:');
+    expect(withModel).toContain('Atitude/Ação:');
+    expect(stillOnly).not.toContain('Atitude/Ação:');
   });
 
-  it('toggles Anti-AI lock properly', () => {
-    const withLock = buildPrompt({ ...DEFAULT_STATE, antiAiLock: true });
+  it('adapts Anti-AI lock to shooting mode (never leaks skin terms into Still mode)', () => {
+    const withModel = buildPrompt({ ...DEFAULT_STATE, mode: 'com-modelo', antiAiLock: true });
+    const stillOnly = buildPrompt({ ...DEFAULT_STATE, mode: 'still', antiAiLock: true });
     const withoutLock = buildPrompt({ ...DEFAULT_STATE, antiAiLock: false });
 
-    expect(withLock).toContain('[TRAVA ANTI-IA]');
-    expect(withLock).toContain('pele plástica');
-    expect(withLock).toContain('grão orgânico');
+    expect(withModel).toContain('[TRAVA ANTI-IA]');
+    expect(withModel).toContain('pele plástica');
+    expect(withModel).toContain('poros reais');
+
+    expect(stillOnly).toContain('[TRAVA ANTI-IA]');
+    expect(stillOnly).not.toContain('pele plástica');
+    expect(stillOnly).toContain('sombra de contato firme');
+
     expect(withoutLock).not.toContain('[TRAVA ANTI-IA]');
+  });
+
+  it('resolves contradictory scenario + lighting combinations coherently without time-of-day clashes', () => {
+    const wetAsphaltNoon = buildPrompt({
+      ...DEFAULT_STATE,
+      scenario: 'asfalto-molhado-noite',
+      lighting: 'sol-brutal',
+      activePreset: null,
+    });
+
+    expect(wetAsphaltNoon).toContain('Asfalto urbano escuro recém-molhado sob brilho solar intenso');
+    expect(wetAsphaltNoon).not.toContain('à noite');
   });
 
   it('supports English output while preserving fidelity lock at the very start', () => {
@@ -66,9 +84,9 @@ describe('prompt-builder', () => {
       brandName: 'ATELIER RAW',
     });
 
-    expect(promptEn.startsWith('[100% PRODUCT FIDELITY LOCK')).toBe(true);
-    expect(promptEn).toContain('COMPLETELY IGNORE the original background, lighting');
-    expect(promptEn).toContain('Brand/Aesthetic: ATELIER RAW');
+    expect(promptEn.startsWith('[100% FIDELITY LOCK')).toBe(true);
+    expect(promptEn).toContain('Discard the reference background, lighting, and staging completely');
+    expect(promptEn).toContain('Brand: ATELIER RAW');
     expect(promptEn).toContain('[ANTI-AI LOCK]');
   });
 
@@ -86,26 +104,31 @@ describe('prompt-builder', () => {
 
     expect(geminiPrompt).toContain('NANO BANANA / GEMINI');
     expect(geminiPrompt).toContain('anexadas neste chat');
-    expect(geminiPrompt).toContain('Execução Multimodal:');
+    expect(geminiPrompt).toContain('fotografia única sangrada');
 
     expect(genericPrompt.startsWith('[TRAVA DE FIDELIDADE 100%]')).toBe(true);
     expect(genericPrompt).not.toContain('NANO BANANA / GEMINI');
     expect(genericPrompt).not.toContain('anexadas neste chat');
-    expect(genericPrompt).not.toContain('Execução Multimodal:');
+    expect(genericPrompt).not.toContain('fotografia única sangrada');
     expect(genericPrompt).toContain('Proibido suavizar, redesenhar');
-    expect(genericPrompt).toContain('Ignorar completamente fundo, luz');
+    expect(genericPrompt).toContain('Ignore completamente fundo, luz');
   });
 
-  it('detects all 5 built-in direction presets accurately', () => {
+  it('detects all 5 built-in direction presets accurately without duplicating film/lighting tokens', () => {
     for (const preset of DIRECTION_PRESETS) {
       const state: PromptDirectorState = {
         ...DEFAULT_STATE,
         ...preset.values,
-        activePreset: null,
+        activePreset: preset.id,
       };
-      expect(detectMatchingPreset(state)).toBe(preset.id);
-      const summary = buildDirectionSummary({ ...state, activePreset: preset.id });
+      expect(detectMatchingPreset({ ...state, activePreset: null })).toBe(preset.id);
+      const summary = buildDirectionSummary(state);
       expect(summary).toContain(preset.label);
+
+      const prompt = buildPrompt(state);
+      // Verify film name is not repeated twice inside the prompt
+      const ektarMatches = prompt.match(/Kodak Ektar 100/g) ?? [];
+      expect(ektarMatches.length).toBeLessThanOrEqual(1);
     }
   });
 });

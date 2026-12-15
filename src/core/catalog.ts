@@ -23,19 +23,26 @@ export interface TargetModelOption {
   icon: 'gemini' | 'generic';
 }
 
+export interface CategoryGrounding {
+  withModelPt: string;
+  withModelEn: string;
+  stillPt: string;
+  stillEn: string;
+}
+
 export const TARGET_MODELS: readonly TargetModelOption[] = [
   {
     id: 'generic',
     label: 'Geral (Qualquer IA)',
     shortLabel: 'Geral / Universal',
-    description: 'Estrutura universal agnóstica de plataforma — funciona em qualquer gerador de imagem.',
+    description: 'Estrutura fotográfica universal sem dependências de chat — funciona em qualquer IA de imagem.',
     icon: 'generic',
   },
   {
     id: 'gemini-nano-banana',
     label: 'Nano Banana / Gemini',
     shortLabel: 'Nano Banana / Gemini',
-    description: 'Otimizado para geração multimodal no Gemini (Nano Banana) com diretivas de referência anexada e física fotográfica natural.',
+    description: 'Otimizado para geração multimodal no Gemini (Nano Banana) com travamento direto às imagens anexadas.',
     icon: 'gemini',
   },
 ];
@@ -63,7 +70,7 @@ export const PRODUCT_CATEGORIES: readonly CatalogOption<ProductCategoryId>[] = [
     id: 'tech-objetos',
     label: 'Tech & Objetos',
     promptPt: 'Tech & Objetos',
-    promptEn: 'Tech & Industrial Objects',
+    promptEn: 'Tech & Objects',
   },
   {
     id: 'automotivo',
@@ -80,41 +87,119 @@ export const PRODUCT_CATEGORIES: readonly CatalogOption<ProductCategoryId>[] = [
   {
     id: 'outro',
     label: 'Outro',
-    promptPt: 'Produto Comercial',
-    promptEn: 'Commercial Product',
+    promptPt: 'Objeto Comercial',
+    promptEn: 'Commercial Object',
   },
 ];
+
+/**
+ * Category × Mode physical grounding:
+ * Replaces generic filler with concrete scale, contact-shadow, and material physics
+ * specific to what is actually being photographed.
+ */
+export const CATEGORY_GROUNDING: Record<ProductCategoryId, CategoryGrounding> = {
+  'moda-acessorios': {
+    withModelPt:
+      'peça vestida/portada com caimento gravitacional real, vincos naturais de movimento, tensão visível em costuras, alças e ferragens em escala corporal exata',
+    withModelEn:
+      'worn/carried with natural gravitational drape, real movement creases, visible seam tension and hardware at true human-body scale',
+    stillPt:
+      'peça apoiada fisicamente sobre a superfície com peso real, estrutura de corte intacta, trama/couro/costuras em nitidez tátil e sombra de contato seca',
+    stillEn:
+      'physically grounded on the surface with real material weight, intact silhouette structure, tack-sharp weave/leather/stitching, and crisp contact shadow',
+  },
+  'relogios-joias': {
+    withModelPt:
+      'usado diretamente sobre a pele (pulso/mão/pescoço/orelha) em escala milimétrica real, sombra de contato justa na pele, reflexos controlados em metal escovado/polido, cristal e gravações legíveis',
+    withModelEn:
+      'worn directly against bare skin (wrist/hand/neck/ear) at exact millimeter scale, tight skin contact shadow, controlled speculars on brushed/polished metal, crystal, and crisp engravings',
+    stillPt:
+      'apoiado com peso metálico real e sombra de contato nítida, arestas chanfradas definidas, reflexos escuros controlados no cristal/metal sem estouro branco, mostrador e cravações legíveis',
+    stillEn:
+      'resting with true metallic weight and sharp contact shadow, crisp chamfered edges, dark controlled reflections across crystal/metal with zero blown highlights, legible dial and settings',
+  },
+  'beleza-cosmeticos': {
+    withModelPt:
+      'segurado ou aplicado junto à pele real (poros e linhas naturais visíveis), escala fiel à mão humana, refração real no vidro/acrílico, menisco líquido coerente e tipografia do rótulo legível',
+    withModelEn:
+      'held or applied next to unretouched skin (visible pores and fine lines), true hand-to-bottle scale, honest glass/acrylic refraction, accurate liquid meniscus, sharp label typography',
+    stillPt:
+      'frasco/embalagem firme na superfície com sombra de contato marcada, refração e transparência físicas reais, textura fiel da tampa/rótulo e tipografia nítida sem distorção',
+    stillEn:
+      'vessel grounded with crisp contact shadow, accurate physical refraction and translucency, true cap/label finish, and distortion-free typography',
+  },
+  'tech-objetos': {
+    withModelPt:
+      'manuseado em uso real com proporção ergonômica exata na mão/espaço, resposta especular fiel em alumínio anodizado, polímero fosco ou vidro, portas, botões e junções sem deformação',
+    withModelEn:
+      'handled in real use at exact ergonomic hand/spatial scale, true specular response on anodized metal, matte polymer, or glass, intact ports, buttons, and seam tolerances',
+    stillPt:
+      'objeto apoiado com precisão industrial, arestas, chanfros, encaixes, serigrafia e contraste entre superfícies foscas e reflexivas totalmente nítidos, sombra de contato sólida',
+    stillEn:
+      'object grounded with industrial precision, razor-sharp chamfers, seams, screen-printed markings, matte-vs-specular contrast, and solid contact shadow',
+  },
+  automotivo: {
+    withModelPt:
+      'sujeito integrado ao veículo (ao volante, saindo da porta ou junto à carroceria) em escala automotiva real, verniz da pintura refletindo o entorno real e vãos de painéis exatos',
+    withModelEn:
+      'subject integrated with the vehicle (seated inside, stepping out, or standing beside bodywork) at true automotive scale, clearcoat paint reflecting the real environment, exact panel gaps',
+    stillPt:
+      'veículo/componente em escala real com pneus/base firmes no solo, reflexos contínuos e coerentes na carroceria/vidros, pinças, emblemas e linhas de vinco preservados com rigor',
+    stillEn:
+      'vehicle/part at true scale with solid tire/base ground contact, coherent environment reflections across bodywork and glass, crisp badging, calipers, and body creases',
+  },
+  'alimentos-bebidas': {
+    withModelPt:
+      'segurado ou consumido em gesto espontâneo real, escala fiel à mão, condensação/textura orgânica autêntica (gotículas, espuma, crosta ou embalagem intacta) sem aparência de maquete',
+    withModelEn:
+      'held or enjoyed in an unscripted real gesture, true hand scale, authentic organic texture (condensation droplets, foam, crust, or intact packaging) with zero food-styling plastic look',
+    stillPt:
+      'produto/embalagem apoiado com textura orgânica real (gotículas naturais, refração líquida, relevo do alimento ou rótulo impresso fiel), sombra de contato densa e zero verniz artificial',
+    stillEn:
+      'product/packaging grounded with honest organic texture (natural droplets, liquid refraction, tactile food surface or crisp printed label), dense contact shadow, zero artificial glaze',
+  },
+  outro: {
+    withModelPt:
+      'objeto integrado fisicamente ao sujeito em escala real, pegada/apoio anatomicamente natural e interação coerente de sombra e reflexo',
+    withModelEn:
+      'object physically integrated with the subject at true real-world scale, anatomically natural grip/placement, coherent shadow and reflection transfer',
+    stillPt:
+      'objeto apoiado fisicamente na superfície em escala real, sombra de contato firme, geometria e microtexturas originais preservadas sem alterações',
+    stillEn:
+      'object physically grounded on the surface at true scale, solid contact shadow, original geometry and micro-textures preserved verbatim',
+  },
+};
 
 export const REFERENCE_TYPES: readonly CatalogOption<ReferenceTypeId>[] = [
   {
     id: 'frente',
     label: 'Frente',
-    promptPt: 'Vista frontal do produto',
-    promptEn: 'Front view of the product',
+    promptPt: 'frente',
+    promptEn: 'front view',
   },
   {
     id: 'lateral-3-4',
     label: 'Lateral / 3-4',
-    promptPt: 'Vista lateral / ângulo 3/4',
-    promptEn: 'Side / 3/4 angle view',
+    promptPt: 'lateral/3-4',
+    promptEn: 'side/3-4 angle',
   },
   {
     id: 'macro-detalhe',
     label: 'Macro / Detalhe',
-    promptPt: 'Macro de materiais, acabamentos e microtexturas',
-    promptEn: 'Macro reference of materials, finishes, and micro-textures',
+    promptPt: 'macro de textura/material',
+    promptEn: 'material/texture macro',
   },
   {
     id: 'logo',
     label: 'Logo',
-    promptPt: 'Aplicação exata de logo, tipografia e gravações',
-    promptEn: 'Exact logo placement, typography, and engravings',
+    promptPt: 'logo/tipografia exata',
+    promptEn: 'exact logo/markings',
   },
   {
     id: 'modelo-cenario',
     label: 'Ref. de Modelo / Cenário',
-    promptPt: 'Referência de casting/modelo e atmosfera de cenário',
-    promptEn: 'Model casting and scene environment reference',
+    promptPt: 'referência de modelo/cenário',
+    promptEn: 'model/scene reference',
   },
 ];
 
@@ -122,33 +207,33 @@ export const FORMAT_OPTIONS: readonly CatalogOption<FormatId>[] = [
   {
     id: 'campanha',
     label: 'Campanha',
-    promptPt: 'Fotografia de campanha comercial high-fashion de alto impacto visual',
-    promptEn: 'High-impact commercial campaign photography',
+    promptPt: 'Foto de campanha publicitária impressa, composição gráfica decisiva e produto como ponto focal imediato',
+    promptEn: 'Print advertising campaign photograph, decisive graphic composition, product as immediate focal anchor',
   },
   {
     id: 'editorial',
     label: 'Editorial',
-    promptPt: 'Fotografia editorial de revista impressa independente com forte assinatura autoral',
-    promptEn: 'Print magazine editorial photography with strong auteur signature',
+    promptPt: 'Foto editorial de revista impressa independente, enquadramento autoral assimétrico e narrativa visual crua',
+    promptEn: 'Independent print magazine editorial photograph, asymmetric framing, raw observational narrative',
   },
   {
     id: 'lookbook',
     label: 'Lookbook',
-    promptPt: 'Fotografia de lookbook contemporâneo com leitura nítida da peça e atitude crua',
-    promptEn: 'Contemporary lookbook photography with crisp silhouette reading and raw poise',
+    promptPt: 'Foto de lookbook contemporâneo com leitura integral e desobstruída da silhueta e proporção do produto',
+    promptEn: 'Contemporary lookbook photograph with unobstructed silhouette and proportion clarity',
   },
   {
     id: 'lifestyle',
     label: 'Lifestyle',
-    promptPt: 'Fotografia lifestyle documental inserida em contexto real, sem encenação artificial',
-    promptEn: 'Documentary lifestyle photography grounded in a real setting, unscripted feel',
+    promptPt: 'Foto documental lifestyle capturada em uso real no ambiente, composição espontânea sem pose encenada',
+    promptEn: 'Documentary lifestyle photograph captured mid-use in a real environment, unscripted non-posed framing',
   },
   {
     id: 'ecommerce-still',
     label: 'E-commerce / Still',
     shortLabel: 'E-commerce/Still',
-    promptPt: 'Fotografia de e-commerce / packshot técnico com leitura rigorosa de construção e cor real',
-    promptEn: 'Technical e-commerce / packshot photography with strict structural clarity and true color accuracy',
+    promptPt: 'Packshot comercial técnico, fidelidade absoluta de cor, alinhamento limpo e leitura estrutural completa',
+    promptEn: 'Technical commercial packshot, true color fidelity, disciplined alignment, complete structural clarity',
   },
 ];
 
@@ -157,15 +242,15 @@ export const MODE_OPTIONS: readonly CatalogOption<ShootingModeId>[] = [
     id: 'com-modelo',
     label: 'Com Modelo (Editorial/Candid)',
     shortLabel: 'Com Modelo',
-    promptPt: 'Com modelo em registro editorial/candid, integrando o produto com naturalidade física e escala real',
-    promptEn: 'With model in candid/editorial framing, physically integrating the product at true-to-life scale',
+    promptPt: 'Com modelo real em registro candid/editorial',
+    promptEn: 'With real model in candid/editorial frame',
   },
   {
     id: 'still',
     label: 'Still / Produto Isolado',
     shortLabel: 'Still / Isolado',
-    promptPt: 'Still life / produto isolado como único protagonista absoluto, zero mãos ou figurantes indesejados',
-    promptEn: 'Still life / isolated product as the sole hero subject, no distracting hands or background figures',
+    promptPt: 'Still isolado — apenas o produto em quadro, zero mãos, corpos ou figurantes',
+    promptEn: 'Isolated still life — product only in frame, zero hands, people, or background figures',
   },
 ];
 
@@ -174,50 +259,50 @@ export const SCENARIO_OPTIONS: readonly CatalogOption<ScenarioId>[] = [
     id: 'interior-carro',
     label: 'Interior / vidro de carro',
     shortLabel: 'Interior de carro',
-    promptPt: 'Interior de carro à meia-luz ou enquadramento atravessando o vidro com reflexos reais do vidro e estofado',
-    promptEn: 'Car interior or shot framed through car window with authentic glass reflections and upholstery texture',
+    promptPt: 'Interior de carro em couro escuro fotografado através do vidro lateral entreaberto com reflexos sutis no vidro',
+    promptEn: 'Dark leather car interior shot through a partially open side window with faint real glass reflections',
   },
   {
     id: 'ceu-azul-chapado',
     label: 'Céu azul chapado',
     shortLabel: 'Céu chapado',
-    promptPt: 'Céu azul profundo e limpo sem nuvens artificiais servindo de plano gráfico minimalista',
-    promptEn: 'Flat deep-blue cloudless sky acting as a stark graphic backdrop',
+    promptPt: 'Fundo inteiramente preenchido por céu azul cobalto limpo sem nuvens, plano gráfico puro',
+    promptEn: 'Backdrop filled entirely by cloudless deep cobalt sky, stark graphic plane',
   },
   {
     id: 'elevador-inox',
     label: 'Elevador / superfície de inox',
     shortLabel: 'Elevador / Inox',
-    promptPt: 'Interior de elevador ou painel de aço inox escovado com reflexos metálicos imperfeitos e marcas sutis de uso',
-    promptEn: 'Brushed stainless-steel elevator or metallic industrial surface with imperfect specular reflections',
+    promptPt: 'Cabine de elevador revestida em aço inox escovado com micro-arranhões reais e reflexos metálicos difusos',
+    promptEn: 'Brushed stainless-steel elevator cabin with fine real surface scuffs and soft metallic reflections',
   },
   {
     id: 'asfalto-molhado-noite',
     label: 'Asfalto molhado à noite',
     shortLabel: 'Asfalto molhado',
-    promptPt: 'Rua urbana de asfalto molhado à noite com poças refletindo luzes distantes e textura granulada do pavimento',
-    promptEn: 'Wet urban asphalt street at night with puddles reflecting distant city lights and gritty pavement texture',
+    promptPt: 'Rua urbana de asfalto escuro recém-molhado à noite, pavimento granulado e poças espelhando luzes distantes',
+    promptEn: 'Freshly wet dark urban asphalt street at night, gritty aggregate texture and puddles mirroring distant lights',
   },
   {
     id: 'fachada-brutalista',
     label: 'Fachada brutalista / vidro',
     shortLabel: 'Brutalismo / Vidro',
-    promptPt: 'Arquitetura brutalista de concreto aparente, aço e vidro estrutural com linhas rígidas e escala monumental',
-    promptEn: 'Brutalist raw concrete, steel, and architectural glass facade with stark geometric lines',
+    promptPt: 'Fachada brutalista de concreto aparente ripado e vidro estrutural escuro com linhas ortogonais rígidas',
+    promptEn: 'Brutalist board-formed raw concrete and dark structural glass facade with rigid orthogonal geometry',
   },
   {
     id: 'pedra-mineral',
     label: 'Pedra / superfície mineral',
     shortLabel: 'Superfície mineral',
-    promptPt: 'Bloco de pedra bruta, basalto ou superfície mineral porosa com relevo tátil e bordas irregulares naturais',
-    promptEn: 'Raw stone plinth, basalt, or porous mineral surface with tactile relief and natural irregular edges',
+    promptPt: 'Bloco monolítico de basalto cinza-escuro poroso com arestas lascadas naturais e grão mineral tátil',
+    promptEn: 'Monolithic dark-gray porous basalt block with natural fractured edges and tactile mineral grain',
   },
   {
     id: 'estudio-cru',
     label: 'Estúdio cru',
     shortLabel: 'Estúdio cru',
-    promptPt: 'Estúdio fotográfico cru de fundo neutro/cinza técnico controlado, sem props supérfluos',
-    promptEn: 'Raw photography studio with controlled neutral technical backdrop and zero superfluous props',
+    promptPt: 'Fundo infinito de estúdio cinza neutro fosco sem objetos decorativos, textura sutil de papel fotográfico',
+    promptEn: 'Matte neutral-gray seamless studio paper backdrop, zero decorative props, faint paper texture',
   },
 ];
 
@@ -226,43 +311,43 @@ export const LIGHTING_OPTIONS: readonly CatalogOption<LightingId>[] = [
     id: 'flash-direto',
     label: 'Flash direto on-camera',
     shortLabel: 'Flash direto',
-    promptPt: 'Flash direto on-camera estourado de curta distância, queda rápida de luz no fundo, sombras secas coladas à silhueta e especularidade crua',
-    promptEn: 'Harsh direct on-camera flash at close range, rapid background falloff, tight hard drop shadows, raw specular punch',
+    promptPt: 'Flash direto on-camera frontal de curta distância, queda brusca de luz no fundo, sombra dura colada atrás do sujeito e reflexo especular seco',
+    promptEn: 'Close-range direct on-camera bare flash, steep background falloff, tight hard drop shadow behind subject, crisp specular punch',
   },
   {
     id: 'sol-brutal',
     label: 'Sol brutal de meio-dia',
     shortLabel: 'Sol meio-dia',
-    promptPt: 'Sol direto brutal de meio-dia sem difusor, sombras recortadas a navalha, altas luzes intensas e contraste óptico seco',
-    promptEn: 'Unfiltered brutal midday direct sunlight, razor-sharp hard shadows, crisp highlights, high optical contrast',
+    promptPt: 'Sol direto vertical de meio-dia sem difusão nem rebatedor, sombras pretas recortadas a navalha e altas luzes secas',
+    promptEn: 'Unfiltered overhead midday direct sunlight with zero diffusion or fill bounce, razor-edged black shadows, hard crisp highlights',
   },
   {
     id: 'luz-mista-noturna',
     label: 'Luz mista noturna (néon/tungstênio)',
     shortLabel: 'Luz mista noturna',
-    promptPt: 'Iluminação urbana mista noturna combinando tungstênio quente, néon residual e luz ambiente fria com profundidade cinematográfica',
-    promptEn: 'Mixed night practical lighting blending warm tungsten, ambient neon bleed, and cool urban shadows',
+    promptPt: 'Luz ambiente noturna mista combinando tungstênio 3200K quente de um lado e ciano/néon urbano frio nas sombras',
+    promptEn: 'Mixed night practical light combining warm 3200K tungsten on key side with cool cyan/urban neon spill in shadows',
   },
   {
     id: 'chiaroscuro-lateral',
     label: 'Chiaroscuro lateral duro',
     shortLabel: 'Chiaroscuro lateral',
-    promptPt: 'Chiaroscuro lateral duro e direcional esculpindo relevos, texturas e volumes com grandes áreas de sombra densa',
-    promptEn: 'Hard directional side chiaroscuro carving material depth and silhouettes against deep dense shadows',
+    promptPt: 'Feixe único lateral duro a 90° esculpindo volume e relevo de textura, lado oposto mergulhado em sombra densa 4:1',
+    promptEn: 'Single hard 90-degree side beam carving surface relief and volume, opposite side falling into dense 4:1 shadow',
   },
   {
     id: 'estudio-negative-fill',
     label: 'Estúdio com Negative Fill',
     shortLabel: 'Negative Fill',
-    promptPt: 'Luz controlada de estúdio com negative fill estratégico (bandeiras pretas) para definir bordas, contraste real de materiais e zero aspecto lavado',
-    promptEn: 'Controlled studio key light shaped with aggressive negative fill to carve crisp edges, true material contrast, and zero washed-out glare',
+    promptPt: 'Luz principal controlada em 45° bloqueada por bandeiras pretas laterais (negative fill) criando contornos pretos definidos, contraste real e zero luz lavada',
+    promptEn: 'Controlled 45-degree directional studio key shaped by black flags (negative fill) carving dark edge definition, true material contrast, zero flat wash',
   },
   {
     id: 'contraluz-dramatica',
     label: 'Contraluz dramática',
     shortLabel: 'Contraluz',
-    promptPt: 'Contraluz dramática desenhando recorte de luz na silhueta do produto, com flare óptico contido e frente modelada por rebote mínimo',
-    promptEn: 'Dramatic backlighting carving rim highlights along the product silhouette with restrained optical flare and subtle front bounce',
+    promptPt: 'Contraluz forte atrás do sujeito desenhando recorte brilhante na silhueta, frente em sombra legível por rebote mínimo e flare óptico contido',
+    promptEn: 'Strong backlight behind subject carving a crisp bright rim highlight, front face readable via minimal natural bounce, restrained optical flare',
   },
 ];
 
@@ -271,57 +356,57 @@ export const CAMERA_OPTIONS: readonly CatalogOption<CameraLensId>[] = [
     id: '24-28mm-proxima',
     label: '24mm / 28mm próxima (distorção crua)',
     shortLabel: '24/28mm crua',
-    promptPt: 'Lente grande-angular 24mm/28mm muito próxima ao sujeito, leve distorção de perspectiva crua e energia imediata',
-    promptEn: 'Close-range 24mm/28mm wide-angle lens with subtle raw perspective distortion and visceral immediacy',
+    promptPt: 'Lente 28mm muito próxima ao sujeito, leve distorção de perspectiva grande-angular e presença frontal imediata',
+    promptEn: '28mm wide-angle lens positioned close to subject, subtle raw perspective stretch and immediate frontal presence',
   },
   {
     id: '35mm-editorial',
     label: '35mm editorial',
     shortLabel: '35mm editorial',
-    promptPt: 'Lente 35mm editorial clássica equilibrando presença do produto e contexto arquitetônico/ambiental',
-    promptEn: 'Classic 35mm editorial lens balancing product presence with surrounding spatial context',
+    promptPt: 'Lente 35mm em f/4, perspectiva humana natural equilibrando produto em foco nítido e geometria do cenário',
+    promptEn: '35mm lens at f/4, natural human perspective balancing tack-sharp product with environmental geometry',
   },
   {
     id: '50mm-anamorfica',
     label: '50mm anamórfica',
     shortLabel: '50mm anamórfica',
-    promptPt: 'Lente 50mm anamórfica de cinema, compressão natural, bokeh oval sutil e proporção narrativa widescreen',
-    promptEn: '50mm anamorphic cinema lens with natural spatial compression, subtle oval bokeh, and narrative frame depth',
+    promptPt: 'Lente 50mm anamórfica em f/2.8, compressão natural, bokeh oval sutil e leve aberração óptica nas bordas',
+    promptEn: '50mm anamorphic lens at f/2.8, natural spatial compression, subtle oval bokeh, slight optical edge character',
   },
   {
     id: '85mm-retrato',
     label: '85mm retrato',
     shortLabel: '85mm retrato',
-    promptPt: 'Lente 85mm telefoto curta com geometria fiel sem distorção, separação limpa de planos e foco cirúrgico no produto',
-    promptEn: '85mm short telephoto lens with distortion-free geometry, clean plane separation, and surgical focus on the product',
+    promptPt: 'Lente 85mm em f/5.6, geometria ortogonal sem distorção de perspectiva, foco cirúrgico no produto e fundo limpo',
+    promptEn: '85mm lens at f/5.6, distortion-free rectilinear geometry, surgical focus on product, clean background separation',
   },
   {
     id: 'macro-detalhes',
     label: 'Macro (detalhes / materiais)',
     shortLabel: 'Macro detalhes',
-    promptPt: 'Lente macro 100mm revelando microtexturas, costuras, gravações, escovado metálico e construção física em nitidez extrema',
-    promptEn: '100mm macro lens capturing micro-textures, stitching, brushed surfaces, engravings, and build tolerances in extreme sharpness',
+    promptPt: 'Lente macro 100mm em f/8, close-up fechado destacando costuras, escovado, gravações, trama e micro-relevo físico',
+    promptEn: '100mm macro lens at f/8, tight close-up resolving stitching, brushed grain, engravings, weave, and physical micro-relief',
   },
   {
     id: 'contra-plongee-extremo',
     label: 'Contra-plongée extremo',
     shortLabel: 'Contra-plongée',
-    promptPt: 'Ângulo contra-plongée extremo (câmera rente ao chão apontada para cima), conferindo imponência escultórica e profundidade fechada',
-    promptEn: 'Extreme low-angle worm’s-eye perspective looking sharply upward for monumental sculptural scale',
+    promptPt: 'Câmera rente ao chão em contra-plongée extremo apontada para cima, escala monumental e linhas convergentes agudas',
+    promptEn: 'Camera placed at ground level in extreme low-angle worm’s-eye perspective looking sharply upward, monumental scale',
   },
   {
     id: 'zenital-flat-lay',
     label: 'Zenital (flat lay)',
     shortLabel: 'Zenital / Flat lay',
-    promptPt: 'Enquadramento zenital estrito a 90° de cima para baixo (flat lay arquitetônico), alinhamento geométrico preciso',
-    promptEn: 'Strict 90-degree overhead top-down zenital flat lay with disciplined geometric alignment',
+    promptPt: 'Enquadramento zenital estrito a 90° perpendicular ao plano (flat lay), zero inclinação e alinhamento geométrico rígido',
+    promptEn: 'Strict 90-degree overhead top-down zenital flat lay perpendicular to surface, zero tilt, rigid geometric alignment',
   },
   {
     id: 'angulo-holandes',
     label: 'Ângulo holandês',
     shortLabel: 'Ângulo holandês',
-    promptPt: 'Ângulo holandês inclinado gerando tensão gráfica, dinamismo editorial e quebra de simetria previsível',
-    promptEn: 'Tilted Dutch angle introducing graphic tension, editorial kinetic energy, and off-kilter framing',
+    promptPt: 'Horizonte inclinado em ângulo holandês (15°–20°), diagonal gráfica tensa quebrando a verticalidade previsível',
+    promptEn: 'Tilted 15–20 degree Dutch-angle horizon creating sharp diagonal graphic tension',
   },
 ];
 
@@ -330,36 +415,36 @@ export const FILM_OPTIONS: readonly CatalogOption<FilmStockId>[] = [
     id: 'kodak-portra-400',
     label: 'Kodak Portra 400',
     shortLabel: 'Portra 400',
-    promptPt: 'Película analógica Kodak Portra 400, tons de pele orgânicos, grão fino real e transição natural nas altas luzes',
-    promptEn: 'Kodak Portra 400 analog film look, authentic skin rendering, organic fine grain, natural highlight roll-off',
+    promptPt: 'Kodak Portra 400 35mm, cores orgânicas fiéis, grão fino de emulsão, transição suave nas altas luzes',
+    promptEn: 'Kodak Portra 400 35mm film, honest organic color rendition, fine silver grain, natural highlight roll-off',
   },
   {
     id: 'kodak-ektar-100',
     label: 'Kodak Ektar 100',
     shortLabel: 'Ektar 100',
-    promptPt: 'Película Kodak Ektar 100, microcontraste elevado, saturação densa e limpa, nitidez cristalina sob luz forte',
-    promptEn: 'Kodak Ektar 100 film stock, crisp micro-contrast, dense true-to-life color saturation, razor definition in bright sun',
+    promptPt: 'Kodak Ektar 100, microcontraste alto, saturação densa sem neon artificial, nitidez seca e grão ultrafino',
+    promptEn: 'Kodak Ektar 100 film stock, crisp micro-contrast, dense true-to-life saturation, razor definition, ultra-fine grain',
   },
   {
     id: 'cinestill-800t',
     label: 'CineStill 800T',
     shortLabel: 'CineStill 800T',
-    promptPt: 'Película CineStill 800T balanceada para tungstênio, halation avermelhado sutil em fontes pontuais de luz e sombras frias cinematográficas',
-    promptEn: 'CineStill 800T tungsten-balanced cinema stock with subtle red halation around practical lights and cool nocturnal shadows',
+    promptPt: 'CineStill 800T balanceado para tungstênio, halation vermelho discreto em pontos de luz intensos e sombras frias densas',
+    promptEn: 'CineStill 800T tungsten cinema stock, subtle red halation around bright practical lights, deep cool shadows',
   },
   {
     id: 'pb-35mm-puxado',
     label: '35mm P&B puxado (ISO alto)',
     shortLabel: '35mm P&B ISO alto',
-    promptPt: 'Filme 35mm preto e branco puxado em ISO alto (3200), grão de prata aparente, pretos profundos esmagados e contraste editorial visceral',
-    promptEn: 'Pushed high-ISO 35mm black-and-white silver gelatin film (ISO 3200), gritty authentic grain, deep crushed blacks, visceral contrast',
+    promptPt: 'Filme 35mm preto e branco puxado em ISO 3200, grão de prata grosso evidente, pretos esmagados e branco seco sem tons cinzentos lavados',
+    promptEn: 'Pushed ISO 3200 35mm black-and-white film, pronounced silver halide grain, crushed blacks, crisp dry highlights',
   },
   {
     id: 'medio-formato-cru',
     label: 'Médio Formato Digital cru',
     shortLabel: 'Médio Formato Cru',
-    promptPt: 'Médio formato digital cru (estilo Hasselblad/Phase One), faixa dinâmica real, micro-resolução clínica de materiais sem acabamento artificial',
-    promptEn: 'Raw digital medium format (Hasselblad/Phase One aesthetic), honest dynamic range, clinical material micro-resolution with zero glossy AI polish',
+    promptPt: 'Médio formato digital cru (Hasselblad 100MP), nitidez clínica de microtextura, cor calibrada neutra, zero suavização digital',
+    promptEn: 'Raw digital medium format (Hasselblad 100MP look), clinical micro-texture resolution, neutral color calibration, zero digital smoothing',
   },
 ];
 
@@ -368,39 +453,43 @@ export const ATTITUDE_OPTIONS: readonly CatalogOption<AttitudeId>[] = [
     id: 'flagrante-movimento',
     label: 'Flagrante em movimento',
     shortLabel: 'Flagrante / Movimento',
-    promptPt: 'Flagrante espontâneo em movimento real (micro-motion blur sutil nas extremidades, produto mantido em foco nítido)',
-    promptEn: 'Candid mid-motion capture with subtle natural motion energy while keeping the product tack-sharp',
+    promptPt: 'Flagrante no meio de um passo/movimento real, leve motion blur apenas no fundo ou borda da roupa, produto cravado em foco',
+    promptEn: 'Caught mid-stride/mid-motion, slight motion blur limited to background or garment edge, product locked tack-sharp',
   },
   {
     id: 'interagindo-produto',
     label: 'Interagindo naturalmente com o produto',
     shortLabel: 'Interação natural',
-    promptPt: 'Modelo interagindo de forma orgânica e despretensiosa com o produto, gestual real sem apresentação artificial para a câmera',
-    promptEn: 'Model interacting organically and effortlessly with the product, genuine unforced gesture rather than catalog posing',
+    promptPt: 'Mão/corpo interagindo com o produto em gesto funcional espontâneo, sem exibi-lo artificialmente para a lente',
+    promptEn: 'Hand/body interacting with the product in a natural functional gesture, never presenting it artificially toward the lens',
   },
   {
     id: 'olhar-dominante',
     label: 'Olhar dominante / blasé',
     shortLabel: 'Dominante / Blasé',
-    promptPt: 'Postura contida, expressão blasé e olhar direto dominante com tensão silenciosa de campanha de luxo contemporânea',
-    promptEn: 'Restrained posture, blasé expression, and dominant deadpan gaze with quiet contemporary luxury tension',
+    promptPt: 'Expressão neutra blasé, queixo ligeiramente erguido, olhar direto firme sem sorriso comercial',
+    promptEn: 'Deadpan blasé expression, chin slightly raised, direct unwavering gaze, zero commercial smile',
   },
   {
     id: 'ignorando-camera',
     label: 'Ignorando a câmera',
     shortLabel: 'Ignorando câmera',
-    promptPt: 'Sujeito completamente alheio à câmera, olhar fora de quadro como se fosse um fotograma roubado de cena real',
-    promptEn: 'Subject completely oblivious to the camera, off-frame gaze like an unscripted observational film still',
+    promptPt: 'Sujeito completamente alheio à câmera, olhar fora de quadro, momento observado sem consciência de estar sendo fotografado',
+    promptEn: 'Subject completely oblivious to the camera, gaze directed off-frame, unobserved candid moment',
   },
   {
     id: 'enquadramento-assimetrico',
     label: 'Enquadramento cortado / assimétrico',
     shortLabel: 'Corte assimétrico',
-    promptPt: 'Enquadramento ousado, cortado e assimétrico priorizando geometria, tensão espacial e protagonismo do produto fora do centro',
-    promptEn: 'Bold cropped asymmetric framing prioritizing graphic tension and off-center product dominance',
+    promptPt: 'Corte assimétrico ousado (rosto ou corpo parcialmente cortado pela borda do quadro), deslocando o peso visual para o produto',
+    promptEn: 'Bold cropped asymmetric framing (face or body partially cut off by frame edge), shifting full visual weight onto the product',
   },
 ];
 
+/**
+ * Presets only declare the incremental optical/compositional signature NOT already
+ * stated by the individual chips, eliminating repetition in the final prompt.
+ */
 export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
   {
     id: 'paparazzi-noturno',
@@ -416,10 +505,8 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       film: 'kodak-portra-400',
       attitude: 'flagrante-movimento',
     },
-    directivePt:
-      'Estética crua de flagrante paparazzi noturno de rua/saída de carro: flash direto estourado em 28mm, alto contraste imediato, fundo mergulhado em escuridão urbana real.',
-    directiveEn:
-      'Raw nocturnal street/car paparazzi aesthetic: blown-out direct on-camera flash on 28mm, harsh high contrast, background plunging into authentic night darkness.',
+    directivePt: 'disparo paparazzi cru em 1/60s, ponto quente de flash no sujeito e fundo urbano mergulhado no breu',
+    directiveEn: 'raw 1/60s paparazzi snap, bright frontal flash hot-spot on subject, urban background plunging into pitch black',
   },
   {
     id: 'sol-brutal',
@@ -435,10 +522,8 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       film: 'kodak-ektar-100',
       attitude: 'olhar-dominante',
     },
-    directivePt:
-      'Direção solar brutal em diafragma fechado f/8 para nitidez máxima de ponta a ponta, sombras secas de meio-dia e contraste gráfico sem suavização.',
-    directiveEn:
-      'Brutal direct-sun direction stopped down to f/8 for crisp edge-to-edge sharpness, razor midday shadows, and stark unsoftened graphic contrast.',
+    directivePt: 'diafragma fechado f/8 com foco profundo de ponta a ponta e contraste gráfico seco sem preenchimento',
+    directiveEn: 'stopped down to f/8 for deep edge-to-edge focus and stark graphic contrast with zero fill',
   },
   {
     id: 'cinema-35mm',
@@ -454,10 +539,8 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       film: 'cinestill-800t',
       attitude: 'ignorando-camera',
     },
-    directivePt:
-      'Fotograma narrativo de cinema 35mm enquadrado através de vidro/arquitetura com camadas reais de primeiro plano, luz mista noturna e textura orgânica de CineStill 800T.',
-    directiveEn:
-      '35mm narrative film still framed through glass/architecture with authentic foreground layers, mixed practical night light, and organic CineStill 800T rendering.',
+    directivePt: 'fotograma 2.39:1 com obstrução sutil de primeiro plano (moldura de vidro/porta) criando profundidade voyeurística',
+    directiveEn: '2.39:1 film still with subtle foreground frame obstruction (window pillar/glass edge) creating voyeuristic depth',
   },
   {
     id: 'arquitetonico-cru',
@@ -473,10 +556,8 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       film: 'medio-formato-cru',
       attitude: 'enquadramento-assimetrico',
     },
-    directivePt:
-      'Composição arquitetônica brutalista com sombras geométricas duras cortando o plano, enquadramento assimétrico rigoroso e precisão clínica de médio formato.',
-    directiveEn:
-      'Raw brutalist architectural composition with hard geometric shadow cuts across the frame, strict asymmetric cropping, and clinical medium-format precision.',
+    directivePt: 'sombra geométrica diagonal cortando o quadro em dois blocos tonais, verticais arquitetônicas rigorosas',
+    directiveEn: 'hard diagonal geometric shadow bisecting the frame into two tonal blocks, strict architectural verticals',
   },
   {
     id: 'ecommerce-packshot',
@@ -492,10 +573,8 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       film: 'medio-formato-cru',
       attitude: 'enquadramento-assimetrico',
     },
-    directivePt:
-      'Packshot comercial de estúdio de alto padrão: fundo neutro controlado, negative fill esculpindo volume e textura real, foco absoluto na fidelidade construtiva do produto.',
-    directiveEn:
-      'High-grade commercial studio packshot: controlled neutral backdrop, sculpted negative fill defining true material volume, absolute focus on product construction fidelity.',
+    directivePt: 'abertura f/11 com nitidez total da frente ao fundo do produto, balanço de branco neutro e zero props',
+    directiveEn: 'f/11 front-to-back sharpness across the entire product, neutral calibrated white balance, zero props',
   },
 ];
 

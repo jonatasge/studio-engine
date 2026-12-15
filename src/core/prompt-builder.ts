@@ -1,6 +1,7 @@
 import {
   ATTITUDE_OPTIONS,
   CAMERA_OPTIONS,
+  CATEGORY_GROUNDING,
   FILM_OPTIONS,
   FORMAT_OPTIONS,
   LIGHTING_OPTIONS,
@@ -11,194 +12,217 @@ import {
   findOption,
   findPreset,
 } from './catalog';
-import type { PromptDirectorState } from '../types/prompt';
+import type { LightingId, PromptDirectorState, ScenarioId } from '../types/prompt';
 
 function cleanText(value: string): string {
   return value.replace(/\s+/g, ' ').trim();
 }
 
-function buildFidelityLockPt(state: PromptDirectorState): string {
+/**
+ * Resolves Scenario + Lighting together so contrasting/unusual combinations
+ * become concrete, physically coherent scenes instead of contradictory generic strings
+ * (e.g. wet asphalt + midday sun never prints "at night" alongside "midday sun").
+ */
+function resolveScenarioForLighting(
+  scenario: ScenarioId,
+  lighting: LightingId,
+  isEn: boolean
+): string {
+  // Wet asphalt under midday sun -> daytime rain-slicked dark urban asphalt
+  if (scenario === 'asfalto-molhado-noite' && lighting === 'sol-brutal') {
+    return isEn
+      ? 'Rain-slicked dark urban asphalt pavement under harsh daylight glare with crisp mirror reflections in shallow puddles'
+      : 'Asfalto urbano escuro recém-molhado sob brilho solar intenso com reflexos secos em poças rasas';
+  }
+
+  // Flat cobalt sky under night mixed light -> deep blue-hour twilight sky
+  if (scenario === 'ceu-azul-chapado' && lighting === 'luz-mista-noturna') {
+    return isEn
+      ? 'Deep cobalt blue-hour twilight sky devoid of clouds acting as a stark dark graphic backdrop'
+      : 'Céu azul-cobalto profundo de hora azul crepuscular sem nuvens como plano gráfico escuro';
+  }
+
+  // Car interior under brutal noon sun -> harsh sunlight slashing through glass
+  if (scenario === 'interior-carro' && lighting === 'sol-brutal') {
+    return isEn
+      ? 'Dark leather car interior shot through open side window with hard sunlight bars cutting across seats and door trim'
+      : 'Interior de carro em couro escuro fotografado pela janela aberta com faixas de sol duro cortando bancos e porta';
+  }
+
+  // Car interior under night mixed light -> wet/reflective glass night frame
+  if (scenario === 'interior-carro' && lighting === 'luz-mista-noturna') {
+    return isEn
+      ? 'Car interior shot from outside through side glass at night, faint streetlamp reflections layered across dark cabin leather'
+      : 'Interior de carro fotografado de fora através do vidro lateral à noite, reflexos sutis de postes sobre o couro escuro da cabine';
+  }
+
+  const base = findOption(SCENARIO_OPTIONS, scenario);
+  return isEn ? base.promptEn : base.promptPt;
+}
+
+function buildFidelityLock(state: PromptDirectorState): string {
+  const isEn = state.language === 'en';
+  const isGemini = state.targetModel === 'gemini-nano-banana';
   const refLabels = state.references
-    .map((id) => findOption(REFERENCE_TYPES, id).promptPt)
+    .map((id) => {
+      const opt = findOption(REFERENCE_TYPES, id);
+      return isEn ? opt.promptEn : opt.promptPt;
+    })
     .filter(Boolean);
 
-  if (state.targetModel === 'gemini-nano-banana') {
-    const refsClause =
-      refLabels.length > 0
-        ? ` Imagens de referência anexadas neste chat para travamento geométrico: ${refLabels.join('; ')}.`
-        : ' Utilize rigorosamente as imagens de referência anexadas neste chat como única fonte de verdade física do produto.';
+  if (isEn) {
+    if (isGemini) {
+      const refsPart =
+        refLabels.length > 0
+          ? ` Locked attached views in this chat: ${refLabels.join(', ')}.`
+          : ' Use the attached reference images in this chat as the sole geometric truth.';
+      return (
+        `[100% FIDELITY LOCK — NANO BANANA / GEMINI] Generate one photorealistic photograph reproducing the product from the attached references with 100% geometric, color, proportion, and material fidelity. ` +
+        `Never smooth, redesign, symmetrize, or standardize irregular/organic shapes, seams, textures, or logos. ` +
+        `Discard the reference background, lighting, and staging completely — transfer only the exact physical product into the new scene with recalculated reflections and contact shadows.${refsPart}`
+      );
+    }
 
+    const refsPart = refLabels.length > 0 ? ` Locked views: ${refLabels.join(', ')}.` : '';
     return (
-      `[TRAVA DE FIDELIDADE 100% — NANO BANANA / GEMINI] Gere uma única fotografia fotorrealista reproduzindo o produto das imagens anexadas com 100% de fidelidade estrutural, geométrica, cromática e de materiais. ` +
-      `É ESTRITAMENTE PROIBIDO suavizar, redesenhar, simetrizar, embelezar ou padronizar formas irregulares, orgânicas, assimétricas, costuras, proporções, texturas ou logos do produto. ` +
-      `IGNORE COMPLETAMENTE o fundo, a iluminação e o cenário originais das fotos de referência — transplante apenas o objeto físico exato para a cena abaixo, recalculando reflexos e sombras de forma fisicamente coerente.${refsClause}`
+      `[100% FIDELITY LOCK] Reproduce the reference product with 100% geometric, color, proportion, and material fidelity. ` +
+      `Never smooth, redesign, symmetrize, or standardize irregular/organic contours, seams, textures, or logos. ` +
+      `Completely ignore original reference background, lighting, and staging — place only the exact physical object in the scene below.${refsPart}`
     );
   }
 
-  const refsClause =
-    refLabels.length > 0
-      ? ` Referências visuais consideradas: ${refLabels.join('; ')}.`
-      : '';
+  if (isGemini) {
+    const refsPart =
+      refLabels.length > 0
+        ? ` Vistas anexadas neste chat travadas: ${refLabels.join(', ')}.`
+        : ' Trate as imagens anexadas neste chat como única verdade geométrica do produto.';
+    return (
+      `[TRAVA DE FIDELIDADE 100% — NANO BANANA / GEMINI] Gere uma única fotografia fotorrealista reproduzindo o produto das imagens anexadas com 100% de fidelidade geométrica, cromática, proporcional e de materiais. ` +
+      `Proibido suavizar, redesenhar, simetrizar ou padronizar formas irregulares/orgânicas, costuras, texturas ou logos. ` +
+      `Ignore completamente fundo, luz e cenário originais das referências — transplante apenas o objeto físico exato para a cena abaixo com reflexos e sombras recalculados.${refsPart}`
+    );
+  }
 
+  const refsPart = refLabels.length > 0 ? ` Vistas travadas: ${refLabels.join(', ')}.` : '';
   return (
-    `[TRAVA DE FIDELIDADE 100%] Reproduza o produto de referência com 100% de fidelidade estrutural, geométrica, cromática e de materiais. ` +
-    `Proibido suavizar, redesenhar, simetrizar ou padronizar formas irregulares/orgânicas, proporções, texturas, acabamentos ou logos. ` +
-    `Ignorar completamente fundo, luz e cenário originais da referência — aplicar apenas o objeto físico exato na nova direção fotográfica.${refsClause}`
+    `[TRAVA DE FIDELIDADE 100%] Reproduza o produto de referência com 100% de fidelidade geométrica, cromática, proporcional e de materiais. ` +
+    `Proibido suavizar, redesenhar, simetrizar ou padronizar formas irregulares/orgânicas, costuras, texturas ou logos. ` +
+    `Ignore completamente fundo, luz e cenário originais da referência — insira apenas o objeto físico exato na cena abaixo.${refsPart}`
   );
 }
 
-function buildFidelityLockEn(state: PromptDirectorState): string {
-  const refLabels = state.references
-    .map((id) => findOption(REFERENCE_TYPES, id).promptEn)
-    .filter(Boolean);
-
-  if (state.targetModel === 'gemini-nano-banana') {
-    const refsClause =
-      refLabels.length > 0
-        ? ` Attached reference images in this chat locked for exact geometry: ${refLabels.join('; ')}.`
-        : ' Treat the attached reference images in this chat as the sole physical and geometric source of truth.';
-
-    return (
-      `[100% PRODUCT FIDELITY LOCK — NANO BANANA / GEMINI] Generate a single photorealistic photograph reproducing the product from the attached images with 100% structural, geometric, color, and material fidelity. ` +
-      `STRICTLY FORBIDDEN to smooth out, redesign, symmetrize, beautify, or standardize irregular/organic contours, proportions, seams, textures, finishes, or logos. ` +
-      `COMPLETELY IGNORE the original background, lighting, and staging of the reference photos — transplant only the exact physical product into the scene below, re-lighting reflections and shadows with physical accuracy.${refsClause}`
-    );
-  }
-
-  const refsClause =
-    refLabels.length > 0
-      ? ` Reference views locked: ${refLabels.join('; ')}.`
-      : '';
-
-  return (
-    `[100% PRODUCT FIDELITY LOCK] Reproduce the reference product with 100% structural, geometric, color, and material fidelity. ` +
-    `Do not smooth, redesign, symmetrize, or standardize irregular/organic shapes, proportions, textures, finishes, or logos. ` +
-    `Completely ignore the original reference background, lighting, and staging — place only the exact physical product into the new photographic scene.${refsClause}`
-  );
-}
-
-function buildProductBlockPt(state: PromptDirectorState): string {
-  const category = findOption(PRODUCT_CATEGORIES, state.category).promptPt;
+function buildSubjectBlock(state: PromptDirectorState): string {
+  const isEn = state.language === 'en';
+  const category = findOption(PRODUCT_CATEGORIES, state.category);
+  const grounding = CATEGORY_GROUNDING[state.category];
   const brand = cleanText(state.brandName);
   const description = cleanText(state.productDescription);
 
-  const headerParts = [`Categoria: ${category}`];
+  const groundingText =
+    state.mode === 'com-modelo'
+      ? isEn
+        ? grounding.withModelEn
+        : grounding.withModelPt
+      : isEn
+        ? grounding.stillEn
+        : grounding.stillPt;
+
+  const metaParts: string[] = [];
   if (brand) {
-    headerParts.unshift(`Marca/Estética: ${brand}`);
+    metaParts.push(isEn ? `Brand: ${brand}` : `Marca: ${brand}`);
   }
+  metaParts.push(isEn ? `Category: ${category.promptEn}` : `Categoria: ${category.promptPt}`);
 
-  const descText = description
-    ? `Especificação estrutural exata: ${description}`
-    : 'Especificação estrutural exata: manter integralmente silhueta, proporções, materiais, cores, acabamentos e marcas exatamente como visíveis na referência.';
-
-  return `[PRODUTO] ${headerParts.join(' | ')}. ${descText}`;
-}
-
-function buildProductBlockEn(state: PromptDirectorState): string {
-  const category = findOption(PRODUCT_CATEGORIES, state.category).promptEn;
-  const brand = cleanText(state.brandName);
-  const description = cleanText(state.productDescription);
-
-  const headerParts = [`Category: ${category}`];
-  if (brand) {
-    headerParts.unshift(`Brand/Aesthetic: ${brand}`);
-  }
-
-  const descText = description
-    ? `Exact structural specification: ${description}`
-    : 'Exact structural specification: preserve silhouette, proportions, materials, colors, finishes, and markings verbatim from the reference.';
-
-  return `[PRODUCT] ${headerParts.join(' | ')}. ${descText}`;
-}
-
-function buildDirectionBlockPt(state: PromptDirectorState): string {
-  const preset = findPreset(state.activePreset);
-  const format = findOption(FORMAT_OPTIONS, state.format).promptPt;
-  const mode = findOption(MODE_OPTIONS, state.mode).promptPt;
-  const scenario = findOption(SCENARIO_OPTIONS, state.scenario).promptPt;
-  const lighting = findOption(LIGHTING_OPTIONS, state.lighting).promptPt;
-  const camera = findOption(CAMERA_OPTIONS, state.camera).promptPt;
-  const film = findOption(FILM_OPTIONS, state.film).promptPt;
-  const attitude = findOption(ATTITUDE_OPTIONS, state.attitude).promptPt;
-
-  const lines: string[] = [
-    `[DIREÇÃO FOTOGRÁFICA] ${format}. ${mode}.`,
-  ];
-
-  if (preset) {
-    lines.push(`Assinatura (${preset.label}): ${preset.directivePt}`);
-  }
-
-  lines.push(`Cenário: ${scenario}.`);
-  lines.push(`Iluminação: ${lighting}.`);
-  lines.push(`Câmera & Óptica: ${camera}.`);
-  lines.push(`Película & Acabamento: ${film}.`);
-
-  if (state.mode === 'com-modelo') {
-    lines.push(`Atitude & Ação: ${attitude}.`);
-  }
-
-  if (state.targetModel === 'gemini-nano-banana') {
-    lines.push(
-      'Execução Multimodal: integre a escala física, o peso e a interação da luz sobre o produto da referência com naturalidade fotográfica real; sem textos sobrepostos, molduras ou marcas d’água.'
-    );
+  const lines: string[] = [];
+  if (isEn) {
+    lines.push(`[SUBJECT] ${metaParts.join(' | ')}.`);
+    if (description) {
+      lines.push(`Exact build: ${description}`);
+    }
+    lines.push(`Physical grounding: ${groundingText}.`);
+  } else {
+    lines.push(`[PRODUTO] ${metaParts.join(' | ')}.`);
+    if (description) {
+      lines.push(`Construção exata: ${description}`);
+    }
+    lines.push(`Integração física: ${groundingText}.`);
   }
 
   return lines.join('\n');
 }
 
-function buildDirectionBlockEn(state: PromptDirectorState): string {
+function buildDirectionBlock(state: PromptDirectorState): string {
+  const isEn = state.language === 'en';
   const preset = findPreset(state.activePreset);
-  const format = findOption(FORMAT_OPTIONS, state.format).promptEn;
-  const mode = findOption(MODE_OPTIONS, state.mode).promptEn;
-  const scenario = findOption(SCENARIO_OPTIONS, state.scenario).promptEn;
-  const lighting = findOption(LIGHTING_OPTIONS, state.lighting).promptEn;
-  const camera = findOption(CAMERA_OPTIONS, state.camera).promptEn;
-  const film = findOption(FILM_OPTIONS, state.film).promptEn;
-  const attitude = findOption(ATTITUDE_OPTIONS, state.attitude).promptEn;
+  const format = findOption(FORMAT_OPTIONS, state.format);
+  const mode = findOption(MODE_OPTIONS, state.mode);
+  const scenarioText = resolveScenarioForLighting(state.scenario, state.lighting, isEn);
+  const lighting = findOption(LIGHTING_OPTIONS, state.lighting);
+  const camera = findOption(CAMERA_OPTIONS, state.camera);
+  const film = findOption(FILM_OPTIONS, state.film);
+  const attitude = findOption(ATTITUDE_OPTIONS, state.attitude);
 
-  const lines: string[] = [
-    `[PHOTOGRAPHIC DIRECTION] ${format}. ${mode}.`,
-  ];
+  const lines: string[] = [];
 
-  if (preset) {
-    lines.push(`Signature (${preset.label}): ${preset.directiveEn}`);
-  }
-
-  lines.push(`Location/Set: ${scenario}.`);
-  lines.push(`Lighting: ${lighting}.`);
-  lines.push(`Camera & Optics: ${camera}.`);
-  lines.push(`Film Stock & Finish: ${film}.`);
-
-  if (state.mode === 'com-modelo') {
-    lines.push(`Attitude & Action: ${attitude}.`);
-  }
-
-  if (state.targetModel === 'gemini-nano-banana') {
+  if (isEn) {
+    lines.push(`[DIRECTION] ${format.promptEn}. ${mode.promptEn}.`);
+    lines.push(`Set: ${scenarioText}.`);
+    lines.push(`Lighting: ${lighting.promptEn}.`);
     lines.push(
-      'Multimodal Execution: ground the reference product with true physical scale, weight, contact shadows, and optically coherent light wrap; zero overlaid text, borders, or watermarks.'
+      `Camera & Optics: ${camera.promptEn}${preset ? `; ${preset.directiveEn}` : ''}.`
     );
+    lines.push(`Film/Finish: ${film.promptEn}.`);
+    if (state.mode === 'com-modelo') {
+      lines.push(`Subject Action: ${attitude.promptEn}.`);
+    }
+    if (state.targetModel === 'gemini-nano-banana') {
+      lines.push('Output: single full-bleed photograph, zero overlaid text, borders, or watermarks.');
+    }
+  } else {
+    lines.push(`[DIREÇÃO] ${format.promptPt}. ${mode.promptPt}.`);
+    lines.push(`Cenário: ${scenarioText}.`);
+    lines.push(`Iluminação: ${lighting.promptPt}.`);
+    lines.push(
+      `Câmera & Óptica: ${camera.promptPt}${preset ? `; ${preset.directivePt}` : ''}.`
+    );
+    lines.push(`Película/Acabamento: ${film.promptPt}.`);
+    if (state.mode === 'com-modelo') {
+      lines.push(`Atitude/Ação: ${attitude.promptPt}.`);
+    }
+    if (state.targetModel === 'gemini-nano-banana') {
+      lines.push('Saída: fotografia única sangrada, sem textos sobrepostos, molduras ou marcas d’água.');
+    }
   }
 
   return lines.join('\n');
 }
 
-const ANTI_AI_LOCK_PT =
-  '[TRAVA ANTI-IA] Proibido pele plástica ou retocada em excesso, luz difusa chapada de estúdio genérico, cenários estéreis de banco de imagem, aparência de render 3D/CGI e poses estáticas de catálogo. Exigido texturas táteis reais, imperfeições naturais (poros, vincos, micro-reflexos físicos coerentes), contraste marcado entre sombra e luz, ótica fotográfica real e grão orgânico de filme.';
+function buildAntiAiLock(state: PromptDirectorState): string {
+  const isEn = state.language === 'en';
+  const isModel = state.mode === 'com-modelo';
 
-const ANTI_AI_LOCK_EN =
-  '[ANTI-AI LOCK] Strictly ban plastic/airbrushed skin, flat generic softbox lighting, sterile stock-photo environments, glossy 3D/CGI sheen, and stiff catalog poses. Mandate real tactile micro-textures, natural imperfections (skin pores, fabric creases, physically accurate micro-reflections), decisive shadow-to-highlight contrast, authentic optical lens character, and organic film grain.';
+  if (isEn) {
+    if (isModel) {
+      return '[ANTI-AI LOCK] No plastic/airbrushed skin, no flat softbox fill, no generic stock sets, no stiff catalog poses, no 3D/CGI gloss. Require real skin pores, unretouched hands, natural fabric creases, decisive shadow contrast, true lens optics, and organic grain.';
+    }
+    return '[ANTI-AI LOCK] No CGI/3D render polish, no flat softbox wash, no generic stock backdrops, no floating objects without contact shadows. Require real surface micro-imperfections, tactile material grain, solid contact shadows, decisive light-to-shadow contrast, and organic film grain.';
+  }
+
+  if (isModel) {
+    return '[TRAVA ANTI-IA] Proibido pele plástica/retocada, luz difusa chapada, cenário genérico de banco de imagem, pose estática de catálogo e brilho CGI. Exigido poros reais, mãos naturais sem retoque, vincos reais de tecido, contraste marcado de sombra e grão orgânico.';
+  }
+  return '[TRAVA ANTI-IA] Proibido acabamento plástico de render 3D/CGI, luz difusa chapada, fundo genérico de banco de imagem e objeto flutuante sem sombra de contato. Exigido micro-imperfeições reais de superfície, textura tátil autêntica, sombra de contato firme, contraste marcado e grão orgânico.';
+}
 
 export function buildPrompt(state: PromptDirectorState): string {
-  const isEn = state.language === 'en';
   const sections = [
-    isEn ? buildFidelityLockEn(state) : buildFidelityLockPt(state),
-    isEn ? buildProductBlockEn(state) : buildProductBlockPt(state),
-    isEn ? buildDirectionBlockEn(state) : buildDirectionBlockPt(state),
+    buildFidelityLock(state),
+    buildSubjectBlock(state),
+    buildDirectionBlock(state),
   ];
 
   if (state.antiAiLock) {
-    sections.push(isEn ? ANTI_AI_LOCK_EN : ANTI_AI_LOCK_PT);
+    sections.push(buildAntiAiLock(state));
   }
 
   return sections.join('\n\n');
