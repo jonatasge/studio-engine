@@ -45,6 +45,7 @@ describe('storage service', () => {
       productDescription: 'Frasco de vidro fumê irregular com tampa metálica pesada.',
       references: ['frente', 'macro-detalhe'],
       antiAiLock: true,
+      targetModel: 'generic',
     };
 
     saveDraftState(custom, storage);

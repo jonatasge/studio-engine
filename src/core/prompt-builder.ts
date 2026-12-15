@@ -22,15 +22,28 @@ function buildFidelityLockPt(state: PromptDirectorState): string {
     .map((id) => findOption(REFERENCE_TYPES, id).promptPt)
     .filter(Boolean);
 
+  if (state.targetModel === 'gemini-nano-banana') {
+    const refsClause =
+      refLabels.length > 0
+        ? ` Imagens de referência anexadas neste chat para travamento geométrico: ${refLabels.join('; ')}.`
+        : ' Utilize rigorosamente as imagens de referência anexadas neste chat como única fonte de verdade física do produto.';
+
+    return (
+      `[TRAVA DE FIDELIDADE 100% — NANO BANANA / GEMINI] Gere uma única fotografia fotorrealista reproduzindo o produto das imagens anexadas com 100% de fidelidade estrutural, geométrica, cromática e de materiais. ` +
+      `É ESTRITAMENTE PROIBIDO suavizar, redesenhar, simetrizar, embelezar ou padronizar formas irregulares, orgânicas, assimétricas, costuras, proporções, texturas ou logos do produto. ` +
+      `IGNORE COMPLETAMENTE o fundo, a iluminação e o cenário originais das fotos de referência — transplante apenas o objeto físico exato para a cena abaixo, recalculando reflexos e sombras de forma fisicamente coerente.${refsClause}`
+    );
+  }
+
   const refsClause =
     refLabels.length > 0
-      ? ` Referências anexadas nesta conversa para trava geométrica: ${refLabels.join('; ')}.`
-      : ' Utilize rigorosamente as imagens de referência anexadas como única fonte de verdade do produto.';
+      ? ` Referências visuais consideradas: ${refLabels.join('; ')}.`
+      : '';
 
   return (
-    `[TRAVA DE FIDELIDADE 100% — NÃO NEGOCIÁVEL] Reproduza o produto das referências anexadas com 100% de fidelidade estrutural, geométrica, cromática e de materiais. ` +
-    `É ESTRITAMENTE PROIBIDO suavizar, redesenhar, simetrizar, embelezar ou padronizar formas irregulares, orgânicas, assimétricas, costuras, proporções, texturas ou logos do produto. ` +
-    `IGNORE COMPLETAMENTE o fundo, a iluminação e o cenário originais das fotos de referência — transfira apenas o objeto físico exato para a nova direção fotográfica abaixo.${refsClause}`
+    `[TRAVA DE FIDELIDADE 100%] Reproduza o produto de referência com 100% de fidelidade estrutural, geométrica, cromática e de materiais. ` +
+    `Proibido suavizar, redesenhar, simetrizar ou padronizar formas irregulares/orgânicas, proporções, texturas, acabamentos ou logos. ` +
+    `Ignorar completamente fundo, luz e cenário originais da referência — aplicar apenas o objeto físico exato na nova direção fotográfica.${refsClause}`
   );
 }
 
@@ -39,15 +52,28 @@ function buildFidelityLockEn(state: PromptDirectorState): string {
     .map((id) => findOption(REFERENCE_TYPES, id).promptEn)
     .filter(Boolean);
 
+  if (state.targetModel === 'gemini-nano-banana') {
+    const refsClause =
+      refLabels.length > 0
+        ? ` Attached reference images in this chat locked for exact geometry: ${refLabels.join('; ')}.`
+        : ' Treat the attached reference images in this chat as the sole physical and geometric source of truth.';
+
+    return (
+      `[100% PRODUCT FIDELITY LOCK — NANO BANANA / GEMINI] Generate a single photorealistic photograph reproducing the product from the attached images with 100% structural, geometric, color, and material fidelity. ` +
+      `STRICTLY FORBIDDEN to smooth out, redesign, symmetrize, beautify, or standardize irregular/organic contours, proportions, seams, textures, finishes, or logos. ` +
+      `COMPLETELY IGNORE the original background, lighting, and staging of the reference photos — transplant only the exact physical product into the scene below, re-lighting reflections and shadows with physical accuracy.${refsClause}`
+    );
+  }
+
   const refsClause =
     refLabels.length > 0
-      ? ` Attached reference angles locked for exact geometry: ${refLabels.join('; ')}.`
-      : ' Treat the attached reference images as the sole geometric and material source of truth.';
+      ? ` Reference views locked: ${refLabels.join('; ')}.`
+      : '';
 
   return (
-    `[100% PRODUCT FIDELITY LOCK — NON-NEGOTIABLE] Reproduce the product from the attached references with 100% structural, geometric, color, and material fidelity. ` +
-    `STRICTLY FORBIDDEN to smooth out, redesign, symmetrize, beautify, or standardize irregular/organic contours, proportions, seams, textures, finishes, or logos. ` +
-    `COMPLETELY IGNORE the original background, lighting, and staging of the reference images — transplant only the exact physical product into the new photographic direction below.${refsClause}`
+    `[100% PRODUCT FIDELITY LOCK] Reproduce the reference product with 100% structural, geometric, color, and material fidelity. ` +
+    `Do not smooth, redesign, symmetrize, or standardize irregular/organic shapes, proportions, textures, finishes, or logos. ` +
+    `Completely ignore the original reference background, lighting, and staging — place only the exact physical product into the new photographic scene.${refsClause}`
   );
 }
 
@@ -63,7 +89,7 @@ function buildProductBlockPt(state: PromptDirectorState): string {
 
   const descText = description
     ? `Especificação estrutural exata: ${description}`
-    : 'Especificação estrutural exata: manter integralmente silhueta, proporções, materiais, cores, acabamentos e marcas exatamente como visíveis nas imagens de referência.';
+    : 'Especificação estrutural exata: manter integralmente silhueta, proporções, materiais, cores, acabamentos e marcas exatamente como visíveis na referência.';
 
   return `[PRODUTO] ${headerParts.join(' | ')}. ${descText}`;
 }
@@ -80,7 +106,7 @@ function buildProductBlockEn(state: PromptDirectorState): string {
 
   const descText = description
     ? `Exact structural specification: ${description}`
-    : 'Exact structural specification: preserve silhouette, proportions, materials, colors, surface wear/finishes, and markings verbatim from the reference images.';
+    : 'Exact structural specification: preserve silhouette, proportions, materials, colors, finishes, and markings verbatim from the reference.';
 
   return `[PRODUCT] ${headerParts.join(' | ')}. ${descText}`;
 }
@@ -112,6 +138,12 @@ function buildDirectionBlockPt(state: PromptDirectorState): string {
     lines.push(`Atitude & Ação: ${attitude}.`);
   }
 
+  if (state.targetModel === 'gemini-nano-banana') {
+    lines.push(
+      'Execução Multimodal: integre a escala física, o peso e a interação da luz sobre o produto da referência com naturalidade fotográfica real; sem textos sobrepostos, molduras ou marcas d’água.'
+    );
+  }
+
   return lines.join('\n');
 }
 
@@ -140,6 +172,12 @@ function buildDirectionBlockEn(state: PromptDirectorState): string {
 
   if (state.mode === 'com-modelo') {
     lines.push(`Attitude & Action: ${attitude}.`);
+  }
+
+  if (state.targetModel === 'gemini-nano-banana') {
+    lines.push(
+      'Multimodal Execution: ground the reference product with true physical scale, weight, contact shadows, and optically coherent light wrap; zero overlaid text, borders, or watermarks.'
+    );
   }
 
   return lines.join('\n');

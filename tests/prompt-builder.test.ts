@@ -72,6 +72,30 @@ describe('prompt-builder', () => {
     expect(promptEn).toContain('[ANTI-AI LOCK]');
   });
 
+  it('optimizes prompt specifically for Nano Banana / Gemini vs generic model-agnostic output', () => {
+    const geminiPrompt = buildPrompt({
+      ...DEFAULT_STATE,
+      targetModel: 'gemini-nano-banana',
+      language: 'pt',
+    });
+    const genericPrompt = buildPrompt({
+      ...DEFAULT_STATE,
+      targetModel: 'generic',
+      language: 'pt',
+    });
+
+    expect(geminiPrompt).toContain('NANO BANANA / GEMINI');
+    expect(geminiPrompt).toContain('anexadas neste chat');
+    expect(geminiPrompt).toContain('Execução Multimodal:');
+
+    expect(genericPrompt.startsWith('[TRAVA DE FIDELIDADE 100%]')).toBe(true);
+    expect(genericPrompt).not.toContain('NANO BANANA / GEMINI');
+    expect(genericPrompt).not.toContain('anexadas neste chat');
+    expect(genericPrompt).not.toContain('Execução Multimodal:');
+    expect(genericPrompt).toContain('Proibido suavizar, redesenhar');
+    expect(genericPrompt).toContain('Ignorar completamente fundo, luz');
+  });
+
   it('detects all 5 built-in direction presets accurately', () => {
     for (const preset of DIRECTION_PRESETS) {
       const state: PromptDirectorState = {

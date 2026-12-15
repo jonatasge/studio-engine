@@ -63,6 +63,8 @@ export type PresetId =
 
 export type PromptLanguage = 'pt' | 'en';
 
+export type TargetModelId = 'gemini-nano-banana' | 'generic';
+
 export interface CatalogOption<T extends string> {
   id: T;
   label: string;
@@ -104,6 +106,7 @@ export interface PromptDirectorState {
   attitude: AttitudeId;
   antiAiLock: boolean;
   language: PromptLanguage;
+  targetModel: TargetModelId;
 }
 
 export interface HistoryEntry {

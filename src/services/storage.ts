@@ -10,6 +10,7 @@ import {
   PRODUCT_CATEGORIES,
   REFERENCE_TYPES,
   SCENARIO_OPTIONS,
+  TARGET_MODELS,
   findOption,
   findPreset,
 } from '../core/catalog';
@@ -96,6 +97,9 @@ export function sanitizeState(raw: unknown): PromptDirectorState {
         ? candidate.antiAiLock
         : DEFAULT_STATE.antiAiLock,
     language: candidate.language === 'en' ? 'en' : 'pt',
+    targetModel: isValidId(TARGET_MODELS, candidate.targetModel)
+      ? candidate.targetModel
+      : DEFAULT_STATE.targetModel,
   };
 }
 

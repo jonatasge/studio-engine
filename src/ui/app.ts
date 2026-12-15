@@ -10,6 +10,7 @@ import {
   PRODUCT_CATEGORIES,
   REFERENCE_TYPES,
   SCENARIO_OPTIONS,
+  TARGET_MODELS,
   detectMatchingPreset,
   findOption,
   findPreset,
@@ -40,7 +41,15 @@ import type {
   ReferenceTypeId,
   ScenarioId,
   ShootingModeId,
+  TargetModelId,
 } from '../types/prompt';
+
+function renderTargetModelIcon(icon: 'gemini' | 'generic'): string {
+  if (icon === 'gemini') {
+    return `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C12.8 7.2 16.8 11.2 22 12C16.8 12.8 12.8 16.8 12 22C11.2 16.8 7.2 12.8 2 12C7.2 11.2 11.2 7.2 12 2Z"/></svg>`;
+  }
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8"/><path d="M3.6 15h16.8"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>`;
+}
 
 function escapeHtml(value: string): string {
   return value
@@ -145,6 +154,20 @@ export class StudioEngineApp {
           <input type="checkbox" data-ref="${ref.id}" />
           <span>${escapeHtml(ref.label)}</span>
         </label>
+      `
+    ).join('');
+
+    const targetModelsHtml = TARGET_MODELS.map(
+      (model) => `
+        <button
+          type="button"
+          class="target-model-btn"
+          data-target-model="${model.id}"
+          title="${escapeHtml(model.description)}"
+        >
+          ${renderTargetModelIcon(model.icon)}
+          <span>${escapeHtml(model.label)}</span>
+        </button>
       `
     ).join('');
 
@@ -342,17 +365,24 @@ export class StudioEngineApp {
 
         <aside class="output-column" aria-label="Preview do prompt e histórico">
           <!-- PREVIEW DO PROMPT -->
-          <article class="panel">
+          <article class="panel preview-panel">
             <div class="panel-header">
               <div>
                 <span class="panel-kicker">04 // Saída Técnica em Tempo Real</span>
-                <h2 class="panel-title">Prompt Pronto para Colar no Gemini</h2>
+                <h2 class="panel-title" id="preview-title">Prompt Otimizado · Nano Banana / Gemini</h2>
               </div>
               <div class="preview-toolbar">
                 <div class="lang-switch" role="group" aria-label="Idioma do prompt">
                   <button type="button" class="lang-btn" data-lang="pt">PT</button>
                   <button type="button" class="lang-btn" data-lang="en">EN</button>
                 </div>
+              </div>
+            </div>
+
+            <div class="target-model-bar" role="group" aria-label="Otimização de IA de destino">
+              <span class="target-model-label">Otimizar para:</span>
+              <div class="target-model-group">
+                ${targetModelsHtml}
               </div>
             </div>
 
@@ -518,6 +548,15 @@ export class StudioEngineApp {
       });
     });
 
+    this.root.querySelectorAll<HTMLButtonElement>('button[data-target-model]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const modelId = btn.dataset.targetModel as TargetModelId;
+        if (!TARGET_MODELS.some((m) => m.id === modelId)) return;
+        this.state.targetModel = modelId;
+        this.persistAndSync(true);
+      });
+    });
+
     randomizeBtn?.addEventListener('click', () => {
       this.state = randomizeBoldDirection(this.state);
       this.persistAndSync(true);
@@ -548,6 +587,7 @@ export class StudioEngineApp {
         productDescription: this.state.productDescription,
         references: [...this.state.references],
         language: this.state.language,
+        targetModel: this.state.targetModel,
       };
       this.persistAndSync(true);
     });
@@ -723,6 +763,21 @@ export class StudioEngineApp {
       btn.classList.toggle('is-active', isActive);
       btn.setAttribute('aria-pressed', String(isActive));
     });
+
+    // Target AI Model switch
+    this.root.querySelectorAll<HTMLButtonElement>('button[data-target-model]').forEach((btn) => {
+      const isActive = btn.dataset.targetModel === this.state.targetModel;
+      btn.classList.toggle('is-active', isActive);
+      btn.setAttribute('aria-pressed', String(isActive));
+    });
+
+    const previewTitle = this.root.querySelector<HTMLElement>('#preview-title');
+    if (previewTitle) {
+      previewTitle.textContent =
+        this.state.targetModel === 'gemini-nano-banana'
+          ? 'Prompt Otimizado · Nano Banana / Gemini'
+          : 'Prompt Universal · Qualquer IA';
+    }
 
     this.renderPreview();
     this.renderHistory();

@@ -12,7 +12,33 @@ import type {
   ReferenceTypeId,
   ScenarioId,
   ShootingModeId,
+  TargetModelId,
 } from '../types/prompt';
+
+export interface TargetModelOption {
+  id: TargetModelId;
+  label: string;
+  shortLabel: string;
+  description: string;
+  icon: 'gemini' | 'generic';
+}
+
+export const TARGET_MODELS: readonly TargetModelOption[] = [
+  {
+    id: 'gemini-nano-banana',
+    label: 'Nano Banana / Gemini',
+    shortLabel: 'Nano Banana / Gemini',
+    description: 'Otimizado para geração multimodal no Gemini (Nano Banana) com diretivas de referência anexada e física fotográfica natural.',
+    icon: 'gemini',
+  },
+  {
+    id: 'generic',
+    label: 'Geral (Qualquer IA)',
+    shortLabel: 'Geral / Universal',
+    description: 'Estrutura universal agnóstica de plataforma — funciona em qualquer gerador de imagem.',
+    icon: 'generic',
+  },
+];
 
 export const PRODUCT_CATEGORIES: readonly CatalogOption<ProductCategoryId>[] = [
   {
@@ -488,6 +514,7 @@ export const DEFAULT_STATE: PromptDirectorState = {
   attitude: 'flagrante-movimento',
   antiAiLock: true,
   language: 'pt',
+  targetModel: 'gemini-nano-banana',
 };
 
 export function findOption<T extends string>(
