@@ -497,6 +497,27 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
     tagline: 'Flash direto estourado, 28mm, alto contraste, estética crua de rua à noite.',
     specBadge: 'FLASH · 28MM · NOITE CRUA',
     imageUrl: './presets/paparazzi-noturno.jpg',
+    refTeaser: 'Balenciaga SS18 · Juergen Teller · Bottega Veneta',
+    references: [
+      {
+        name: 'Balenciaga SS18 (Agence Bestimage)',
+        role: 'Campanha · Demna',
+        note: 'Flagrantes reais clicados por paparazzi franceses nas ruas de Paris com flash direto e movimento espontâneo.',
+        searchQuery: 'Balenciaga Spring 2018 paparazzi campaign Agence Bestimage',
+      },
+      {
+        name: 'Bottega Veneta Pre-Spring 2024 ("Readymade")',
+        role: 'Campanha · Matthieu Blazy',
+        note: 'Estética tabloide crua apropriando registros urbanos sem pose de estúdio.',
+        searchQuery: 'Bottega Veneta Pre-Spring 2024 Readymade paparazzi campaign',
+      },
+      {
+        name: 'Juergen Teller',
+        role: 'Fotógrafo · Saint Laurent / Marc Jacobs',
+        note: 'Flash frontal estourado de curta distância, exposição seca e zero retoque cosmético.',
+        searchQuery: 'Juergen Teller fashion campaign direct flash photography',
+      },
+    ],
     values: {
       format: 'campanha',
       mode: 'com-modelo',
@@ -515,6 +536,27 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
     tagline: 'Contra-plongée extremo, céu azul chapado, sol duro de meio-dia, f/8, Ektar 100.',
     specBadge: 'F/8 · SOL DURO · EKTAR 100',
     imageUrl: './presets/sol-brutal.jpg',
+    refTeaser: 'Viviane Sassen · Jacquemus · Harley Weir',
+    references: [
+      {
+        name: 'Viviane Sassen',
+        role: 'Fotógrafa · Bottega Veneta / Dior / Acne',
+        note: 'Sol direto ofuscante, sombras negras escultóricas e blocos gráficos de cor saturada.',
+        searchQuery: 'Viviane Sassen fashion photography hard shadows',
+      },
+      {
+        name: 'Jacquemus (Campanhas de Verão)',
+        role: 'Maison · Direção Criativa',
+        note: 'Luz solar vertical dura de meio-dia, céu cobalto limpo e silhuetas em contra-plongée.',
+        searchQuery: 'Jacquemus campaign harsh sunlight blue sky fashion photography',
+      },
+      {
+        name: 'Harley Weir',
+        role: 'Fotógrafa · Balenciaga / Calvin Klein',
+        note: 'Cor densa sob luz solar sem difusor, ângulos agudos e textura tátil real de pele e tecidos.',
+        searchQuery: 'Harley Weir fashion campaign direct sunlight photography',
+      },
+    ],
     values: {
       format: 'campanha',
       mode: 'com-modelo',
@@ -533,6 +575,27 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
     tagline: 'Anamórfica 50mm, frame através de vidro de carro, luz mista, CineStill 800T.',
     specBadge: '50MM ANAMÓRFICA · 800T',
     imageUrl: './presets/cinema-35mm.jpg',
+    refTeaser: 'Philip-Lorca diCorcia · Glen Luchford · Wong Kar-wai',
+    references: [
+      {
+        name: 'Philip-Lorca diCorcia',
+        role: 'Fotógrafo · Fine Art & Editorial',
+        note: 'Cenas noturnas urbanas e de interior com luz mista teatral e sujeitos alheios à câmera em estética de fotograma 35mm.',
+        searchQuery: 'Philip-Lorca diCorcia night street cinematic photography',
+      },
+      {
+        name: 'Glen Luchford',
+        role: 'Fotógrafo · Campanhas Gucci',
+        note: 'Narrativa cinematográfica noturna em 35mm combinando tungstênio, néon e granulação orgânica.',
+        searchQuery: 'Glen Luchford Gucci 35mm night cinema campaign',
+      },
+      {
+        name: 'Christopher Doyle / Wong Kar-wai',
+        role: 'Direção de Fotografia · Cinema',
+        note: 'Enquadramentos através de vidros e molduras de primeiro plano com halation e contraste quente/frio.',
+        searchQuery: 'Christopher Doyle Wong Kar Wai night car glass neon cinematography',
+      },
+    ],
     values: {
       format: 'editorial',
       mode: 'com-modelo',
@@ -551,6 +614,27 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
     tagline: 'Brutalismo, sombras geométricas duras, corte assimétrico, médio formato cru.',
     specBadge: 'BRUTALISMO · MÉDIO FORMATO',
     imageUrl: './presets/arquitetonico-cru.jpg',
+    refTeaser: 'Willy Vanderperre · David Sims · Saint Laurent',
+    references: [
+      {
+        name: 'Willy Vanderperre',
+        role: 'Fotógrafo · Prada / Raf Simons',
+        note: 'Escala monumental, minimalismo rígido e sujeitos recortados contra volumes arquitetônicos frios.',
+        searchQuery: 'Willy Vanderperre Prada Raf Simons architectural fashion photography',
+      },
+      {
+        name: 'David Sims',
+        role: 'Fotógrafo · Saint Laurent / Prada',
+        note: 'Precisão clínica, geometria dura, luz direcional seca e ausência total de ornamentos.',
+        searchQuery: 'David Sims Saint Laurent Prada minimalist fashion photography',
+      },
+      {
+        name: 'Saint Laurent (Anthony Vaccarello)',
+        role: 'Maison · Brutalismo Modernista',
+        note: 'Concreto aparente, vidro estrutural e sombras diagonais cortando composições assimétricas.',
+        searchQuery: 'Saint Laurent Anthony Vaccarello brutalist concrete campaign',
+      },
+    ],
     values: {
       format: 'editorial',
       mode: 'com-modelo',
@@ -569,6 +653,27 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
     tagline: 'Fundo neutro controlado, negative fill, foco total na construção do produto.',
     specBadge: 'PACKSHOT · NEGATIVE FILL',
     imageUrl: './presets/ecommerce-packshot.jpg',
+    refTeaser: 'Irving Penn · Roe Ethridge · The Row / Rimowa',
+    references: [
+      {
+        name: 'Irving Penn',
+        role: 'Fotógrafo · Vogue / Still Life',
+        note: 'Isolamento rigoroso sobre fundo cinza neutro, pureza tonal e foco escultórico absoluto na forma.',
+        searchQuery: 'Irving Penn still life fashion object neutral backdrop',
+      },
+      {
+        name: 'Roe Ethridge',
+        role: 'Fotógrafo · Still Life Comercial',
+        note: 'Hiper-nitidez técnica de superfícies, embalagens e acabamentos com precisão clínica de estúdio.',
+        searchQuery: 'Roe Ethridge commercial still life fashion photography',
+      },
+      {
+        name: 'The Row / Rimowa',
+        role: 'Catálogo · Luxo Minimalista',
+        note: 'Packshots de estúdio com negative fill, cor calibrada neutra e zero props supérfluos.',
+        searchQuery: 'Rimowa The Row minimalist studio product packshot photography',
+      },
+    ],
     values: {
       format: 'ecommerce-still',
       mode: 'still',
@@ -587,6 +692,27 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
     tagline: 'Cabine de inox, flash direto estourado, 28mm próxima, 35mm P&B ISO 3200.',
     specBadge: 'INOX · FLASH · P&B 3200',
     imageUrl: './presets/elevador-pb.jpg',
+    refTeaser: 'Hedi Slimane · Daido Moriyama · Corinne Day',
+    references: [
+      {
+        name: 'Hedi Slimane',
+        role: 'Fotógrafo · Dior Homme / Saint Laurent / Celine',
+        note: 'Retratos P&B de alto contraste com flash direto on-camera, pretos esmagados e interiores fechados.',
+        searchQuery: 'Hedi Slimane Celine Saint Laurent black and white flash photography',
+      },
+      {
+        name: 'Daido Moriyama',
+        role: 'Fotógrafo · Are-Bure-Boke',
+        note: 'Filme 35mm P&B puxado em ISO alto, grão de prata evidente e energia urbana visceral.',
+        searchQuery: 'Daido Moriyama high contrast grainy black and white 35mm',
+      },
+      {
+        name: 'Corinne Day',
+        role: 'Fotógrafa · The Face / Vogue UK',
+        note: 'Intimidade crua em espaços apertados com iluminação direta sem glamour artificial.',
+        searchQuery: 'Corinne Day black and white raw editorial fashion photography',
+      },
+    ],
     values: {
       format: 'editorial',
       mode: 'com-modelo',
@@ -605,6 +731,27 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
     tagline: 'Still macro sobre basalto poroso, luz lateral rasante, médio formato cru.',
     specBadge: 'MACRO · BASALTO · 90°',
     imageUrl: './presets/escultura-mineral.jpg',
+    refTeaser: 'Guido Mocafico · Edward Weston · Aesop / AP',
+    references: [
+      {
+        name: 'Guido Mocafico',
+        role: 'Fotógrafo · Alta Relojoaria / Dior / Hermès',
+        note: 'Still life de precisão em grande/médio formato com chiaroscuro dramático destacando metais e cristais.',
+        searchQuery: 'Guido Mocafico luxury watch still life photography',
+      },
+      {
+        name: 'Edward Weston',
+        role: 'Fotógrafo · Forma & Matéria',
+        note: 'Luz lateral rasante esculpindo relevo mineral, pedra e superfícies orgânicas em foco profundo.',
+        searchQuery: 'Edward Weston rock stone macro texture chiaroscuro photography',
+      },
+      {
+        name: 'Aesop / Audemars Piguet',
+        role: 'Direção de Arte · Objetos & Relojoaria',
+        note: 'Produtos posicionados sobre pedra bruta e basalto com controle rígido de reflexos escuros.',
+        searchQuery: 'Audemars Piguet Aesop raw stone basalt still life product photography',
+      },
+    ],
     values: {
       format: 'campanha',
       mode: 'still',
@@ -623,6 +770,27 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
     tagline: 'Recorte de luz atrás do sujeito, 85mm telefoto, fachada brutalista, Portra 400.',
     specBadge: '85MM · CONTRALUZ · PORTRA',
     imageUrl: './presets/contraluz-silhueta.jpg',
+    refTeaser: 'Jamie Hawkesworth · Alasdair McLellan · Loewe',
+    references: [
+      {
+        name: 'Jamie Hawkesworth',
+        role: 'Fotógrafo · Loewe / Alexander McQueen',
+        note: 'Uso exclusivo de luz natural em película, contraluz atmosférica e silhuetas estruturadas em locação real.',
+        searchQuery: 'Jamie Hawkesworth Loewe Alexander McQueen natural light photography',
+      },
+      {
+        name: 'Alasdair McLellan',
+        role: 'Fotógrafo · Louis Vuitton / Vogue',
+        note: 'Luz natural baixa direcional, compressão telefoto limpa e granulação orgânica em filme.',
+        searchQuery: 'Alasdair McLellan backlit fashion editorial photography',
+      },
+      {
+        name: 'Loewe (Jonathan Anderson)',
+        role: 'Maison · Campanhas Externas',
+        note: 'Recorte nítido de couro e alfaiataria contra arquitetura monumental sob luz natural rasante.',
+        searchQuery: 'Loewe campaign backlit silhouette architectural fashion photography',
+      },
+    ],
     values: {
       format: 'campanha',
       mode: 'com-modelo',
@@ -641,6 +809,27 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
     tagline: 'Zenital estrito a 90° sobre basalto, sol duro lateral, sombras secas, Ektar 100.',
     specBadge: 'ZENITAL 90° · SOL DURO',
     imageUrl: './presets/flat-lay-grafico.jpg',
+    refTeaser: 'Carl Kleiner · Moholy-Nagy · Prada / Hermès',
+    references: [
+      {
+        name: 'Carl Kleiner',
+        role: 'Fotógrafo · Hermès / Rimowa / Still Life',
+        note: 'Enquadramentos zenitais rigorosos a 90°, alinhamento matemático e sombras gráficas secas.',
+        searchQuery: 'Carl Kleiner geometric overhead still life fashion photography',
+      },
+      {
+        name: 'László Moholy-Nagy',
+        role: 'Bauhaus · Fotografia Construtivista',
+        note: 'Composição ortogonal vista de cima usando sombras projetadas como elementos gráficos primários.',
+        searchQuery: 'Laszlo Moholy-Nagy overhead geometric shadow photography',
+      },
+      {
+        name: 'Prada / Hermès (Still Life de Acessórios)',
+        role: 'Direção de Arte · Editorial',
+        note: 'Acessórios dispostos em geometria rígida sobre superfícies minerais com contraste cromático denso.',
+        searchQuery: 'Prada Hermes overhead flat lay accessory hard shadow photography',
+      },
+    ],
     values: {
       format: 'lookbook',
       mode: 'still',
