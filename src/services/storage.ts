@@ -1,0 +1,234 @@
+import {
+  ATTITUDE_OPTIONS,
+  CAMERA_OPTIONS,
+  DEFAULT_STATE,
+  DIRECTION_PRESETS,
+  FILM_OPTIONS,
+  FORMAT_OPTIONS,
+  LIGHTING_OPTIONS,
+  MODE_OPTIONS,
+  PRODUCT_CATEGORIES,
+  REFERENCE_TYPES,
+  SCENARIO_OPTIONS,
+  findOption,
+  findPreset,
+} from '../core/catalog';
+import { buildDirectionSummary, buildPrompt } from '../core/prompt-builder';
+import type {
+  HistoryEntry,
+  PresetId,
+  PromptDirectorState,
+  ReferenceTypeId,
+} from '../types/prompt';
+
+export const DRAFT_STORAGE_KEY = 'studio-engine:draft:v1';
+export const HISTORY_STORAGE_KEY = 'studio-engine:history:v1';
+export const MAX_HISTORY_ITEMS = 10;
+
+function getDefaultStorage(): Storage | null {
+  try {
+    return typeof localStorage !== 'undefined' ? localStorage : null;
+  } catch {
+    return null;
+  }
+}
+
+function isValidId<T extends string>(
+  list: readonly { id: T }[],
+  value: unknown
+): value is T {
+  return typeof value === 'string' && list.some((item) => item.id === value);
+}
+
+export function sanitizeState(raw: unknown): PromptDirectorState {
+  if (!raw || typeof raw !== 'object') {
+    return { ...DEFAULT_STATE, references: [...DEFAULT_STATE.references] };
+  }
+
+  const candidate = raw as Partial<PromptDirectorState>;
+  const validRefs: ReferenceTypeId[] = Array.isArray(candidate.references)
+    ? candidate.references.filter((r): r is ReferenceTypeId =>
+        isValidId(REFERENCE_TYPES, r)
+      )
+    : [...DEFAULT_STATE.references];
+
+  const activePreset: PresetId | null =
+    candidate.activePreset === null
+      ? null
+      : isValidId(DIRECTION_PRESETS, candidate.activePreset)
+        ? candidate.activePreset
+        : DEFAULT_STATE.activePreset;
+
+  return {
+    brandName: typeof candidate.brandName === 'string' ? candidate.brandName : DEFAULT_STATE.brandName,
+    category: isValidId(PRODUCT_CATEGORIES, candidate.category)
+      ? candidate.category
+      : DEFAULT_STATE.category,
+    productDescription:
+      typeof candidate.productDescription === 'string'
+        ? candidate.productDescription
+        : DEFAULT_STATE.productDescription,
+    references: Array.from(new Set(validRefs)),
+    activePreset,
+    format: isValidId(FORMAT_OPTIONS, candidate.format)
+      ? candidate.format
+      : DEFAULT_STATE.format,
+    mode: isValidId(MODE_OPTIONS, candidate.mode)
+      ? candidate.mode
+      : DEFAULT_STATE.mode,
+    scenario: isValidId(SCENARIO_OPTIONS, candidate.scenario)
+      ? candidate.scenario
+      : DEFAULT_STATE.scenario,
+    lighting: isValidId(LIGHTING_OPTIONS, candidate.lighting)
+      ? candidate.lighting
+      : DEFAULT_STATE.lighting,
+    camera: isValidId(CAMERA_OPTIONS, candidate.camera)
+      ? candidate.camera
+      : DEFAULT_STATE.camera,
+    film: isValidId(FILM_OPTIONS, candidate.film)
+      ? candidate.film
+      : DEFAULT_STATE.film,
+    attitude: isValidId(ATTITUDE_OPTIONS, candidate.attitude)
+      ? candidate.attitude
+      : DEFAULT_STATE.attitude,
+    antiAiLock:
+      typeof candidate.antiAiLock === 'boolean'
+        ? candidate.antiAiLock
+        : DEFAULT_STATE.antiAiLock,
+    language: candidate.language === 'en' ? 'en' : 'pt',
+  };
+}
+
+export function loadDraftState(
+  storage: Storage | null = getDefaultStorage()
+): PromptDirectorState {
+  if (!storage) {
+    return { ...DEFAULT_STATE, references: [...DEFAULT_STATE.references] };
+  }
+  try {
+    const raw = storage.getItem(DRAFT_STORAGE_KEY);
+    if (!raw) {
+      return { ...DEFAULT_STATE, references: [...DEFAULT_STATE.references] };
+    }
+    return sanitizeState(JSON.parse(raw));
+  } catch {
+    return { ...DEFAULT_STATE, references: [...DEFAULT_STATE.references] };
+  }
+}
+
+export function saveDraftState(
+  state: PromptDirectorState,
+  storage: Storage | null = getDefaultStorage()
+): void {
+  if (!storage) return;
+  try {
+    storage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage quota or privacy-mode errors
+  }
+}
+
+export function loadHistory(
+  storage: Storage | null = getDefaultStorage()
+): HistoryEntry[] {
+  if (!storage) return [];
+  try {
+    const raw = storage.getItem(HISTORY_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((item): item is HistoryEntry => {
+        return (
+          Boolean(item) &&
+          typeof item === 'object' &&
+          typeof (item as HistoryEntry).id === 'string' &&
+          typeof (item as HistoryEntry).prompt === 'string' &&
+          typeof (item as HistoryEntry).createdAt === 'string'
+        );
+      })
+      .map((item) => ({
+        ...item,
+        state: sanitizeState(item.state),
+      }))
+      .slice(0, MAX_HISTORY_ITEMS);
+  } catch {
+    return [];
+  }
+}
+
+export function saveHistory(
+  entries: HistoryEntry[],
+  storage: Storage | null = getDefaultStorage()
+): void {
+  if (!storage) return;
+  try {
+    storage.setItem(
+      HISTORY_STORAGE_KEY,
+      JSON.stringify(entries.slice(0, MAX_HISTORY_ITEMS))
+    );
+  } catch {
+    // Ignore storage quota or privacy-mode errors
+  }
+}
+
+function generateId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `se-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+export function createHistoryEntry(state: PromptDirectorState): HistoryEntry {
+  const prompt = buildPrompt(state);
+  const category = findOption(PRODUCT_CATEGORIES, state.category);
+  const preset = findPreset(state.activePreset);
+  const brandClean = state.brandName.trim();
+
+  return {
+    id: generateId(),
+    createdAt: new Date().toISOString(),
+    prompt,
+    summary: buildDirectionSummary(state),
+    brandLabel: brandClean || 'Sem marca',
+    categoryLabel: category.label,
+    presetLabel: preset ? preset.label : null,
+    state: {
+      ...state,
+      references: [...state.references],
+    },
+  };
+}
+
+/**
+ * Prepends a new entry (deduplicating identical prompt text so repeated copies
+ * bump the prompt to the top without flooding the 10-item history).
+ */
+export function recordPromptInHistory(
+  state: PromptDirectorState,
+  existing: HistoryEntry[],
+  storage: Storage | null = getDefaultStorage()
+): HistoryEntry[] {
+  const nextEntry = createHistoryEntry(state);
+  const deduplicated = existing.filter((item) => item.prompt !== nextEntry.prompt);
+  const updated = [nextEntry, ...deduplicated].slice(0, MAX_HISTORY_ITEMS);
+  saveHistory(updated, storage);
+  return updated;
+}
+
+export function deleteHistoryEntry(
+  id: string,
+  existing: HistoryEntry[],
+  storage: Storage | null = getDefaultStorage()
+): HistoryEntry[] {
+  const updated = existing.filter((item) => item.id !== id);
+  saveHistory(updated, storage);
+  return updated;
+}
+
+export function clearHistory(
+  storage: Storage | null = getDefaultStorage()
+): HistoryEntry[] {
+  saveHistory([], storage);
+  return [];
+}

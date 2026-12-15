@@ -1,0 +1,816 @@
+import {
+  ATTITUDE_OPTIONS,
+  CAMERA_OPTIONS,
+  DEFAULT_STATE,
+  DIRECTION_PRESETS,
+  FILM_OPTIONS,
+  FORMAT_OPTIONS,
+  LIGHTING_OPTIONS,
+  MODE_OPTIONS,
+  PRODUCT_CATEGORIES,
+  REFERENCE_TYPES,
+  SCENARIO_OPTIONS,
+  detectMatchingPreset,
+  findOption,
+  findPreset,
+} from '../core/catalog';
+import { buildPrompt } from '../core/prompt-builder';
+import { randomizeBoldDirection } from '../core/randomizer';
+import {
+  MAX_HISTORY_ITEMS,
+  clearHistory,
+  deleteHistoryEntry,
+  loadDraftState,
+  loadHistory,
+  recordPromptInHistory,
+  saveDraftState,
+} from '../services/storage';
+import type {
+  AttitudeId,
+  CameraLensId,
+  CatalogOption,
+  FilmStockId,
+  FormatId,
+  HistoryEntry,
+  LightingId,
+  PresetId,
+  ProductCategoryId,
+  PromptDirectorState,
+  PromptLanguage,
+  ReferenceTypeId,
+  ScenarioId,
+  ShootingModeId,
+} from '../types/prompt';
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+function formatPromptWithHighlight(prompt: string): string {
+  return escapeHtml(prompt).replace(
+    /(\[[^\]]+\])/g,
+    '<span class="prompt-tag">$1</span>'
+  );
+}
+
+function formatTimestamp(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+async function copyTextToClipboard(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fallback below
+  }
+
+  try {
+    const helper = document.createElement('textarea');
+    helper.value = text;
+    helper.setAttribute('readonly', 'true');
+    helper.style.position = 'fixed';
+    helper.style.top = '-9999px';
+    document.body.appendChild(helper);
+    helper.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(helper);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+export class StudioEngineApp {
+  private readonly root: HTMLElement;
+  private state: PromptDirectorState;
+  private history: HistoryEntry[];
+  private copyTimer: number | null = null;
+  private flashTimer: number | null = null;
+  private copiedHistoryId: string | null = null;
+  private historyCopyTimer: number | null = null;
+
+  constructor(root: HTMLElement) {
+    this.root = root;
+    this.state = loadDraftState();
+    this.history = loadHistory();
+    this.mountShell();
+    this.bindEvents();
+    this.syncUI(false);
+  }
+
+  private renderChipsHtml<T extends string>(
+    group: string,
+    options: readonly CatalogOption<T>[]
+  ): string {
+    return options
+      .map(
+        (opt) =>
+          `<button type="button" class="chip" data-group="${group}" data-value="${opt.id}">${escapeHtml(opt.label)}</button>`
+      )
+      .join('');
+  }
+
+  private mountShell(): void {
+    const presetsHtml = DIRECTION_PRESETS.map(
+      (preset) => `
+        <button type="button" class="preset-card" data-preset="${preset.id}">
+          <div class="preset-top">
+            <span class="preset-name">${escapeHtml(preset.label)}</span>
+            <span class="preset-indicator" aria-hidden="true"></span>
+          </div>
+          <span class="preset-spec">${escapeHtml(preset.specBadge)}</span>
+          <span class="preset-desc">${escapeHtml(preset.tagline)}</span>
+        </button>
+      `
+    ).join('');
+
+    const refsHtml = REFERENCE_TYPES.map(
+      (ref) => `
+        <label class="ref-check" data-ref-label="${ref.id}">
+          <input type="checkbox" data-ref="${ref.id}" />
+          <span>${escapeHtml(ref.label)}</span>
+        </label>
+      `
+    ).join('');
+
+    this.root.innerHTML = `
+      <header class="top-header">
+        <div class="header-inner">
+          <div class="brand-group">
+            <div class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2.5" y="5" width="19" height="14" rx="2.5" />
+                <circle cx="12" cy="12" r="3.6" />
+                <path d="M7.5 5V3.5h4V5" />
+              </svg>
+            </div>
+            <div>
+              <h1 class="brand-title">STUDIO ENGINE <span class="brand-slash">//</span> PROMPT DIRECTOR</h1>
+              <p class="brand-subtitle">Fotografia Comercial, Editorial &amp; Cinematográfica</p>
+            </div>
+          </div>
+
+          <div class="header-meta">
+            <span class="meta-pill"><span class="meta-dot"></span>Trava 100% Fidelidade</span>
+            <span class="meta-pill">100% Local · Offline</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="controls-column" aria-label="Controles de direção criativa">
+          <!-- 01. PRODUTO E MARCA -->
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <span class="panel-kicker">01 // Bloco de Produto &amp; Marca</span>
+                <h2 class="panel-title">Trava Estrutural de Fidelidade 100%</h2>
+              </div>
+              <span class="panel-badge">Lock Permanente</span>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="brand-input">Marca / Estética (Opcional)</label>
+                <span class="field-hint">Ex: Acne Studios, Rimowa, Estética Brutalista</span>
+              </div>
+              <input
+                id="brand-input"
+                type="text"
+                class="text-input"
+                placeholder="Nome da marca ou universo estético..."
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="field-group">
+              <span class="field-label">Categoria do Produto</span>
+              <div class="chips-wrap">
+                ${this.renderChipsHtml('category', PRODUCT_CATEGORIES)}
+              </div>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="product-desc-input">Descrição Estrutural Exata do Produto</label>
+                <button type="button" class="inline-link-btn" id="clear-desc-btn">Limpar texto</button>
+              </div>
+              <textarea
+                id="product-desc-input"
+                class="text-area"
+                placeholder="Cole ou descreva silhueta exata, formas irregulares/orgânicas, materiais, cores, texturas, proporções, costuras, gravações e posição exata de logos..."
+              ></textarea>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <span class="field-label">Referências Anexadas no Chat</span>
+                <span class="field-hint">O prompt ignora fundo/luz originais</span>
+              </div>
+              <div class="refs-grid">
+                ${refsHtml}
+              </div>
+            </div>
+          </article>
+
+          <!-- 02. PRESETS DE DIREÇÃO -->
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <span class="panel-kicker">02 // Presets de Direção (1 Clique)</span>
+                <h2 class="panel-title">Direções Autorais — Zero Clichês de IA</h2>
+              </div>
+              <span class="panel-badge" id="active-preset-badge">Custom</span>
+            </div>
+
+            <div class="presets-grid">
+              ${presetsHtml}
+            </div>
+          </article>
+
+          <!-- 03. SELETORES INDIVIDUAIS + SORTEAR -->
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <span class="panel-kicker">03 // Direção Fotográfica Modular</span>
+                <h2 class="panel-title">Parâmetros Individuais &amp; Combinação Ousada</h2>
+              </div>
+              <button type="button" class="randomize-btn" id="randomize-btn">
+                <span aria-hidden="true">🎲</span>
+                <span>Sortear Direção Ousada</span>
+              </button>
+            </div>
+
+            <div class="selector-stack">
+              <div class="selector-block">
+                <span class="field-label">Formato</span>
+                <div class="chips-wrap">
+                  ${this.renderChipsHtml('format', FORMAT_OPTIONS)}
+                </div>
+              </div>
+
+              <div class="selector-block">
+                <span class="field-label">Modo</span>
+                <div class="chips-wrap">
+                  ${this.renderChipsHtml('mode', MODE_OPTIONS)}
+                </div>
+              </div>
+
+              <div class="selector-block">
+                <span class="field-label">Cenário</span>
+                <div class="chips-wrap">
+                  ${this.renderChipsHtml('scenario', SCENARIO_OPTIONS)}
+                </div>
+              </div>
+
+              <div class="selector-block">
+                <span class="field-label">Iluminação</span>
+                <div class="chips-wrap">
+                  ${this.renderChipsHtml('lighting', LIGHTING_OPTIONS)}
+                </div>
+              </div>
+
+              <div class="selector-block">
+                <span class="field-label">Câmera e Lente</span>
+                <div class="chips-wrap">
+                  ${this.renderChipsHtml('camera', CAMERA_OPTIONS)}
+                </div>
+              </div>
+
+              <div class="selector-block">
+                <span class="field-label">Película / Acabamento</span>
+                <div class="chips-wrap">
+                  ${this.renderChipsHtml('film', FILM_OPTIONS)}
+                </div>
+              </div>
+
+              <div class="selector-block" id="attitude-block">
+                <div class="field-label-row">
+                  <span class="field-label">Atitude / Ação (Com Modelo)</span>
+                  <span class="still-note" id="attitude-note"></span>
+                </div>
+                <div class="chips-wrap">
+                  ${this.renderChipsHtml('attitude', ATTITUDE_OPTIONS)}
+                </div>
+              </div>
+            </div>
+
+            <div class="anti-ai-box">
+              <label class="anti-ai-toggle" id="anti-ai-label">
+                <input type="checkbox" id="anti-ai-checkbox" />
+                <div>
+                  <div class="anti-ai-title">
+                    <span>Trava Anti-IA</span>
+                    <span class="anti-ai-tag" id="anti-ai-status">ATIVA</span>
+                  </div>
+                  <p class="anti-ai-desc">
+                    Proíbe pele plástica, luz difusa chapada, cenários genéricos de banco de imagem e poses estáticas; exige texturas reais, imperfeições naturais, contraste marcado e grão orgânico.
+                  </p>
+                </div>
+              </label>
+            </div>
+          </article>
+        </section>
+
+        <aside class="output-column" aria-label="Preview do prompt e histórico">
+          <!-- PREVIEW DO PROMPT -->
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <span class="panel-kicker">04 // Saída Técnica em Tempo Real</span>
+                <h2 class="panel-title">Prompt Pronto para Colar no Gemini</h2>
+              </div>
+              <div class="preview-toolbar">
+                <div class="lang-switch" role="group" aria-label="Idioma do prompt">
+                  <button type="button" class="lang-btn" data-lang="pt">PT</button>
+                  <button type="button" class="lang-btn" data-lang="en">EN</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="spec-strip" id="spec-strip"></div>
+
+            <div
+              id="prompt-preview"
+              class="prompt-surface"
+              role="region"
+              aria-live="polite"
+              aria-label="Preview do prompt gerado"
+            ></div>
+
+            <div class="prompt-stats">
+              <span id="prompt-counts">0 palavras · 0 caracteres</span>
+              <span id="prompt-refs-count">0 referências travadas</span>
+            </div>
+
+            <div class="primary-actions">
+              <button type="button" class="copy-btn" id="copy-prompt-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <span id="copy-btn-label">Copiar Prompt</span>
+              </button>
+
+              <div class="secondary-actions">
+                <button type="button" class="secondary-btn" id="save-history-btn">+ Salvar Snapshot</button>
+                <button type="button" class="secondary-btn" id="reset-direction-btn">Resetar Direção</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- HISTÓRICO LOCAL -->
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <span class="panel-kicker">05 // Histórico Local</span>
+                <h2 class="panel-title">Últimos ${MAX_HISTORY_ITEMS} Prompts</h2>
+              </div>
+              <button type="button" class="inline-link-btn" id="clear-history-btn">Limpar tudo</button>
+            </div>
+
+            <div class="history-list" id="history-list"></div>
+          </article>
+        </aside>
+      </main>
+
+      <footer class="site-footer">
+        <span>STUDIO ENGINE // PROMPT DIRECTOR</span>
+        <span>Execução 100% local no navegador · Histórico salvo em localStorage</span>
+      </footer>
+    `;
+  }
+
+  private bindEvents(): void {
+    const brandInput = this.root.querySelector<HTMLInputElement>('#brand-input');
+    const descInput = this.root.querySelector<HTMLTextAreaElement>('#product-desc-input');
+    const clearDescBtn = this.root.querySelector<HTMLButtonElement>('#clear-desc-btn');
+    const antiAiCheckbox = this.root.querySelector<HTMLInputElement>('#anti-ai-checkbox');
+    const randomizeBtn = this.root.querySelector<HTMLButtonElement>('#randomize-btn');
+    const copyBtn = this.root.querySelector<HTMLButtonElement>('#copy-prompt-btn');
+    const saveHistoryBtn = this.root.querySelector<HTMLButtonElement>('#save-history-btn');
+    const resetBtn = this.root.querySelector<HTMLButtonElement>('#reset-direction-btn');
+    const clearHistoryBtn = this.root.querySelector<HTMLButtonElement>('#clear-history-btn');
+    const historyList = this.root.querySelector<HTMLElement>('#history-list');
+
+    brandInput?.addEventListener('input', () => {
+      this.state.brandName = brandInput.value;
+      this.persistAndSync(false);
+    });
+
+    descInput?.addEventListener('input', () => {
+      this.state.productDescription = descInput.value;
+      this.persistAndSync(false);
+    });
+
+    clearDescBtn?.addEventListener('click', () => {
+      this.state.productDescription = '';
+      if (descInput) {
+        descInput.value = '';
+        descInput.focus();
+      }
+      this.persistAndSync(false);
+    });
+
+    antiAiCheckbox?.addEventListener('change', () => {
+      this.state.antiAiLock = antiAiCheckbox.checked;
+      this.persistAndSync(false);
+    });
+
+    this.root.querySelectorAll<HTMLInputElement>('input[data-ref]').forEach((checkbox) => {
+      checkbox.addEventListener('change', () => {
+        const refId = checkbox.dataset.ref as ReferenceTypeId;
+        if (checkbox.checked) {
+          if (!this.state.references.includes(refId)) {
+            this.state.references = [...this.state.references, refId];
+          }
+        } else {
+          this.state.references = this.state.references.filter((id) => id !== refId);
+        }
+        this.persistAndSync(false);
+      });
+    });
+
+    this.root.querySelectorAll<HTMLButtonElement>('button[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const presetId = btn.dataset.preset as PresetId;
+        const preset = findPreset(presetId);
+        if (!preset) return;
+        this.state = {
+          ...this.state,
+          activePreset: preset.id,
+          format: preset.values.format,
+          mode: preset.values.mode,
+          scenario: preset.values.scenario,
+          lighting: preset.values.lighting,
+          camera: preset.values.camera,
+          film: preset.values.film,
+          attitude: preset.values.attitude,
+        };
+        this.persistAndSync(true);
+      });
+    });
+
+    this.root.querySelectorAll<HTMLButtonElement>('button[data-group]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const group = btn.dataset.group;
+        const value = btn.dataset.value;
+        if (!group || !value) return;
+        this.applyChipSelection(group, value);
+      });
+    });
+
+    this.root.querySelectorAll<HTMLButtonElement>('button[data-lang]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const lang = btn.dataset.lang as PromptLanguage;
+        if (lang !== 'pt' && lang !== 'en') return;
+        this.state.language = lang;
+        this.persistAndSync(false);
+      });
+    });
+
+    randomizeBtn?.addEventListener('click', () => {
+      this.state = randomizeBoldDirection(this.state);
+      this.persistAndSync(true);
+    });
+
+    copyBtn?.addEventListener('click', async () => {
+      const prompt = buildPrompt(this.state);
+      const copied = await copyTextToClipboard(prompt);
+      this.history = recordPromptInHistory(this.state, this.history);
+      this.renderHistory();
+
+      if (copied) {
+        this.showCopyFeedback();
+      }
+    });
+
+    saveHistoryBtn?.addEventListener('click', () => {
+      this.history = recordPromptInHistory(this.state, this.history);
+      this.renderHistory();
+      this.flashPreview();
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      this.state = {
+        ...DEFAULT_STATE,
+        brandName: this.state.brandName,
+        category: this.state.category,
+        productDescription: this.state.productDescription,
+        references: [...this.state.references],
+        language: this.state.language,
+      };
+      this.persistAndSync(true);
+    });
+
+    clearHistoryBtn?.addEventListener('click', () => {
+      this.history = clearHistory();
+      this.renderHistory();
+    });
+
+    historyList?.addEventListener('click', async (event) => {
+      const target = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>(
+        'button[data-history-action]'
+      );
+      if (!target) return;
+      const action = target.dataset.historyAction;
+      const entryId = target.dataset.historyId;
+      if (!action || !entryId) return;
+
+      const entry = this.history.find((item) => item.id === entryId);
+      if (!entry) return;
+
+      if (action === 'load') {
+        this.state = {
+          ...entry.state,
+          references: [...entry.state.references],
+        };
+        this.persistAndSync(true);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (action === 'copy') {
+        const ok = await copyTextToClipboard(entry.prompt);
+        if (ok) {
+          this.copiedHistoryId = entry.id;
+          this.renderHistory();
+          if (this.historyCopyTimer !== null) {
+            window.clearTimeout(this.historyCopyTimer);
+          }
+          this.historyCopyTimer = window.setTimeout(() => {
+            this.copiedHistoryId = null;
+            this.renderHistory();
+          }, 1600);
+        }
+      } else if (action === 'delete') {
+        this.history = deleteHistoryEntry(entry.id, this.history);
+        this.renderHistory();
+      }
+    });
+  }
+
+  private applyChipSelection(group: string, value: string): void {
+    switch (group) {
+      case 'category':
+        this.state.category = value as ProductCategoryId;
+        break;
+      case 'format':
+        this.state.format = value as FormatId;
+        break;
+      case 'mode':
+        this.state.mode = value as ShootingModeId;
+        break;
+      case 'scenario':
+        this.state.scenario = value as ScenarioId;
+        break;
+      case 'lighting':
+        this.state.lighting = value as LightingId;
+        break;
+      case 'camera':
+        this.state.camera = value as CameraLensId;
+        break;
+      case 'film':
+        this.state.film = value as FilmStockId;
+        break;
+      case 'attitude':
+        this.state.attitude = value as AttitudeId;
+        break;
+      default:
+        return;
+    }
+
+    if (group !== 'category') {
+      this.state.activePreset = detectMatchingPreset(this.state);
+    }
+
+    this.persistAndSync(false);
+  }
+
+  private persistAndSync(flash: boolean): void {
+    saveDraftState(this.state);
+    this.syncUI(flash);
+  }
+
+  private syncUI(flash: boolean): void {
+    const brandInput = this.root.querySelector<HTMLInputElement>('#brand-input');
+    const descInput = this.root.querySelector<HTMLTextAreaElement>('#product-desc-input');
+    const clearDescBtn = this.root.querySelector<HTMLButtonElement>('#clear-desc-btn');
+    const antiAiCheckbox = this.root.querySelector<HTMLInputElement>('#anti-ai-checkbox');
+    const antiAiLabel = this.root.querySelector<HTMLElement>('#anti-ai-label');
+    const antiAiStatus = this.root.querySelector<HTMLElement>('#anti-ai-status');
+    const activePresetBadge = this.root.querySelector<HTMLElement>('#active-preset-badge');
+    const attitudeBlock = this.root.querySelector<HTMLElement>('#attitude-block');
+    const attitudeNote = this.root.querySelector<HTMLElement>('#attitude-note');
+
+    if (brandInput && brandInput.value !== this.state.brandName) {
+      brandInput.value = this.state.brandName;
+    }
+    if (descInput && descInput.value !== this.state.productDescription) {
+      descInput.value = this.state.productDescription;
+    }
+    if (clearDescBtn) {
+      clearDescBtn.style.visibility = this.state.productDescription.trim() ? 'visible' : 'hidden';
+    }
+
+    // Checkboxes
+    this.root.querySelectorAll<HTMLInputElement>('input[data-ref]').forEach((checkbox) => {
+      const refId = checkbox.dataset.ref as ReferenceTypeId;
+      const checked = this.state.references.includes(refId);
+      checkbox.checked = checked;
+      const label = this.root.querySelector<HTMLElement>(`[data-ref-label="${refId}"]`);
+      label?.classList.toggle('is-checked', checked);
+    });
+
+    // Presets
+    this.root.querySelectorAll<HTMLButtonElement>('button[data-preset]').forEach((btn) => {
+      const isMatch = btn.dataset.preset === this.state.activePreset;
+      btn.classList.toggle('is-active', isMatch);
+      btn.setAttribute('aria-pressed', String(isMatch));
+    });
+
+    if (activePresetBadge) {
+      const preset = findPreset(this.state.activePreset);
+      activePresetBadge.textContent = preset ? preset.label : 'Direção Custom';
+    }
+
+    // Individual chips
+    const groupValueMap: Record<string, string> = {
+      category: this.state.category,
+      format: this.state.format,
+      mode: this.state.mode,
+      scenario: this.state.scenario,
+      lighting: this.state.lighting,
+      camera: this.state.camera,
+      film: this.state.film,
+      attitude: this.state.attitude,
+    };
+
+    this.root.querySelectorAll<HTMLButtonElement>('button[data-group]').forEach((btn) => {
+      const group = btn.dataset.group ?? '';
+      const isActive = groupValueMap[group] === btn.dataset.value;
+      btn.classList.toggle('is-active', isActive);
+      btn.setAttribute('aria-pressed', String(isActive));
+    });
+
+    // Attitude active state
+    const isStill = this.state.mode === 'still';
+    attitudeBlock?.classList.toggle('is-disabled', isStill);
+    if (attitudeNote) {
+      attitudeNote.textContent = isStill
+        ? 'Desativado no modo Still / Produto Isolado'
+        : '';
+    }
+
+    // Anti-AI toggle
+    if (antiAiCheckbox) {
+      antiAiCheckbox.checked = this.state.antiAiLock;
+    }
+    antiAiLabel?.classList.toggle('is-active', this.state.antiAiLock);
+    if (antiAiStatus) {
+      antiAiStatus.textContent = this.state.antiAiLock ? 'ATIVA' : 'OFF';
+    }
+
+    // Language switch
+    this.root.querySelectorAll<HTMLButtonElement>('button[data-lang]').forEach((btn) => {
+      const isActive = btn.dataset.lang === this.state.language;
+      btn.classList.toggle('is-active', isActive);
+      btn.setAttribute('aria-pressed', String(isActive));
+    });
+
+    this.renderPreview();
+    this.renderHistory();
+
+    if (flash) {
+      this.flashPreview();
+    }
+  }
+
+  private renderPreview(): void {
+    const previewEl = this.root.querySelector<HTMLElement>('#prompt-preview');
+    const specStrip = this.root.querySelector<HTMLElement>('#spec-strip');
+    const countsEl = this.root.querySelector<HTMLElement>('#prompt-counts');
+    const refsCountEl = this.root.querySelector<HTMLElement>('#prompt-refs-count');
+
+    const prompt = buildPrompt(this.state);
+
+    if (previewEl) {
+      previewEl.innerHTML = formatPromptWithHighlight(prompt);
+    }
+
+    if (specStrip) {
+      const format = findOption(FORMAT_OPTIONS, this.state.format);
+      const mode = findOption(MODE_OPTIONS, this.state.mode);
+      const lighting = findOption(LIGHTING_OPTIONS, this.state.lighting);
+      const camera = findOption(CAMERA_OPTIONS, this.state.camera);
+      const film = findOption(FILM_OPTIONS, this.state.film);
+      const preset = findPreset(this.state.activePreset);
+
+      const chips = [
+        preset ? `<span class="spec-chip is-highlight">${escapeHtml(preset.label)}</span>` : '',
+        `<span class="spec-chip">${escapeHtml(format.shortLabel ?? format.label)}</span>`,
+        `<span class="spec-chip">${escapeHtml(mode.shortLabel ?? mode.label)}</span>`,
+        `<span class="spec-chip">${escapeHtml(lighting.shortLabel ?? lighting.label)}</span>`,
+        `<span class="spec-chip">${escapeHtml(camera.shortLabel ?? camera.label)}</span>`,
+        `<span class="spec-chip">${escapeHtml(film.shortLabel ?? film.label)}</span>`,
+      ].filter(Boolean);
+
+      specStrip.innerHTML = chips.join('');
+    }
+
+    if (countsEl) {
+      const words = prompt.trim().split(/\s+/).filter(Boolean).length;
+      countsEl.textContent = `${words} palavras · ${prompt.length} caracteres`;
+    }
+
+    if (refsCountEl) {
+      const count = this.state.references.length;
+      refsCountEl.textContent =
+        count === 1 ? '1 referência travada' : `${count} referências travadas`;
+    }
+  }
+
+  private renderHistory(): void {
+    const listEl = this.root.querySelector<HTMLElement>('#history-list');
+    const clearBtn = this.root.querySelector<HTMLButtonElement>('#clear-history-btn');
+    if (!listEl) return;
+
+    if (clearBtn) {
+      clearBtn.style.visibility = this.history.length > 0 ? 'visible' : 'hidden';
+    }
+
+    if (this.history.length === 0) {
+      listEl.innerHTML = `
+        <div class="history-empty">
+          Nenhum prompt salvo ainda. Clique em <strong>Copiar Prompt</strong> ou <strong>+ Salvar Snapshot</strong> para guardar até ${MAX_HISTORY_ITEMS} direções localmente.
+        </div>
+      `;
+      return;
+    }
+
+    listEl.innerHTML = this.history
+      .map((entry) => {
+        const isCopied = this.copiedHistoryId === entry.id;
+        return `
+          <div class="history-item">
+            <div class="history-item-top">
+              <div class="history-item-meta">
+                <span class="history-brand">${escapeHtml(entry.brandLabel)}</span>
+                <span class="history-cat">${escapeHtml(entry.categoryLabel)}</span>
+              </div>
+              <span class="history-time">${escapeHtml(formatTimestamp(entry.createdAt))}</span>
+            </div>
+            <div class="history-summary">${escapeHtml(entry.summary)}</div>
+            <div class="history-snippet">${escapeHtml(entry.prompt)}</div>
+            <div class="history-actions">
+              <button type="button" class="history-btn is-primary" data-history-action="load" data-history-id="${entry.id}">Reutilizar</button>
+              <button type="button" class="history-btn" data-history-action="copy" data-history-id="${entry.id}">${isCopied ? 'Copiado!' : 'Copiar'}</button>
+              <button type="button" class="history-btn is-danger" data-history-action="delete" data-history-id="${entry.id}" aria-label="Remover do histórico">Remover</button>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+  }
+
+  private showCopyFeedback(): void {
+    const copyBtn = this.root.querySelector<HTMLButtonElement>('#copy-prompt-btn');
+    const copyLabel = this.root.querySelector<HTMLElement>('#copy-btn-label');
+    if (!copyBtn || !copyLabel) return;
+
+    copyBtn.classList.add('is-copied');
+    copyLabel.textContent = 'Copiado!';
+
+    if (this.copyTimer !== null) {
+      window.clearTimeout(this.copyTimer);
+    }
+    this.copyTimer = window.setTimeout(() => {
+      copyBtn.classList.remove('is-copied');
+      copyLabel.textContent = 'Copiar Prompt';
+    }, 1800);
+  }
+
+  private flashPreview(): void {
+    const previewEl = this.root.querySelector<HTMLElement>('#prompt-preview');
+    if (!previewEl) return;
+    previewEl.classList.add('is-flash');
+    if (this.flashTimer !== null) {
+      window.clearTimeout(this.flashTimer);
+    }
+    this.flashTimer = window.setTimeout(() => {
+      previewEl.classList.remove('is-flash');
+    }, 420);
+  }
+}

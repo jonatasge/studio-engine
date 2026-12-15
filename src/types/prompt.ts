@@ -1,0 +1,118 @@
+export type ProductCategoryId =
+  | 'moda-acessorios'
+  | 'relogios-joias'
+  | 'beleza-cosmeticos'
+  | 'tech-objetos'
+  | 'automotivo'
+  | 'alimentos-bebidas'
+  | 'outro';
+
+export type ReferenceTypeId = 'frente' | 'lateral-3-4' | 'macro-detalhe' | 'logo' | 'modelo-cenario';
+
+export type FormatId = 'campanha' | 'editorial' | 'lookbook' | 'lifestyle' | 'ecommerce-still';
+
+export type ShootingModeId = 'com-modelo' | 'still';
+
+export type ScenarioId =
+  | 'interior-carro'
+  | 'ceu-azul-chapado'
+  | 'elevador-inox'
+  | 'asfalto-molhado-noite'
+  | 'fachada-brutalista'
+  | 'pedra-mineral'
+  | 'estudio-cru';
+
+export type LightingId =
+  | 'flash-direto'
+  | 'sol-brutal'
+  | 'luz-mista-noturna'
+  | 'chiaroscuro-lateral'
+  | 'estudio-negative-fill'
+  | 'contraluz-dramatica';
+
+export type CameraLensId =
+  | '24-28mm-proxima'
+  | '35mm-editorial'
+  | '50mm-anamorfica'
+  | '85mm-retrato'
+  | 'macro-detalhes'
+  | 'contra-plongee-extremo'
+  | 'zenital-flat-lay'
+  | 'angulo-holandes';
+
+export type FilmStockId =
+  | 'kodak-portra-400'
+  | 'kodak-ektar-100'
+  | 'cinestill-800t'
+  | 'pb-35mm-puxado'
+  | 'medio-formato-cru';
+
+export type AttitudeId =
+  | 'flagrante-movimento'
+  | 'interagindo-produto'
+  | 'olhar-dominante'
+  | 'ignorando-camera'
+  | 'enquadramento-assimetrico';
+
+export type PresetId =
+  | 'paparazzi-noturno'
+  | 'sol-brutal'
+  | 'cinema-35mm'
+  | 'arquitetonico-cru'
+  | 'ecommerce-packshot';
+
+export type PromptLanguage = 'pt' | 'en';
+
+export interface CatalogOption<T extends string> {
+  id: T;
+  label: string;
+  shortLabel?: string;
+  promptPt: string;
+  promptEn: string;
+}
+
+export interface DirectionPreset {
+  id: PresetId;
+  label: string;
+  tagline: string;
+  specBadge: string;
+  values: {
+    format: FormatId;
+    mode: ShootingModeId;
+    scenario: ScenarioId;
+    lighting: LightingId;
+    camera: CameraLensId;
+    film: FilmStockId;
+    attitude: AttitudeId;
+  };
+  directivePt: string;
+  directiveEn: string;
+}
+
+export interface PromptDirectorState {
+  brandName: string;
+  category: ProductCategoryId;
+  productDescription: string;
+  references: ReferenceTypeId[];
+  activePreset: PresetId | null;
+  format: FormatId;
+  mode: ShootingModeId;
+  scenario: ScenarioId;
+  lighting: LightingId;
+  camera: CameraLensId;
+  film: FilmStockId;
+  attitude: AttitudeId;
+  antiAiLock: boolean;
+  language: PromptLanguage;
+}
+
+export interface HistoryEntry {
+  id: string;
+  createdAt: string;
+  prompt: string;
+  summary: string;
+  brandLabel: string;
+  categoryLabel: string;
+  presetLabel: string | null;
+  state: PromptDirectorState;
+}
