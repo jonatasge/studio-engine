@@ -7,6 +7,7 @@ import {
   FORMAT_OPTIONS,
   LIGHTING_OPTIONS,
   MODE_OPTIONS,
+  OPTION_PLACEHOLDER_IMAGE,
   PRODUCT_CATEGORIES,
   REFERENCE_TYPES,
   SCENARIO_OPTIONS,
@@ -115,6 +116,7 @@ export class StudioEngineApp {
   private activeModalEntryId: string | null = null;
   private modalCopyTimer: number | null = null;
   private activePresetModalId: PresetId | null = null;
+  private activeOptionModal: { group: string; value: string } | null = null;
   private presetsExpanded = false;
 
   constructor(root: HTMLElement) {
@@ -141,6 +143,57 @@ export class StudioEngineApp {
         (opt) =>
           `<button type="button" class="chip" data-group="${group}" data-value="${opt.id}">${escapeHtml(opt.label)}</button>`
       )
+      .join('');
+  }
+
+  private renderOptionCardsHtml<T extends string>(
+    group: string,
+    options: readonly CatalogOption<T>[]
+  ): string {
+    return options
+      .map((opt) => {
+        const imgUrl = opt.imageUrl ?? OPTION_PLACEHOLDER_IMAGE;
+        const isPlaceholder = imgUrl === OPTION_PLACEHOLDER_IMAGE;
+        return `
+          <div
+            class="option-card${isPlaceholder ? ' is-placeholder' : ''}"
+            data-group="${group}"
+            data-value="${opt.id}"
+            role="button"
+            tabindex="0"
+            aria-pressed="false"
+          >
+            <div class="option-thumb-wrap">
+              <img
+                class="option-thumb"
+                src="${imgUrl}"
+                alt="Pré-visualização: ${escapeHtml(opt.label)}"
+                loading="lazy"
+                decoding="async"
+                onerror="this.onerror=null;this.src='${OPTION_PLACEHOLDER_IMAGE}'"
+              />
+              <button
+                type="button"
+                class="option-zoom-btn"
+                data-option-preview="${group}:${opt.id}"
+                aria-label="Ampliar comparação de ${escapeHtml(opt.label)}"
+                title="Comparar com imagem base"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  <line x1="11" y1="8" x2="11" y2="14" />
+                  <line x1="8" y1="11" x2="14" y2="11" />
+                </svg>
+              </button>
+            </div>
+            <div class="option-body">
+              <span class="option-name">${escapeHtml(opt.label)}</span>
+              <span class="option-indicator" aria-hidden="true"></span>
+            </div>
+          </div>
+        `;
+      })
       .join('');
   }
 
@@ -348,43 +401,43 @@ export class StudioEngineApp {
             <div class="selector-stack">
               <div class="selector-block">
                 <span class="field-label">Formato</span>
-                <div class="chips-wrap">
-                  ${this.renderChipsHtml('format', FORMAT_OPTIONS)}
+                <div class="option-cards-grid">
+                  ${this.renderOptionCardsHtml('format', FORMAT_OPTIONS)}
                 </div>
               </div>
 
               <div class="selector-block">
                 <span class="field-label">Modo</span>
-                <div class="chips-wrap">
-                  ${this.renderChipsHtml('mode', MODE_OPTIONS)}
+                <div class="option-cards-grid option-cards-grid-2">
+                  ${this.renderOptionCardsHtml('mode', MODE_OPTIONS)}
                 </div>
               </div>
 
               <div class="selector-block">
                 <span class="field-label">Cenário</span>
-                <div class="chips-wrap">
-                  ${this.renderChipsHtml('scenario', SCENARIO_OPTIONS)}
+                <div class="option-cards-grid">
+                  ${this.renderOptionCardsHtml('scenario', SCENARIO_OPTIONS)}
                 </div>
               </div>
 
               <div class="selector-block">
                 <span class="field-label">Iluminação</span>
-                <div class="chips-wrap">
-                  ${this.renderChipsHtml('lighting', LIGHTING_OPTIONS)}
+                <div class="option-cards-grid">
+                  ${this.renderOptionCardsHtml('lighting', LIGHTING_OPTIONS)}
                 </div>
               </div>
 
               <div class="selector-block">
                 <span class="field-label">Câmera e Lente</span>
-                <div class="chips-wrap">
-                  ${this.renderChipsHtml('camera', CAMERA_OPTIONS)}
+                <div class="option-cards-grid">
+                  ${this.renderOptionCardsHtml('camera', CAMERA_OPTIONS)}
                 </div>
               </div>
 
               <div class="selector-block">
                 <span class="field-label">Película / Acabamento</span>
-                <div class="chips-wrap">
-                  ${this.renderChipsHtml('film', FILM_OPTIONS)}
+                <div class="option-cards-grid">
+                  ${this.renderOptionCardsHtml('film', FILM_OPTIONS)}
                 </div>
               </div>
 
@@ -393,8 +446,8 @@ export class StudioEngineApp {
                   <span class="field-label">Atitude / Ação (Com Modelo)</span>
                   <span class="still-note" id="attitude-note"></span>
                 </div>
-                <div class="chips-wrap">
-                  ${this.renderChipsHtml('attitude', ATTITUDE_OPTIONS)}
+                <div class="option-cards-grid">
+                  ${this.renderOptionCardsHtml('attitude', ATTITUDE_OPTIONS)}
                 </div>
               </div>
             </div>
@@ -592,6 +645,46 @@ export class StudioEngineApp {
           </div>
         </div>
       </div>
+
+      <div class="modal-backdrop" id="option-compare-modal" hidden role="dialog" aria-modal="true" aria-labelledby="option-modal-title">
+        <div class="modal-card preset-modal-card">
+          <div class="modal-header">
+            <div>
+              <span class="panel-kicker" id="option-modal-kicker">COMPARAÇÃO VISUAL</span>
+              <h3 class="modal-title" id="option-modal-title">Opção</h3>
+            </div>
+            <button type="button" class="modal-close-btn" id="option-modal-close-btn" aria-label="Fechar comparação">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="option-compare-grid">
+            <figure class="option-compare-pane">
+              <img class="option-compare-img" src="./base.jpeg" alt="Imagem base de referência" />
+              <figcaption class="option-compare-caption">Base Original</figcaption>
+            </figure>
+            <figure class="option-compare-pane">
+              <img id="option-modal-img" class="option-compare-img" src="" alt="" />
+              <figcaption class="option-compare-caption is-accent" id="option-modal-caption">Com este item</figcaption>
+            </figure>
+          </div>
+
+          <div class="modal-footer">
+            <span class="preset-modal-tagline" id="option-modal-desc"></span>
+            <div class="modal-actions">
+              <button type="button" class="copy-btn modal-copy-btn" id="option-modal-apply-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                <span>Selecionar Item</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     `;
   }
 
@@ -697,6 +790,47 @@ export class StudioEngineApp {
         if (!group || !value) return;
         this.applyChipSelection(group, value);
       });
+    });
+
+    this.root.querySelectorAll<HTMLElement>('.option-card[data-group]').forEach((card) => {
+      const group = card.dataset.group ?? '';
+      const value = card.dataset.value ?? '';
+      if (!group || !value) return;
+
+      card.addEventListener('click', (event) => {
+        const target = event.target as HTMLElement | null;
+        if (target?.closest('.option-thumb-wrap')) {
+          event.stopPropagation();
+          this.openOptionCompareModal(group, value);
+          return;
+        }
+        this.applyChipSelection(group, value);
+      });
+
+      card.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        const target = event.target as HTMLElement | null;
+        if (target?.closest('.option-zoom-btn')) return;
+        event.preventDefault();
+        this.applyChipSelection(group, value);
+      });
+    });
+
+    const optionModal = this.root.querySelector<HTMLElement>('#option-compare-modal');
+    const optionModalCloseBtn = this.root.querySelector<HTMLButtonElement>('#option-modal-close-btn');
+    const optionModalApplyBtn = this.root.querySelector<HTMLButtonElement>('#option-modal-apply-btn');
+
+    optionModalCloseBtn?.addEventListener('click', () => this.closeOptionCompareModal());
+    optionModal?.addEventListener('click', (event) => {
+      if (event.target === optionModal) {
+        this.closeOptionCompareModal();
+      }
+    });
+    optionModalApplyBtn?.addEventListener('click', () => {
+      if (!this.activeOptionModal) return;
+      const { group, value } = this.activeOptionModal;
+      this.closeOptionCompareModal();
+      this.applyChipSelection(group, value);
     });
 
     this.root.querySelectorAll<HTMLButtonElement>('button[data-lang]').forEach((btn) => {
@@ -835,7 +969,9 @@ export class StudioEngineApp {
 
     document.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape') return;
-      if (this.activePresetModalId !== null) {
+      if (this.activeOptionModal !== null) {
+        this.closeOptionCompareModal();
+      } else if (this.activePresetModalId !== null) {
         this.closePresetImageModal();
       } else if (this.activeModalEntryId !== null) {
         this.closeHistoryModal();
@@ -935,7 +1071,71 @@ export class StudioEngineApp {
       modal.hidden = true;
     }
     this.activePresetModalId = null;
-    if (this.activeModalEntryId === null) {
+    if (this.activeModalEntryId === null && this.activeOptionModal === null) {
+      document.body.style.overflow = '';
+    }
+  }
+
+  private findOptionMetadata(
+    group: string,
+    value: string
+  ): { groupLabel: string; option: CatalogOption<string> } | null {
+    const map: Record<string, { label: string; list: readonly CatalogOption<string>[] }> = {
+      format: { label: 'Formato', list: FORMAT_OPTIONS },
+      mode: { label: 'Modo', list: MODE_OPTIONS },
+      scenario: { label: 'Cenário', list: SCENARIO_OPTIONS },
+      lighting: { label: 'Iluminação', list: LIGHTING_OPTIONS },
+      camera: { label: 'Câmera e Lente', list: CAMERA_OPTIONS },
+      film: { label: 'Película / Acabamento', list: FILM_OPTIONS },
+      attitude: { label: 'Atitude / Ação', list: ATTITUDE_OPTIONS },
+    };
+    const entry = map[group];
+    if (!entry) return null;
+    const option = entry.list.find((item) => item.id === value);
+    if (!option) return null;
+    return { groupLabel: entry.label, option };
+  }
+
+  private openOptionCompareModal(group: string, value: string): void {
+    const meta = this.findOptionMetadata(group, value);
+    const modal = this.root.querySelector<HTMLElement>('#option-compare-modal');
+    const kickerEl = this.root.querySelector<HTMLElement>('#option-modal-kicker');
+    const titleEl = this.root.querySelector<HTMLElement>('#option-modal-title');
+    const imgEl = this.root.querySelector<HTMLImageElement>('#option-modal-img');
+    const captionEl = this.root.querySelector<HTMLElement>('#option-modal-caption');
+    const descEl = this.root.querySelector<HTMLElement>('#option-modal-desc');
+    if (!meta || !modal) return;
+
+    this.activeOptionModal = { group, value };
+    if (kickerEl) {
+      kickerEl.textContent = `${meta.groupLabel} // Comparação Visual`;
+    }
+    if (titleEl) {
+      titleEl.textContent = meta.option.label;
+    }
+    if (imgEl) {
+      imgEl.src = meta.option.imageUrl ?? OPTION_PLACEHOLDER_IMAGE;
+      imgEl.alt = `Pré-visualização: ${meta.option.label}`;
+    }
+    if (captionEl) {
+      captionEl.textContent = meta.option.label;
+    }
+    if (descEl) {
+      descEl.textContent =
+        this.state.language === 'en' ? meta.option.promptEn : meta.option.promptPt;
+    }
+
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  private closeOptionCompareModal(): void {
+    const modal = this.root.querySelector<HTMLElement>('#option-compare-modal');
+    if (modal) {
+      modal.hidden = true;
+    }
+    this.activeOptionModal = null;
+    if (this.activeModalEntryId === null && this.activePresetModalId === null) {
       document.body.style.overflow = '';
     }
   }
@@ -1137,11 +1337,11 @@ export class StudioEngineApp {
       attitude: this.state.attitude,
     };
 
-    this.root.querySelectorAll<HTMLButtonElement>('button[data-group]').forEach((btn) => {
-      const group = btn.dataset.group ?? '';
-      const isActive = groupValueMap[group] === btn.dataset.value;
-      btn.classList.toggle('is-active', isActive);
-      btn.setAttribute('aria-pressed', String(isActive));
+    this.root.querySelectorAll<HTMLElement>('[data-group][data-value]').forEach((el) => {
+      const group = el.dataset.group ?? '';
+      const isActive = groupValueMap[group] === el.dataset.value;
+      el.classList.toggle('is-active', isActive);
+      el.setAttribute('aria-pressed', String(isActive));
     });
 
     // Attitude active state

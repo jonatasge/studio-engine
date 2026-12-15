@@ -73,6 +73,7 @@ export interface CatalogOption<T extends string> {
   id: T;
   label: string;
   shortLabel?: string;
+  imageUrl?: string;
   promptPt: string;
   promptEn: string;
 }
