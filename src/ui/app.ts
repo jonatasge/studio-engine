@@ -116,6 +116,7 @@ export class StudioEngineApp {
   private modalCopyTimer: number | null = null;
   private activePresetModalId: PresetId | null = null;
   private presetPhotoSource: 'real' | 'generated' = 'real';
+  private presetsExpanded = false;
 
   constructor(root: HTMLElement) {
     this.root = root;
@@ -123,6 +124,12 @@ export class StudioEngineApp {
     this.history = loadHistory();
     this.mountShell();
     this.bindEvents();
+    const initialPresetIdx = this.state.activePreset
+      ? DIRECTION_PRESETS.findIndex((p) => p.id === this.state.activePreset)
+      : -1;
+    if (initialPresetIdx >= 3) {
+      this.presetsExpanded = true;
+    }
     this.syncUI(false);
   }
 
@@ -139,9 +146,12 @@ export class StudioEngineApp {
   }
 
   private mountShell(): void {
+    const initialVisiblePresets = 3;
+    const hiddenPresetsCount = Math.max(0, DIRECTION_PRESETS.length - initialVisiblePresets);
+
     const presetsHtml = DIRECTION_PRESETS.map(
-      (preset) => `
-        <div class="preset-card" data-preset="${preset.id}" role="button" tabindex="0" aria-pressed="false">
+      (preset, index) => `
+        <div class="preset-card${index >= initialVisiblePresets ? ' is-collapsible' : ''}" data-preset="${preset.id}" role="button" tabindex="0" aria-pressed="false">
           <div class="preset-thumb-wrap">
             <img
               class="preset-thumb"
@@ -303,9 +313,24 @@ export class StudioEngineApp {
               </div>
             </div>
 
-            <div class="presets-grid">
+            <div class="presets-grid" id="presets-grid">
               ${presetsHtml}
             </div>
+
+            ${
+              hiddenPresetsCount > 0
+                ? `
+              <div class="presets-expand-row">
+                <button type="button" class="presets-expand-btn" id="toggle-presets-btn" aria-expanded="false">
+                  <span id="toggle-presets-label">Ver mais ${hiddenPresetsCount} presets</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </button>
+              </div>
+            `
+                : ''
+            }
           </article>
 
           <!-- 03. SELETORES INDIVIDUAIS + SORTEAR -->
@@ -676,6 +701,12 @@ export class StudioEngineApp {
       });
     });
 
+    const togglePresetsBtn = this.root.querySelector<HTMLButtonElement>('#toggle-presets-btn');
+    togglePresetsBtn?.addEventListener('click', () => {
+      this.presetsExpanded = !this.presetsExpanded;
+      this.syncPresetsExpanded();
+    });
+
     this.root.querySelectorAll<HTMLButtonElement>('button[data-group]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const group = btn.dataset.group;
@@ -869,6 +900,24 @@ export class StudioEngineApp {
     this.persistAndSync(true);
   }
 
+  private syncPresetsExpanded(): void {
+    const grid = this.root.querySelector<HTMLElement>('#presets-grid');
+    const btn = this.root.querySelector<HTMLButtonElement>('#toggle-presets-btn');
+    const label = this.root.querySelector<HTMLElement>('#toggle-presets-label');
+    const hiddenCount = Math.max(0, DIRECTION_PRESETS.length - 3);
+
+    grid?.classList.toggle('is-expanded', this.presetsExpanded);
+    if (btn) {
+      btn.classList.toggle('is-expanded', this.presetsExpanded);
+      btn.setAttribute('aria-expanded', String(this.presetsExpanded));
+    }
+    if (label) {
+      label.textContent = this.presetsExpanded
+        ? 'Mostrar menos presets'
+        : `Ver mais ${hiddenCount} presets`;
+    }
+  }
+
   private getPresetImageUrl(presetId: PresetId): string {
     const preset = findPreset(presetId);
     if (!preset) return '';
@@ -942,6 +991,12 @@ export class StudioEngineApp {
       ...entry.state,
       references: [...entry.state.references],
     };
+    const presetIdx = this.state.activePreset
+      ? DIRECTION_PRESETS.findIndex((p) => p.id === this.state.activePreset)
+      : -1;
+    if (presetIdx >= 3) {
+      this.presetsExpanded = true;
+    }
     this.persistAndSync(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -1103,6 +1158,8 @@ export class StudioEngineApp {
     });
 
     // Presets
+    this.syncPresetsExpanded();
+
     this.root.querySelectorAll<HTMLElement>('.preset-card[data-preset]').forEach((card) => {
       const isMatch = card.dataset.preset === this.state.activePreset;
       card.classList.toggle('is-active', isMatch);
