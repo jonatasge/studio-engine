@@ -1494,6 +1494,20 @@ textarea:focus-visible {
   gap: 0.75rem;
 }
 
+.option-compare-grid.is-single {
+  grid-template-columns: 1fr;
+}
+
+.option-compare-grid.is-single .option-compare-img {
+  aspect-ratio: auto;
+  max-height: 58vh;
+  object-fit: contain;
+}
+
+.option-compare-pane[hidden] {
+  display: none;
+}
+
 .option-compare-pane {
   margin: 0;
   display: flex;

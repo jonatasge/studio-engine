@@ -670,8 +670,8 @@ export class StudioEngineApp {
             </button>
           </div>
 
-          <div class="option-compare-grid">
-            <figure class="option-compare-pane">
+          <div class="option-compare-grid" id="option-compare-grid">
+            <figure class="option-compare-pane" id="option-base-pane">
               <img class="option-compare-img" src="./base.jpeg" alt="Imagem base de referência" />
               <figcaption class="option-compare-caption">Base Original</figcaption>
             </figure>
@@ -1110,6 +1110,8 @@ export class StudioEngineApp {
   private openOptionCompareModal(group: string, value: string): void {
     const meta = this.findOptionMetadata(group, value);
     const modal = this.root.querySelector<HTMLElement>('#option-compare-modal');
+    const compareGrid = this.root.querySelector<HTMLElement>('#option-compare-grid');
+    const basePane = this.root.querySelector<HTMLElement>('#option-base-pane');
     const kickerEl = this.root.querySelector<HTMLElement>('#option-modal-kicker');
     const titleEl = this.root.querySelector<HTMLElement>('#option-modal-title');
     const imgEl = this.root.querySelector<HTMLImageElement>('#option-modal-img');
@@ -1117,9 +1119,16 @@ export class StudioEngineApp {
     const descEl = this.root.querySelector<HTMLElement>('#option-modal-desc');
     if (!meta || !modal) return;
 
+    const isSinglePreview = group === 'scenario';
     this.activeOptionModal = { group, value };
+    compareGrid?.classList.toggle('is-single', isSinglePreview);
+    if (basePane) {
+      basePane.hidden = isSinglePreview;
+    }
     if (kickerEl) {
-      kickerEl.textContent = `${meta.groupLabel} // Comparação Visual`;
+      kickerEl.textContent = isSinglePreview
+        ? `${meta.groupLabel} // Referência de Ambiente`
+        : `${meta.groupLabel} // Comparação Visual`;
     }
     if (titleEl) {
       titleEl.textContent = meta.option.label;
