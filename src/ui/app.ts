@@ -1134,6 +1134,10 @@ export class StudioEngineApp {
       titleEl.textContent = meta.option.label;
     }
     if (imgEl) {
+      imgEl.onerror = () => {
+        imgEl.onerror = null;
+        imgEl.src = OPTION_PLACEHOLDER_IMAGE;
+      };
       imgEl.src = meta.option.imageUrl ?? OPTION_PLACEHOLDER_IMAGE;
       imgEl.alt = `Pré-visualização: ${meta.option.label}`;
     }
