@@ -1,10 +1,10 @@
 # Guia Completo de Caminhos & Prompts Simples (Passo 3)
 
-> **Como funciona:** Todos os 53 caminhos do Passo 3 já estão ligados direto no app (`src/core/catalog.ts`) com fallback automático para `placeholder.svg`. Salve cada imagem nova exatamente no caminho listado abaixo e recarregue o navegador (`Cmd + Shift + R` se substituir um arquivo existente).
+> **Como funciona:** Todos os 54 caminhos do Passo 3 já estão ligados direto no app (`src/core/catalog.ts`) com fallback automático para `placeholder.svg`. Salve cada imagem nova exatamente no caminho listado abaixo e recarregue o navegador (`Cmd + Shift + R` se substituir um arquivo existente).
 
 ---
 
-## Tabela Completa de Caminhos (Referência Fixa — 53 itens)
+## Tabela Completa de Caminhos (Referência Fixa — 54 itens)
 
 | Grupo | Item | Caminho exato | Status |
 | :--- | :--- | :--- | :--- |
@@ -13,6 +13,7 @@
 | **Formato** | Lookbook | `public/options/format/lookbook.jpg` | ✅ Pronto |
 | **Formato** | Lifestyle | `public/options/format/lifestyle.jpg` | ✅ Pronto |
 | **Formato** | E-commerce / Still | `public/options/format/ecommerce-still.jpg` | ✅ Pronto |
+| **Formato** | Cinema / Film Still | `public/options/format/cinema-film-still.jpg` | ⬜ Pendente |
 | **Modo** | Com Modelo | `public/options/mode/com-modelo.jpg` | ✅ Pronto |
 | **Modo** | Still / Produto Isolado | `public/options/mode/still.jpg` | ✅ Pronto |
 | **Cenário** | Interior / vidro de carro | `public/options/scenario/interior-carro.jpg` | ✅ Pronto (foto real) |
@@ -64,7 +65,16 @@
 
 ---
 
-## Prompts Simples e Diretos (11 pendentes — anexe `public/base.jpeg`, proporção 1:1)
+## Prompts Simples e Diretos (12 pendentes — anexe `public/base.jpeg`, proporção 1:1)
+
+### Formato (1 pendente)
+
+#### `public/options/format/cinema-film-still.jpg`
+```text
+Refaça essa mesma cena (mesmo homem, óculos, blazer azul-marinho e escritório envidraçado) como se fosse um fotograma pausado no meio de um filme de cinema em 35mm (film still): clima narrativo cinematográfico, color grading de cinema natural, profundidade de campo em camadas, expressão introspectiva no meio de uma cena sem posar para foto. Proporção 1:1.
+```
+
+---
 
 ### Ângulo de Câmera (4 pendentes)
 

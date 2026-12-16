@@ -9,7 +9,13 @@ export type ProductCategoryId =
 
 export type ReferenceTypeId = 'frente' | 'lateral-3-4' | 'macro-detalhe' | 'logo' | 'modelo-cenario';
 
-export type FormatId = 'campanha' | 'editorial' | 'lookbook' | 'lifestyle' | 'ecommerce-still';
+export type FormatId =
+  | 'campanha'
+  | 'editorial'
+  | 'lookbook'
+  | 'lifestyle'
+  | 'ecommerce-still'
+  | 'cinema-film-still';
 
 export type ShootingModeId = 'com-modelo' | 'still';
 

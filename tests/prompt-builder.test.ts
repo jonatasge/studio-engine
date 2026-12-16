@@ -138,6 +138,24 @@ describe('prompt-builder', () => {
     expect(birdEyeStill).toContain('Plano & Composição: Plano geral amplo exibindo o produto inteiro');
   });
 
+  it('adapts cinema-film-still format between com-modelo (film still) and still (film insert shot)', () => {
+    const cinemaModel = buildPrompt({
+      ...DEFAULT_STATE,
+      format: 'cinema-film-still',
+      mode: 'com-modelo',
+      activePreset: null,
+    });
+    const cinemaStill = buildPrompt({
+      ...DEFAULT_STATE,
+      format: 'cinema-film-still',
+      mode: 'still',
+      activePreset: null,
+    });
+
+    expect(cinemaModel).toContain('film still 2.39:1');
+    expect(cinemaStill).toContain('film insert shot 2.39:1');
+  });
+
   it('detects all 9 built-in direction presets accurately with valid reference images and no token duplication', () => {
     expect(DIRECTION_PRESETS.length).toBe(9);
 

@@ -5,6 +5,7 @@ import {
   CATEGORY_GROUNDING,
   FILM_OPTIONS,
   FORMAT_OPTIONS,
+  FORMAT_STILL_OVERRIDES,
   FRAMING_OPTIONS,
   FRAMING_STILL_OVERRIDES,
   LENS_OPTIONS,
@@ -18,12 +19,28 @@ import {
 } from './catalog';
 import type {
   CameraAngleId,
+  FormatId,
   FramingCompositionId,
   LightingId,
   PromptDirectorState,
   ScenarioId,
   ShootingModeId,
 } from '../types/prompt';
+
+export function resolveFormatPrompt(
+  format: FormatId,
+  mode: ShootingModeId,
+  isEn: boolean
+): string {
+  if (mode === 'still') {
+    const override = FORMAT_STILL_OVERRIDES[format];
+    if (override) {
+      return isEn ? override.en : override.pt;
+    }
+  }
+  const opt = findOption(FORMAT_OPTIONS, format);
+  return isEn ? opt.promptEn : opt.promptPt;
+}
 
 export function resolveAnglePrompt(
   angle: CameraAngleId,
@@ -195,7 +212,7 @@ function buildSubjectBlock(state: PromptDirectorState): string {
 function buildDirectionBlock(state: PromptDirectorState): string {
   const isEn = state.language === 'en';
   const preset = findPreset(state.activePreset);
-  const format = findOption(FORMAT_OPTIONS, state.format);
+  const formatText = resolveFormatPrompt(state.format, state.mode, isEn);
   const mode = findOption(MODE_OPTIONS, state.mode);
   const scenarioText = resolveScenarioForLighting(state.scenario, state.lighting, isEn);
   const lighting = findOption(LIGHTING_OPTIONS, state.lighting);
@@ -208,7 +225,7 @@ function buildDirectionBlock(state: PromptDirectorState): string {
   const lines: string[] = [];
 
   if (isEn) {
-    lines.push(`[DIRECTION] ${format.promptEn}. ${mode.promptEn}.`);
+    lines.push(`[DIRECTION] ${formatText}. ${mode.promptEn}.`);
     lines.push(`Set: ${scenarioText}.`);
     lines.push(`Lighting: ${lighting.promptEn}.`);
     lines.push(`Lens & Optics: ${lens.promptEn}${preset ? `; ${preset.directiveEn}` : ''}.`);
@@ -222,7 +239,7 @@ function buildDirectionBlock(state: PromptDirectorState): string {
       lines.push('Output: single full-bleed photograph, zero overlaid text, borders, or watermarks.');
     }
   } else {
-    lines.push(`[DIREÇÃO] ${format.promptPt}. ${mode.promptPt}.`);
+    lines.push(`[DIREÇÃO] ${formatText}. ${mode.promptPt}.`);
     lines.push(`Cenário: ${scenarioText}.`);
     lines.push(`Iluminação: ${lighting.promptPt}.`);
     lines.push(`Lente & Óptica: ${lens.promptPt}${preset ? `; ${preset.directivePt}` : ''}.`);

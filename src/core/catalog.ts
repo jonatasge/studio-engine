@@ -244,7 +244,24 @@ export const FORMAT_OPTIONS: readonly CatalogOption<FormatId>[] = [
     promptPt: 'Packshot comercial técnico, fidelidade absoluta de cor, alinhamento limpo e leitura estrutural completa',
     promptEn: 'Technical commercial packshot, true color fidelity, disciplined alignment, complete structural clarity',
   },
+  {
+    id: 'cinema-film-still',
+    label: 'Cinema / Film Still',
+    shortLabel: 'Cinema',
+    imageUrl: './options/format/cinema-film-still.jpg',
+    promptPt: 'Fotograma cinematográfico capturado no meio de uma cena de filme (film still 2.39:1), blocking narrativo, profundidade em camadas e zero aparência de ensaio fotográfico',
+    promptEn: 'Cinematic motion-picture film still (2.39:1 frame) captured mid-scene, narrative blocking, layered spatial depth, zero photoshoot staging',
+  },
 ];
+
+export const FORMAT_STILL_OVERRIDES: Partial<
+  Record<FormatId, { pt: string; en: string }>
+> = {
+  'cinema-film-still': {
+    pt: 'Plano-detalhe cinematográfico (film insert shot 2.39:1), objeto pousado em cena com atmosfera dramática de filme e subtexto narrativo',
+    en: 'Cinematic film insert shot (2.39:1 frame), object resting naturally in scene with motion-picture atmosphere and narrative subtext',
+  },
+};
 
 export const MODE_OPTIONS: readonly CatalogOption<ShootingModeId>[] = [
   {
@@ -744,7 +761,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
     specBadge: '50MM ANAMÓRFICA · 800T',
     imageUrl: './presets/cinema-35mm.jpg',
     values: {
-      format: 'editorial',
+      format: 'cinema-film-still',
       mode: 'com-modelo',
       scenario: 'interior-carro',
       lighting: 'luz-mista-noturna',
@@ -754,8 +771,8 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       film: 'cinestill-800t',
       attitude: 'ignorando-camera',
     },
-    directivePt: 'fotograma 2.39:1 com obstrução sutil de primeiro plano (moldura de vidro/porta) criando profundidade voyeurística',
-    directiveEn: '2.39:1 film still with subtle foreground frame obstruction (window pillar/glass edge) creating voyeuristic depth',
+    directivePt: 'obstrução sutil de primeiro plano (moldura de vidro/porta) criando profundidade voyeurística noturna',
+    directiveEn: 'subtle foreground frame obstruction (window pillar/glass edge) creating nocturnal voyeuristic depth',
   },
   {
     id: 'arquitetonico-cru',

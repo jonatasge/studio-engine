@@ -21,6 +21,7 @@ import {
 import {
   buildPrompt,
   resolveAnglePrompt,
+  resolveFormatPrompt,
   resolveFramingPrompt,
 } from '../core/prompt-builder';
 import { randomizeBoldDirection } from '../core/randomizer';
@@ -391,7 +392,7 @@ export class StudioEngineApp {
             <div class="panel-header">
               <div>
                 <span class="panel-kicker">03 // Direção Fotográfica Modular</span>
-                <h2 class="panel-title">Parâmetros Individuais &amp; Combinação Ousada</h2>
+                <h2 class="panel-title">Parâmetros Individuais</h2>
               </div>
               <button type="button" class="randomize-btn" id="randomize-btn">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1161,7 +1162,9 @@ export class StudioEngineApp {
     }
     if (descEl) {
       const isEn = this.state.language === 'en';
-      if (group === 'angle') {
+      if (group === 'format') {
+        descEl.textContent = resolveFormatPrompt(value as FormatId, this.state.mode, isEn);
+      } else if (group === 'angle') {
         descEl.textContent = resolveAnglePrompt(value as CameraAngleId, this.state.mode, isEn);
       } else if (group === 'framing') {
         descEl.textContent = resolveFramingPrompt(value as FramingCompositionId, this.state.mode, isEn);
