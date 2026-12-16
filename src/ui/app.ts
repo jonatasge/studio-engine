@@ -136,6 +136,8 @@ async function copyTextToClipboard(text: string): Promise<boolean> {
 }
 
 export class StudioEngineApp {
+  private resetPresetZoom: (() => void) | null = null;
+  private resetOptionZoom: (() => void) | null = null;
   private readonly root: HTMLElement;
   private state: PromptDirectorState;
   private history: HistoryEntry[];
@@ -775,8 +777,13 @@ export class StudioEngineApp {
             </button>
           </div>
 
-          <div class="preset-modal-image-wrap">
-            <img id="preset-modal-img" class="preset-modal-img" src="" alt="" />
+          <div class="preset-modal-image-wrap" data-zoom-surface="preset">
+            <img id="preset-modal-img" class="preset-modal-img" src="" alt="" draggable="false" />
+            <div class="zoom-controls" data-zoom-controls="preset" aria-label="Controle de zoom">
+              <button type="button" class="zoom-btn" data-zoom-action="out" title="Diminuir zoom" aria-label="Diminuir zoom">−</button>
+              <button type="button" class="zoom-btn zoom-level-btn" data-zoom-action="reset" title="Resetar zoom">100%</button>
+              <button type="button" class="zoom-btn" data-zoom-action="in" title="Aumentar zoom" aria-label="Aumentar zoom">+</button>
+            </div>
           </div>
 
           <div class="modal-footer">
@@ -810,11 +817,20 @@ export class StudioEngineApp {
 
           <div class="option-compare-grid" id="option-compare-grid">
             <figure class="option-compare-pane" id="option-base-pane">
-              <img class="option-compare-img" src="./base.jpeg" alt="Imagem base de referência" />
+              <div class="option-compare-img-wrap" data-zoom-surface="option">
+                <img class="option-compare-img" src="./base.jpeg" alt="Imagem base de referência" draggable="false" />
+              </div>
               <figcaption class="option-compare-caption">Base Original</figcaption>
             </figure>
             <figure class="option-compare-pane">
-              <img id="option-modal-img" class="option-compare-img" src="" alt="" />
+              <div class="option-compare-img-wrap" data-zoom-surface="option">
+                <img id="option-modal-img" class="option-compare-img" src="" alt="" draggable="false" />
+                <div class="zoom-controls" data-zoom-controls="option" aria-label="Controle de zoom">
+                  <button type="button" class="zoom-btn" data-zoom-action="out" title="Diminuir zoom" aria-label="Diminuir zoom">−</button>
+                  <button type="button" class="zoom-btn zoom-level-btn" data-zoom-action="reset" title="Resetar zoom">100%</button>
+                  <button type="button" class="zoom-btn" data-zoom-action="in" title="Aumentar zoom" aria-label="Aumentar zoom">+</button>
+                </div>
+              </div>
               <figcaption class="option-compare-caption is-accent" id="option-modal-caption">Com este item</figcaption>
             </figure>
           </div>
@@ -924,6 +940,9 @@ export class StudioEngineApp {
       this.closePresetImageModal();
       this.applyPreset(presetId);
     });
+
+    this.resetPresetZoom = this.setupZoomModal('preset', '#preset-modal-img');
+    this.resetOptionZoom = this.setupZoomModal('option', '.option-compare-img');
 
     const togglePresetsBtn = this.root.querySelector<HTMLButtonElement>('#toggle-presets-btn');
     togglePresetsBtn?.addEventListener('click', () => {
@@ -1211,6 +1230,144 @@ export class StudioEngineApp {
     return this.state.mode === 'still' || this.state.references.includes('modelo-cenario');
   }
 
+  private setupZoomModal(key: 'preset' | 'option', imgSelector: string): () => void {
+    const controls = this.root.querySelector<HTMLElement>(`[data-zoom-controls="${key}"]`);
+    const surfaces = Array.from(
+      this.root.querySelectorAll<HTMLElement>(`[data-zoom-surface="${key}"]`)
+    );
+    const outBtn = controls?.querySelector<HTMLButtonElement>('[data-zoom-action="out"]');
+    const resetBtn = controls?.querySelector<HTMLButtonElement>('[data-zoom-action="reset"]');
+    const inBtn = controls?.querySelector<HTMLButtonElement>('[data-zoom-action="in"]');
+
+    let scale = 1;
+    let panX = 0;
+    let panY = 0;
+    let isDragging = false;
+    let movedDuringDrag = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let panStartX = 0;
+    let panStartY = 0;
+
+    const MIN_SCALE = 1;
+    const MAX_SCALE = 4;
+    const STEP = 0.25;
+
+    const clampPan = (surface: HTMLElement): void => {
+      if (scale <= 1) {
+        panX = 0;
+        panY = 0;
+        return;
+      }
+      const rect = surface.getBoundingClientRect();
+      const maxX = Math.max(0, ((scale - 1) * rect.width) / 2);
+      const maxY = Math.max(0, ((scale - 1) * rect.height) / 2);
+      panX = Math.min(maxX, Math.max(-maxX, panX));
+      panY = Math.min(maxY, Math.max(-maxY, panY));
+    };
+
+    const applyTransform = (): void => {
+      const transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+      for (const surface of surfaces) {
+        surface.classList.toggle('is-zoomed', scale > 1);
+        surface.classList.toggle('is-dragging', isDragging);
+        const img = surface.querySelector<HTMLElement>(imgSelector);
+        if (img) {
+          img.style.transform = transform;
+        }
+      }
+      if (resetBtn) {
+        resetBtn.textContent = `${Math.round(scale * 100)}%`;
+      }
+      if (outBtn) {
+        outBtn.disabled = scale <= MIN_SCALE;
+      }
+      if (inBtn) {
+        inBtn.disabled = scale >= MAX_SCALE;
+      }
+    };
+
+    const setScale = (next: number, surface?: HTMLElement): void => {
+      scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, Math.round(next * 100) / 100));
+      if (surface) {
+        clampPan(surface);
+      } else if (surfaces[0]) {
+        clampPan(surfaces[0]);
+      }
+      applyTransform();
+    };
+
+    const reset = (): void => {
+      scale = 1;
+      panX = 0;
+      panY = 0;
+      isDragging = false;
+      applyTransform();
+    };
+
+    controls?.addEventListener('click', (event) => event.stopPropagation());
+    controls?.addEventListener('pointerdown', (event) => event.stopPropagation());
+    outBtn?.addEventListener('click', () => setScale(scale - STEP));
+    inBtn?.addEventListener('click', () => setScale(scale + STEP));
+    resetBtn?.addEventListener('click', reset);
+
+    for (const surface of surfaces) {
+      surface.addEventListener(
+        'wheel',
+        (event) => {
+          event.preventDefault();
+          const delta = event.deltaY < 0 ? STEP : -STEP;
+          setScale(scale + delta, surface);
+        },
+        { passive: false }
+      );
+
+      surface.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0 || scale <= 1) return;
+        isDragging = true;
+        movedDuringDrag = false;
+        dragStartX = event.clientX;
+        dragStartY = event.clientY;
+        panStartX = panX;
+        panStartY = panY;
+        surface.setPointerCapture(event.pointerId);
+        applyTransform();
+      });
+
+      surface.addEventListener('pointermove', (event) => {
+        if (!isDragging) return;
+        const dx = event.clientX - dragStartX;
+        const dy = event.clientY - dragStartY;
+        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
+          movedDuringDrag = true;
+        }
+        panX = panStartX + dx;
+        panY = panStartY + dy;
+        clampPan(surface);
+        applyTransform();
+      });
+
+      const stopDrag = (): void => {
+        if (!isDragging) return;
+        isDragging = false;
+        applyTransform();
+      };
+      surface.addEventListener('pointerup', stopDrag);
+      surface.addEventListener('pointercancel', stopDrag);
+
+      surface.addEventListener('click', () => {
+        if (movedDuringDrag) {
+          movedDuringDrag = false;
+          return;
+        }
+        setScale(scale > 1 ? 1 : 2, surface);
+      });
+    }
+
+    reset();
+    return reset;
+  }
+
   private openPresetImageModal(presetId: PresetId): void {
     const preset = findPreset(presetId);
     const modal = this.root.querySelector<HTMLElement>('#preset-image-modal');
@@ -1235,6 +1392,7 @@ export class StudioEngineApp {
       taglineEl.textContent = preset.tagline;
     }
 
+    this.resetPresetZoom?.();
     modal.hidden = false;
     document.body.style.overflow = 'hidden';
   }
@@ -1244,6 +1402,7 @@ export class StudioEngineApp {
     if (modal) {
       modal.hidden = true;
     }
+    this.resetPresetZoom?.();
     this.activePresetModalId = null;
     if (this.activeModalEntryId === null && this.activeOptionModal === null) {
       document.body.style.overflow = '';
@@ -1293,16 +1452,20 @@ export class StudioEngineApp {
     const descEl = this.root.querySelector<HTMLElement>('#option-modal-desc');
     if (!meta || !modal) return;
 
-    const isSinglePreview = group === 'scenario';
+    const isModelGroup = group.startsWith('model');
+    const isSinglePreview = group === 'scenario' || isModelGroup;
     this.activeOptionModal = { group, value };
     compareGrid?.classList.toggle('is-single', isSinglePreview);
     if (basePane) {
       basePane.hidden = isSinglePreview;
     }
     if (kickerEl) {
-      kickerEl.textContent = isSinglePreview
-        ? `${meta.groupLabel} // Referência de Ambiente`
-        : `${meta.groupLabel} // Comparação Visual`;
+      kickerEl.textContent =
+        group === 'scenario'
+          ? `${meta.groupLabel} // Referência de Ambiente`
+          : isModelGroup
+            ? `${meta.groupLabel} // Referência Visual`
+            : `${meta.groupLabel} // Comparação Visual`;
     }
     if (titleEl) {
       titleEl.textContent = meta.option.label;
@@ -1364,6 +1527,7 @@ export class StudioEngineApp {
       }
     }
 
+    this.resetOptionZoom?.();
     modal.hidden = false;
     document.body.style.overflow = 'hidden';
   }
@@ -1373,6 +1537,7 @@ export class StudioEngineApp {
     if (modal) {
       modal.hidden = true;
     }
+    this.resetOptionZoom?.();
     this.activeOptionModal = null;
     if (this.activeModalEntryId === null && this.activePresetModalId === null) {
       document.body.style.overflow = '';
