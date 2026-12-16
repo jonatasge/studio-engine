@@ -1,4 +1,4 @@
-# Prompts Pendentes — Miniaturas Comparativas do Passo 3 (28 imagens)
+# Prompts Pendentes — Miniaturas Comparativas do Passo 3 (33 imagens)
 
 ## Como usar no Gemini
 
@@ -7,27 +7,64 @@
 3. Salve cada imagem gerada exatamente no caminho indicado no título do item (`public/options/<grupo>/<id>.jpg`).
 4. Depois de salvar os arquivos, avise para otimizar (`720px`) e ativar os caminhos em `src/core/catalog.ts`.
 
-### Status atual (12/40 já prontas e ativas)
+### Status atual (7/40 prontas e aprovadas)
 - **Formato (5/5)**: `campanha`, `editorial`, `lookbook`, `lifestyle`, `ecommerce-still`
 - **Modo (2/2)**: `com-modelo`, `still`
-- **Cenário (5/7)**: `interior-carro`, `ceu-azul-chapado`, `elevador-inox`, `asfalto-molhado-noite`, `fachada-brutalista`
+- **Cenário (0/7 — todos os 7 abaixo para gerar/regerar com integração real de luz, pose e perspectiva)**
 
 ---
 
-## 1. Cenário (2 restantes)
+## 1. Cenário (7 imagens — gerar/regerar com integração física real)
 
-### 1.1 Pedra / superfície mineral
+> **Importante:** Todos os prompts de cenário abaixo instruem o Gemini a **refotografar o mesmo homem e figurino dentro do novo local** (recalculando pose natural, perspectiva, iluminação, sombras e reflexos nos óculos) em vez de recortar e colar sobre outro fundo.
+
+### 1.1 Interior / vidro de carro *(regerar)*
+**Salvar em:** `public/options/scenario/interior-carro.jpg`
+
+```text
+Gere uma nova fotografia 1:1 quadrada realista usando a imagem anexada apenas como referência de identidade do homem (mesmo rosto, cabelo, óculos redondos tartaruga, blazer azul-marinho de linho texturizado, camisa branca e relógio de aço). NÃO recorte nem cole a pose ou a luz original. Refotografe-o naturalmente sentado no banco de couro escuro no interior de um carro, com postura relaxada e braço apoiado perto da porta, clicado pelo lado de fora através do vidro lateral parcialmente aberto. Recalcule totalmente a iluminação da cabine (meia-luz natural vinda da janela), sombras reais no interior, reflexos sutis da rua no vidro sobrepondo parcialmente a cena e reflexos coerentes nas lentes dos óculos. Sem textos, logos ou marcas d'água.
+```
+
+### 1.2 Céu azul chapado *(regerar)*
+**Salvar em:** `public/options/scenario/ceu-azul-chapado.jpg`
+
+```text
+Gere uma nova fotografia 1:1 quadrada realista usando a imagem anexada apenas como referência de identidade do homem (mesmo rosto, cabelo, óculos redondos tartaruga, blazer azul-marinho de linho texturizado, camisa branca e relógio de aço). NÃO recorte nem cole a pose ou a iluminação original de escritório. Refotografe-o ao ar livre em ângulo levemente de baixo para cima de modo que o fundo seja preenchido inteiramente por céu azul cobalto limpo sem nuvens (plano gráfico puro). Recalcule totalmente a luz solar externa real incidindo no rosto, ombros e linho do blazer, com leve brisa natural no cabelo e reflexo sutil do céu azul nas lentes dos óculos. Sem textos, logos ou marcas d'água.
+```
+
+### 1.3 Elevador / superfície de inox *(regerar)*
+**Salvar em:** `public/options/scenario/elevador-inox.jpg`
+
+```text
+Gere uma nova fotografia 1:1 quadrada realista usando a imagem anexada apenas como referência de identidade do homem (mesmo rosto, cabelo, óculos redondos tartaruga, blazer azul-marinho de linho texturizado, camisa branca e relógio de aço). NÃO recorte nem cole a pose ou a luz original. Refotografe-o de pé dentro de uma cabine fechada de elevador revestida em aço inox escovado com micro-arranhões reais e reflexos metálicos suaves. Ajuste naturalmente a postura e a distância de câmera para um espaço confinado e recalcule integralmente a iluminação vinda do teto da cabine (luz fria superior criando sombras reais sob o queixo/sobrancelhas e reflexo suave do sujeito no painel de inox atrás dele). Sem textos, logos ou marcas d'água.
+```
+
+### 1.4 Asfalto molhado à noite *(regerar)*
+**Salvar em:** `public/options/scenario/asfalto-molhado-noite.jpg`
+
+```text
+Gere uma nova fotografia 1:1 quadrada realista usando a imagem anexada apenas como referência de identidade do homem (mesmo rosto, cabelo, óculos redondos tartaruga, blazer azul-marinho de linho texturizado, camisa branca e relógio de aço). NÃO recorte nem cole a pose ou a luz diurna original. Refotografe-o ao ar livre em plano médio/americano numa rua urbana de asfalto escuro recém-molhado à noite, com pavimento granulado e poças espelhando luzes distantes da cidade. Recalcule completamente a iluminação noturna realista vinda de postes e vitrines da rua modelando o rosto e o blazer, com contraste noturno natural e reflexos sutis de luzes urbanas nos óculos. Sem textos, logos ou marcas d'água.
+```
+
+### 1.5 Fachada brutalista / vidro *(regerar)*
+**Salvar em:** `public/options/scenario/fachada-brutalista.jpg`
+
+```text
+Gere uma nova fotografia 1:1 quadrada realista usando a imagem anexada apenas como referência de identidade do homem (mesmo rosto, cabelo, óculos redondos tartaruga, blazer azul-marinho de linho texturizado, camisa branca e relógio de aço). NÃO recorte nem cole a pose ou a luz original. Refotografe-o ao ar livre em plano médio diante de uma fachada arquitetônica brutalista monumental de concreto aparente ripado e vidro estrutural escuro com linhas ortogonais rígidas. Ajuste postura natural de quem está parado no espaço externo e recalcule integralmente a luz natural externa coerente sobre o concreto, o rosto, os óculos e o tecido do blazer, com sombras arquitetônicas consistentes. Sem textos, logos ou marcas d'água.
+```
+
+### 1.6 Pedra / superfície mineral
 **Salvar em:** `public/options/scenario/pedra-mineral.jpg`
 
 ```text
-Edite a imagem de referência anexada (mantenha exatamente o mesmo homem, rosto, óculos redondos tartaruga, blazer azul-marinho de linho texturizado, camisa branca e relógio de aço). Proporção 1:1 quadrada. Altere EXCLUSIVAMENTE o fundo/cenário para: bloco monolítico de basalto cinza-escuro poroso com arestas lascadas naturais e grão mineral tátil, com ele posicionado diante da parede/monólito de basalto sob luz natural neutra. Sem textos, logos ou marcas d'água.
+Gere uma nova fotografia 1:1 quadrada realista usando a imagem anexada apenas como referência de identidade do homem (mesmo rosto, cabelo, óculos redondos tartaruga, blazer azul-marinho de linho texturizado, camisa branca e relógio de aço). NÃO recorte nem cole a pose ou a luz original. Refotografe-o ao ar livre junto a um paredão/bloco monolítico de basalto cinza-escuro poroso com arestas lascadas naturais e grão mineral tátil. Ajuste postura e perspectiva de câmera de forma orgânica ao local e recalcule integralmente a luz natural direcional esculpindo ao mesmo tempo o relevo da pedra mineral, o rosto e a textura do blazer com sombras coerentes. Sem textos, logos ou marcas d'água.
 ```
 
-### 1.2 Estúdio cru
+### 1.7 Estúdio cru
 **Salvar em:** `public/options/scenario/estudio-cru.jpg`
 
 ```text
-Edite a imagem de referência anexada (mantenha exatamente o mesmo homem, rosto, óculos redondos tartaruga, blazer azul-marinho de linho texturizado, camisa branca e relógio de aço). Proporção 1:1 quadrada. Altere EXCLUSIVAMENTE o fundo/cenário para: fundo infinito de estúdio cinza neutro fosco sem objetos decorativos, textura sutil de papel fotográfico, mantendo luz limpa e natural. Sem textos, logos ou marcas d'água.
+Gere uma nova fotografia 1:1 quadrada realista usando a imagem anexada apenas como referência de identidade do homem (mesmo rosto, cabelo, óculos redondos tartaruga, blazer azul-marinho de linho texturizado, camisa branca e relógio de aço). NÃO recorte nem cole a iluminação de janela original. Refotografe-o em um estúdio fotográfico cru diante de um fundo infinito de papel cinza neutro fosco com textura sutil, sem objetos decorativos. Ajuste postura natural de estúdio e recalcule integralmente a luz direcional limpa de estúdio projetando sombra suave real no fundo cinza atrás dele e reflexos limpos nos óculos. Sem textos, logos ou marcas d'água.
 ```
 
 ---
