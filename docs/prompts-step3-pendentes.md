@@ -1,10 +1,10 @@
 # Guia Completo de Caminhos & Prompts Simples (Passo 3)
 
-> **Como funciona agora:** Todos os 40 caminhos já estão ligados direto no app (`src/core/catalog.ts`) com fallback automático para `placeholder.svg`. Basta salvar cada imagem exatamente no caminho listado abaixo e recarregar o navegador para ver na hora (no final, me avise para otimizar os arquivos grandes para `720px`).
+> **Como funciona:** Todos os 53 caminhos do Passo 3 já estão ligados direto no app (`src/core/catalog.ts`) com fallback automático para `placeholder.svg`. Salve cada imagem nova exatamente no caminho listado abaixo e recarregue o navegador (`Cmd + Shift + R` se substituir um arquivo existente).
 
 ---
 
-## Tabela Completa de Caminhos (Referência Fixa — 40 itens)
+## Tabela Completa de Caminhos (Referência Fixa — 53 itens)
 
 | Grupo | Item | Caminho exato | Status |
 | :--- | :--- | :--- | :--- |
@@ -30,119 +30,99 @@
 | **Iluminação** | Contraluz dramática | `public/options/lighting/contraluz-dramatica.jpg` | ✅ Pronto |
 | **Lente** | 24mm / 28mm próxima | `public/options/lens/24-28mm-proxima.jpg` | ✅ Pronto |
 | **Lente** | 35mm editorial | `public/options/lens/35mm-editorial.jpg` | ✅ Pronto |
-| **Lente** | 50mm anamórfica | `public/options/lens/50mm-anamorfica.jpg` | ⬜ Pendente |
+| **Lente** | 50mm anamórfica | `public/options/lens/50mm-anamorfica.jpg` | ✅ Pronto |
 | **Lente** | 85mm retrato | `public/options/lens/85mm-retrato.jpg` | ✅ Pronto |
 | **Lente** | Macro 100mm | `public/options/lens/macro-detalhes.jpg` | ✅ Pronto |
-| **Ângulo** | Nível dos olhos (reto) | `public/options/angle/nivel-olhos.jpg` | ⬜ Pendente |
-| **Ângulo** | Contra-plongée extremo | `public/options/angle/contra-plongee-extremo.jpg` | ⬜ Pendente |
-| **Ângulo** | Plongée (de cima 45°) | `public/options/angle/plongee-alto.jpg` | ⬜ Pendente |
-| **Ângulo** | Zenital (flat lay 90°) | `public/options/angle/zenital-flat-lay.jpg` | ⬜ Pendente |
-| **Ângulo** | Ângulo holandês | `public/options/angle/angulo-holandes.jpg` | ⬜ Pendente |
-| **Película** | Kodak Portra 400 | `public/options/film/kodak-portra-400.jpg` | ⬜ Pendente |
-| **Película** | Kodak Ektar 100 | `public/options/film/kodak-ektar-100.jpg` | ⬜ Pendente |
-| **Película** | CineStill 800T | `public/options/film/cinestill-800t.jpg` | ⬜ Pendente |
-| **Película** | 35mm P&B puxado (ISO alto) | `public/options/film/pb-35mm-puxado.jpg` | ⬜ Pendente |
-| **Película** | Médio Formato Digital cru | `public/options/film/medio-formato-cru.jpg` | ⬜ Pendente |
-| **Atitude** | Flagrante em movimento | `public/options/attitude/flagrante-movimento.jpg` | ⬜ Pendente |
-| **Atitude** | Interagindo com o produto | `public/options/attitude/interagindo-produto.jpg` | ⬜ Pendente |
-| **Atitude** | Olhar dominante / blasé | `public/options/attitude/olhar-dominante.jpg` | ⬜ Pendente |
-| **Atitude** | Ignorando a câmera | `public/options/attitude/ignorando-camera.jpg` | ⬜ Pendente |
-| **Atitude** | Corte assimétrico | `public/options/attitude/enquadramento-assimetrico.jpg` | ⬜ Pendente |
+| **Ângulo** | Nível dos olhos (reto) | `public/options/angle/nivel-olhos.jpg` | ✅ Pronto |
+| **Ângulo** | Contra-plongée (baixo) | `public/options/angle/contra-plongee.jpg` | ✅ Pronto |
+| **Ângulo** | Contra-plongée extremo | `public/options/angle/contra-plongee-extremo.jpg` | ✅ Pronto |
+| **Ângulo** | Plongée (alto) | `public/options/angle/plongee-alto.jpg` | ✅ Pronto |
+| **Ângulo** | Plongée extremo / Top Down | `public/options/angle/plongee-alto-extremo.jpg` | ✅ Pronto |
+| **Ângulo** | Vista de Topo / Bird’s Eye (90°) | `public/options/angle/vista-topo.jpg` | ⬜ Pendente |
+| **Ângulo** | Ângulo holandês | `public/options/angle/angulo-holandes.jpg` | ✅ Pronto |
+| **Ângulo** | Ângulo lateral / Perfil | `public/options/angle/angulo-lateral.jpg` | ⬜ Pendente |
+| **Ângulo** | Vista de costas | `public/options/angle/vista-costas.jpg` | ⬜ Pendente |
+| **Ângulo** | Ponto de vista (POV) | `public/options/angle/ponto-de-vista-pov.jpg` | ⬜ Pendente |
+| **Plano & Comp.** | Plano Médio | `public/options/framing/plano-medio.jpg` | ✅ Pronto |
+| **Plano & Comp.** | Close-up | `public/options/framing/close-up.jpg` | ⬜ Pendente |
+| **Plano & Comp.** | Plano Aberto (Wide) | `public/options/framing/plano-aberto.jpg` | ⬜ Pendente |
+| **Plano & Comp.** | Corpo Inteiro (Long) | `public/options/framing/corpo-inteiro.jpg` | ⬜ Pendente |
+| **Plano & Comp.** | Emoldurado (Framed) | `public/options/framing/emoldurado.jpg` | ⬜ Pendente |
+| **Plano & Comp.** | Composição Simétrica | `public/options/framing/simetrico.jpg` | ⬜ Pendente |
+| **Plano & Comp.** | Linhas-Guia (Leading Lines) | `public/options/framing/linhas-guia.jpg` | ⬜ Pendente |
+| **Plano & Comp.** | Sobre o Ombro (OTS) | `public/options/framing/sobre-ombro.jpg` | ⬜ Pendente |
+| **Película** | Kodak Portra 400 | `public/options/film/kodak-portra-400.jpg` | ✅ Pronto |
+| **Película** | Kodak Ektar 100 | `public/options/film/kodak-ektar-100.jpg` | ✅ Pronto |
+| **Película** | CineStill 800T | `public/options/film/cinestill-800t.jpg` | ✅ Pronto |
+| **Película** | 35mm P&B puxado (ISO alto) | `public/options/film/pb-35mm-puxado.jpg` | ✅ Pronto |
+| **Película** | Médio Formato Digital cru | `public/options/film/medio-formato-cru.jpg` | ✅ Pronto |
+| **Atitude** | Flagrante em movimento | `public/options/attitude/flagrante-movimento.jpg` | ✅ Pronto |
+| **Atitude** | Interagindo com o produto | `public/options/attitude/interagindo-produto.jpg` | ✅ Pronto |
+| **Atitude** | Olhar dominante / blasé | `public/options/attitude/olhar-dominante.jpg` | ✅ Pronto |
+| **Atitude** | Ignorando a câmera | `public/options/attitude/ignorando-camera.jpg` | ✅ Pronto |
+| **Atitude** | Corte assimétrico | `public/options/attitude/enquadramento-assimetrico.jpg` | ✅ Pronto |
 
 ---
 
-## Prompts Simples e Diretos (16 pendentes — anexe `public/base.jpeg`, proporção 1:1)
+## Prompts Simples e Diretos (11 pendentes — anexe `public/base.jpeg`, proporção 1:1)
 
-### Lente (1 pendente)
+### Ângulo de Câmera (4 pendentes)
 
-#### `public/options/lens/50mm-anamorfica.jpg`
+#### `public/options/angle/vista-topo.jpg`
 ```text
-Essa foto foi tirada com uma lente esférica comum. Simule como ela ficaria se tivesse sido tirada com uma lente 50mm anamórfica de cinema (abertura f/2.8, desfoque de fundo com bokeh oval vertical, leve flare horizontal sutil nas luzes da janela e textura cinematográfica). Proporção 1:1.
+Essa foto foi tirada na altura dos olhos. Simule como a mesma cena (mesmo homem, mesma roupa e mesmo escritório envidraçado) ficaria se a câmera estivesse diretamente no teto olhando reto para baixo a 90 graus (vista aérea / bird's-eye view), com ele olhando para cima em direção à lente. Proporção 1:1.
 ```
 
----
-
-### Ângulo de Câmera (5 pendentes)
-
-#### `public/options/angle/nivel-olhos.jpg`
+#### `public/options/angle/angulo-lateral.jpg`
 ```text
-Refaça exatamente essa foto garantindo a câmera posicionada de frente e nivelada perfeitamente na altura dos olhos, com as linhas verticais da janela totalmente retas e paralelas. Proporção 1:1.
+Essa foto foi tirada de frente. Simule como a mesma cena ficaria se a câmera estivesse posicionada exatamente de lado em perfil puro (90 graus lateral), mostrando o rosto dele de perfil olhando pela janela. Proporção 1:1.
 ```
 
-#### `public/options/angle/contra-plongee-extremo.jpg`
+#### `public/options/angle/vista-costas.jpg`
 ```text
-Essa foto foi tirada na altura dos olhos. Simule como a mesma cena ficaria se a câmera estivesse muito baixa, apontada de baixo para cima em contra-plongée extremo, deixando o sujeito imponente e revelando o teto da janela envidraçada. Proporção 1:1.
+Essa foto foi tirada de frente. Simule como a mesma cena ficaria se a câmera estivesse posicionada atrás dele (vista de costas / back view), mostrando os ombros e o caimento traseiro do blazer enquanto ele olha para a cidade pela janela. Proporção 1:1.
 ```
 
-#### `public/options/angle/plongee-alto.jpg`
+#### `public/options/angle/ponto-de-vista-pov.jpg`
 ```text
-Essa foto foi tirada na altura dos olhos. Simule como a mesma cena ficaria se a câmera estivesse bem alta, fotografando de cima para baixo em um ângulo de 45 graus (plongée), com ele olhando levemente para cima em direção à lente. Proporção 1:1.
-```
-
-#### `public/options/angle/zenital-flat-lay.jpg`
-```text
-Pegue os mesmos óculos tartaruga, relógio de aço e blazer azul-marinho dobrado dessa foto e fotografe-os em ângulo zenital estrito a 90 graus de cima para baixo (flat lay), organizados de forma limpa sobre uma superfície cinza neutra. Sem pessoas e sem mãos. Proporção 1:1.
-```
-
-#### `public/options/angle/angulo-holandes.jpg`
-```text
-Essa foto foi tirada com o horizonte reto. Simule como a mesma cena ficaria se a câmera tivesse sido inclinada em ângulo holandês (cerca de 20 graus), deixando a janela e a postura em uma diagonal dinâmica. Proporção 1:1.
-```
-
----
-
-### Película / Acabamento (5 pendentes)
-
-#### `public/options/film/kodak-portra-400.jpg`
-```text
-Essa foto foi tirada em câmera digital neutra. Simule como ela ficaria se tivesse sido fotografada em filme analógico Kodak Portra 400 (tons de pele quentes e suaves, cores orgânicas, altas luzes suaves e grão fino real de película). Proporção 1:1.
-```
-
-#### `public/options/film/kodak-ektar-100.jpg`
-```text
-Essa foto foi tirada em câmera digital neutra. Simule como ela ficaria se tivesse sido fotografada em filme analógico Kodak Ektar 100 (cores bem saturadas e densas, contraste forte e limpo, nitidez bem definida e grão ultrafino). Proporção 1:1.
-```
-
-#### `public/options/film/cinestill-800t.jpg`
-```text
-Essa foto foi tirada em câmera digital neutra. Simule como ela ficaria se tivesse sido fotografada em filme de cinema CineStill 800T (tons frios azul-esverdeados nas sombras, leve brilho avermelhado/halation nas luzes da janela e grão de cinema 35mm). Proporção 1:1.
-```
-
-#### `public/options/film/pb-35mm-puxado.jpg`
-```text
-Essa foto é colorida digital. Simule como ela ficaria se tivesse sido fotografada em filme 35mm preto e branco puxado em ISO 3200 (preto e branco de alto contraste, pretos profundos, brancos secos e grão de prata bem visível). Proporção 1:1.
-```
-
-#### `public/options/film/medio-formato-cru.jpg`
-```text
-Simule como essa mesma foto ficaria se tivesse sido fotografada em câmera de médio formato digital Hasselblad 100MP sem retoques: nitidez extrema na trama do linho, nos poros da pele e nos óculos, contraste limpo e cor neutra calibrada. Proporção 1:1.
+Simule uma foto em primeira pessoa (POV) a partir do ponto de vista desse mesmo homem no mesmo escritório envidraçado, olhando para baixo para o próprio pulso com o relógio de aço e a manga do blazer azul-marinho apoiada no parapeito da janela. Proporção 1:1.
 ```
 
 ---
 
-### Atitude / Ação (5 pendentes)
+### Plano & Composição (7 pendentes)
 
-#### `public/options/attitude/flagrante-movimento.jpg`
+#### `public/options/framing/close-up.jpg`
 ```text
-Refaça essa mesma cena (mesmo homem, roupa e escritório envidraçado), mas capturada como um flagrante espontâneo dele caminhando diante da janela em movimento, com leve motion blur no fundo e na manga do blazer enquanto o rosto e os óculos permanecem nítidos. Proporção 1:1.
+Essa foto foi tirada em plano médio. Simule como a mesma cena ficaria em um close-up bem fechado no rosto, nos óculos tartaruga e na textura da pele, mantendo o mesmo homem, iluminação e fundo envidraçado desfocado. Proporção 1:1.
 ```
 
-#### `public/options/attitude/interagindo-produto.jpg`
+#### `public/options/framing/plano-aberto.jpg`
 ```text
-Refaça essa mesma cena (mesmo homem, roupa e escritório envidraçado), mas mostrando ele em um gesto natural ajustando a armação dos óculos com uma mão, de forma espontânea sem posar duro para a câmera. Proporção 1:1.
+Essa foto foi tirada em plano médio. Simule como a mesma cena ficaria em um plano aberto (wide shot), afastando a câmera para mostrar bem mais do escritório moderno, das janelas grandes e da cidade lá fora ao redor dele. Proporção 1:1.
 ```
 
-#### `public/options/attitude/olhar-dominante.jpg`
+#### `public/options/framing/corpo-inteiro.jpg`
 ```text
-Refaça essa mesma cena (mesmo homem, roupa e escritório envidraçado), mas mudando a postura e expressão dele para um olhar dominante e blasé, queixo levemente erguido e expressão séria de campanha de moda. Proporção 1:1.
+Essa foto foi tirada em plano médio. Simule como a mesma cena ficaria em um plano geral de corpo inteiro (long shot), mostrando o mesmo homem inteiro da cabeça aos sapatos (blazer azul-marinho, calça social combinando e sapatos) em pé junto à janela do escritório. Proporção 1:1.
 ```
 
-#### `public/options/attitude/ignorando-camera.jpg`
+#### `public/options/framing/emoldurado.jpg`
 ```text
-Refaça essa mesma cena (mesmo homem, roupa e escritório envidraçado), mas com ele completamente alheio à câmera, rosto virado olhando para fora pela janela como se não soubesse que está sendo fotografado. Proporção 1:1.
+Refaça essa mesma cena em uma composição emoldurada (framed shot): a câmera fica um pouco mais atrás fotografando através do vão de uma porta de vidro/alumínio do escritório em primeiro plano, usando a moldura arquitetônica para cercar o mesmo homem junto à janela. Proporção 1:1.
 ```
 
-#### `public/options/attitude/enquadramento-assimetrico.jpg`
+#### `public/options/framing/simetrico.jpg`
 ```text
-Refaça essa mesma cena (mesmo homem, roupa e escritório envidraçado), mas com um enquadramento cortado e assimétrico ousado, deslocando ele bem para a borda lateral do quadro (cortando parte da cabeça/ombro) e deixando grande espaço negativo arquitetônico da janela. Proporção 1:1.
+Refaça essa mesma cena com uma composição rigorosamente simétrica: o mesmo homem perfeitamente centralizado no eixo do quadro, com as colunas e janelas do escritório espelhadas de forma equilibrada nos dois lados. Proporção 1:1.
+```
+
+#### `public/options/framing/linhas-guia.jpg`
+```text
+Refaça essa mesma cena usando linhas-guia arquitetônicas fortes (leading lines): as linhas longas do parapeito, das vigas e das esquadrias das janelas convergem em perspectiva direta para o mesmo homem como ponto focal. Proporção 1:1.
+```
+
+#### `public/options/framing/sobre-ombro.jpg`
+```text
+Refaça essa mesma cena em um enquadramento sobre o ombro (over-the-shoulder / OTS): câmera posicionada atrás do ombro desfocado de outra pessoa no canto inferior esquerdo do primeiro plano, olhando para o mesmo homem em foco junto à janela. Proporção 1:1.
 ```

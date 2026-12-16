@@ -3,6 +3,7 @@ import {
   ATTITUDE_OPTIONS,
   FILM_OPTIONS,
   FORMAT_OPTIONS,
+  FRAMING_OPTIONS,
   LENS_OPTIONS,
   LIGHTING_OPTIONS,
   SCENARIO_OPTIONS,
@@ -14,6 +15,7 @@ import type {
   CatalogOption,
   FilmStockId,
   FormatId,
+  FramingCompositionId,
   LensId,
   LightingId,
   PromptDirectorState,
@@ -68,13 +70,15 @@ export function randomizeBoldDirection(
   const nextLighting: LightingId = pickDifferent(LIGHTING_OPTIONS, current.lighting, rng);
   const nextLens: LensId = pickDifferent(LENS_OPTIONS, current.lens, rng);
 
-  // Zenital 90° flat lay belongs naturally to Still mode; Com Modelo uses dynamic angles
-  const allowedAngles: readonly CameraAngleId[] =
-    nextMode === 'com-modelo'
-      ? ANGLE_OPTIONS.filter((a) => a.id !== 'zenital-flat-lay').map((a) => a.id)
-      : ANGLE_OPTIONS.map((a) => a.id);
+  const nextAngle: CameraAngleId = pickDifferent(ANGLE_OPTIONS, current.angle, rng);
 
-  const nextAngle: CameraAngleId = pickFromIds(allowedAngles, current.angle, rng);
+  // Over-the-shoulder belongs naturally to Com Modelo mode; Still uses the remaining framing pool
+  const allowedFramings: readonly FramingCompositionId[] =
+    nextMode === 'still'
+      ? FRAMING_OPTIONS.filter((f) => f.id !== 'sobre-ombro').map((f) => f.id)
+      : FRAMING_OPTIONS.map((f) => f.id);
+
+  const nextFraming: FramingCompositionId = pickFromIds(allowedFramings, current.framing, rng);
   const nextFilm: FilmStockId = pickDifferent(FILM_OPTIONS, current.film, rng);
   const nextAttitude: AttitudeId = pickDifferent(ATTITUDE_OPTIONS, current.attitude, rng);
 
@@ -86,6 +90,7 @@ export function randomizeBoldDirection(
     lighting: nextLighting,
     lens: nextLens,
     angle: nextAngle,
+    framing: nextFraming,
     film: nextFilm,
     attitude: nextAttitude,
     activePreset: null,

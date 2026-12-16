@@ -5,6 +5,7 @@ import type {
   DirectionPreset,
   FilmStockId,
   FormatId,
+  FramingCompositionId,
   LensId,
   LightingId,
   PresetId,
@@ -427,28 +428,44 @@ export const ANGLE_OPTIONS: readonly CatalogOption<CameraAngleId>[] = [
     promptEn: 'Eye-level straight horizontal camera axis with clean parallel verticals and zero tilt',
   },
   {
+    id: 'contra-plongee',
+    label: 'Contra-plongée (baixo)',
+    shortLabel: 'Contra-plongée',
+    imageUrl: './options/angle/contra-plongee.jpg',
+    promptPt: 'Câmera abaixo da linha do sujeito olhando moderadamente para cima (low angle), conferindo presença e imponência',
+    promptEn: 'Low-angle camera positioned below subject looking moderately upward, adding presence and stature',
+  },
+  {
     id: 'contra-plongee-extremo',
     label: 'Contra-plongée extremo',
-    shortLabel: 'Contra-plongée',
+    shortLabel: 'Contra-plongée ext.',
     imageUrl: './options/angle/contra-plongee-extremo.jpg',
     promptPt: 'Câmera rente ao chão em contra-plongée extremo apontada para cima, escala monumental e linhas convergentes agudas',
-    promptEn: 'Camera placed at ground level in extreme low-angle worm’s-eye perspective looking sharply upward, monumental scale',
+    promptEn: 'Camera placed at ground level in extreme low-angle perspective looking sharply upward, monumental scale',
   },
   {
     id: 'plongee-alto',
-    label: 'Plongée (de cima 45°)',
-    shortLabel: 'Plongée 45°',
+    label: 'Plongée (alto)',
+    shortLabel: 'Plongée',
     imageUrl: './options/angle/plongee-alto.jpg',
-    promptPt: 'Ângulo plongée elevado em ~45° olhando de cima para baixo, revelando volume superior e geometria da superfície',
-    promptEn: 'Elevated ~45-degree high-angle plongée looking downward, revealing top-plane volume and surface geometry',
+    promptPt: 'Ângulo plongée elevado olhando de cima para baixo (high angle), revelando plano superior e profundidade do ambiente',
+    promptEn: 'Elevated high-angle plongée camera looking downward, revealing top-plane form and spatial depth',
   },
   {
-    id: 'zenital-flat-lay',
-    label: 'Zenital (flat lay 90°)',
-    shortLabel: 'Zenital 90°',
-    imageUrl: './options/angle/zenital-flat-lay.jpg',
-    promptPt: 'Enquadramento zenital estrito a 90° perpendicular ao plano (flat lay), zero inclinação e alinhamento geométrico rígido',
-    promptEn: 'Strict 90-degree overhead top-down zenital flat lay perpendicular to surface, zero tilt, rigid geometric alignment',
+    id: 'plongee-alto-extremo',
+    label: 'Plongée extremo / Top Down',
+    shortLabel: 'Top Down',
+    imageUrl: './options/angle/plongee-alto-extremo.jpg',
+    promptPt: 'Câmera bem alta em ângulo acentuado de cima para baixo (top down ~60°–70°), com perspectiva vertical dramática sobre o sujeito e o piso',
+    promptEn: 'Steep elevated top-down camera (~60–70 degrees downward) creating dramatic vertical perspective over subject and ground',
+  },
+  {
+    id: 'vista-topo',
+    label: 'Vista de Topo / Bird’s Eye (90°)',
+    shortLabel: 'Vista de Topo 90°',
+    imageUrl: './options/angle/vista-topo.jpg',
+    promptPt: 'Vista aérea direta a 90° de cima para baixo (bird’s-eye view) registrando o modelo e o produto dentro da cena vista do topo',
+    promptEn: 'Direct 90-degree overhead bird’s-eye view looking straight down at the model and product inside the scene',
   },
   {
     id: 'angulo-holandes',
@@ -458,7 +475,136 @@ export const ANGLE_OPTIONS: readonly CatalogOption<CameraAngleId>[] = [
     promptPt: 'Horizonte inclinado em ângulo holandês (15°–20°), diagonal gráfica tensa quebrando a verticalidade previsível',
     promptEn: 'Tilted 15–20 degree Dutch-angle horizon creating sharp diagonal graphic tension',
   },
+  {
+    id: 'angulo-lateral',
+    label: 'Ângulo lateral / Perfil',
+    shortLabel: 'Lateral / Perfil',
+    imageUrl: './options/angle/angulo-lateral.jpg',
+    promptPt: 'Câmera posicionada lateralmente a 90° em perfil puro, destacando contorno, silhueta lateral e profundidade de relevo',
+    promptEn: 'Pure 90-degree side-profile camera angle emphasizing lateral contour, silhouette, and sculptural depth',
+  },
+  {
+    id: 'vista-costas',
+    label: 'Vista de costas',
+    shortLabel: 'Vista de costas',
+    imageUrl: './options/angle/vista-costas.jpg',
+    promptPt: 'Câmera posicionada atrás do sujeito em vista traseira/costas (back view), destacando modelagem posterior e o cenário à frente',
+    promptEn: 'Rear back-view camera positioned behind the subject, showcasing rear construction and the scene ahead',
+  },
+  {
+    id: 'ponto-de-vista-pov',
+    label: 'Ponto de vista (POV)',
+    shortLabel: 'POV (1ª pessoa)',
+    imageUrl: './options/angle/ponto-de-vista-pov.jpg',
+    promptPt: 'Ângulo subjetivo em primeira pessoa (POV) a partir do olhar de quem vê/interage com o produto, presença imersiva direta',
+    promptEn: 'First-person subjective POV camera from the viewer’s perspective interacting directly with the product',
+  },
 ];
+
+export const FRAMING_OPTIONS: readonly CatalogOption<FramingCompositionId>[] = [
+  {
+    id: 'plano-medio',
+    label: 'Plano Médio',
+    shortLabel: 'Plano Médio',
+    imageUrl: './options/framing/plano-medio.jpg',
+    promptPt: 'Plano médio (busto/cintura), equilíbrio clássico entre presença do sujeito, destaque do produto e leitura do cenário',
+    promptEn: 'Medium shot (waist/chest up) balancing subject presence, clear product emphasis, and environmental context',
+  },
+  {
+    id: 'close-up',
+    label: 'Close-up',
+    shortLabel: 'Close-up',
+    imageUrl: './options/framing/close-up.jpg',
+    promptPt: 'Close-up fechado no rosto/detalhe com o produto em primeiro plano ocupando o centro de atenção com nitidez máxima',
+    promptEn: 'Tight close-up framing focusing intimately on face/detail with the product commanding maximum sharp focus',
+  },
+  {
+    id: 'plano-aberto',
+    label: 'Plano Aberto (Wide)',
+    shortLabel: 'Plano Aberto',
+    imageUrl: './options/framing/plano-aberto.jpg',
+    promptPt: 'Plano aberto (wide shot) dando amplitude ao cenário arquitetônico/urbano e situando o sujeito e o produto no espaço',
+    promptEn: 'Wide shot revealing expansive environment and spatial scale while anchoring subject and product cleanly in frame',
+  },
+  {
+    id: 'corpo-inteiro',
+    label: 'Corpo Inteiro (Long)',
+    shortLabel: 'Corpo Inteiro',
+    imageUrl: './options/framing/corpo-inteiro.jpg',
+    promptPt: 'Plano geral de corpo inteiro da cabeça aos pés dentro da cena, exibindo silhueta integral e proporção completa',
+    promptEn: 'Full-body long shot from head to toe inside the scene, displaying full silhouette and complete proportions',
+  },
+  {
+    id: 'emoldurado',
+    label: 'Emoldurado (Framed)',
+    shortLabel: 'Emoldurado',
+    imageUrl: './options/framing/emoldurado.jpg',
+    promptPt: 'Composição emoldurada (frame-within-a-frame) usando vão de porta, janela, vidro ou arquitetura em primeiro plano cercando o sujeito',
+    promptEn: 'Frame-within-a-frame composition using a doorway, window frame, glass edge, or architecture in foreground to frame the subject',
+  },
+  {
+    id: 'simetrico',
+    label: 'Composição Simétrica',
+    shortLabel: 'Simétrica',
+    imageUrl: './options/framing/simetrico.jpg',
+    promptPt: 'Composição rigorosamente simétrica com eixo central alinhado e pesos visuais equilibrados em ambos os lados do quadro',
+    promptEn: 'Strict symmetrical composition with aligned central axis and balanced architectural weight on both sides of the frame',
+  },
+  {
+    id: 'linhas-guia',
+    label: 'Linhas-Guia (Leading Lines)',
+    shortLabel: 'Linhas-Guia',
+    imageUrl: './options/framing/linhas-guia.jpg',
+    promptPt: 'Composição usando linhas-guia arquitetônicas e diagonais do cenário convergindo diretamente para o produto como ponto focal',
+    promptEn: 'Composition utilizing architectural and environmental leading lines converging directly onto the product as focal point',
+  },
+  {
+    id: 'sobre-ombro',
+    label: 'Sobre o Ombro (OTS)',
+    shortLabel: 'Sobre o Ombro',
+    imageUrl: './options/framing/sobre-ombro.jpg',
+    promptPt: 'Enquadramento sobre o ombro (over-the-shoulder) com silhueta desfocada de ombro/figura na borda do primeiro plano criando profundidade narrativa',
+    promptEn: 'Over-the-shoulder (OTS) framing with a soft out-of-focus shoulder/foreground edge adding cinematic narrative depth',
+  },
+];
+
+export const ANGLE_STILL_OVERRIDES: Partial<
+  Record<CameraAngleId, { pt: string; en: string }>
+> = {
+  'vista-topo': {
+    pt: 'Enquadramento zenital estrito a 90° perpendicular à superfície (flat lay), zero inclinação e alinhamento geométrico rígido do produto',
+    en: 'Strict 90-degree overhead zenital flat lay perpendicular to the surface, zero tilt, rigid geometric product alignment',
+  },
+  'vista-costas': {
+    pt: 'Vista traseira / posterior do objeto destacando acabamento do verso, encaixes, costuras ou gravações traseiras',
+    en: 'Rear back-side view of the object highlighting rear craftsmanship, hardware, seams, or back markings',
+  },
+  'ponto-de-vista-pov': {
+    pt: 'Perspectiva subjetiva em primeira pessoa (POV) olhando diretamente para o produto apoiado à frente na altura do olhar de quem observa',
+    en: 'First-person POV perspective looking directly down/ahead at the product resting in front of the viewer',
+  },
+};
+
+export const FRAMING_STILL_OVERRIDES: Partial<
+  Record<FramingCompositionId, { pt: string; en: string }>
+> = {
+  'plano-medio': {
+    pt: 'Plano médio equilibrado mostrando o produto inteiro com respiro limpo da superfície ao redor',
+    en: 'Balanced medium still framing showing the complete product with clean breathing room across the surface',
+  },
+  'close-up': {
+    pt: 'Close-up fechado preenchendo o quadro com o produto e suas microtexturas em foco cirúrgico',
+    en: 'Tight close-up filling the frame with the product and its physical micro-textures in surgical focus',
+  },
+  'corpo-inteiro': {
+    pt: 'Plano geral amplo exibindo o produto inteiro em escala real cercado por generoso espaço negativo do cenário',
+    en: 'Full-object long shot displaying the entire product at true scale surrounded by generous architectural negative space',
+  },
+  'sobre-ombro': {
+    pt: 'Enquadramento com elemento arquitetônico desfocado na borda do primeiro plano criando profundidade e foco seletivo no produto',
+    en: 'Layered depth framing with a soft out-of-focus foreground edge leading directly into the tack-sharp product',
+  },
+};
 
 export const FILM_OPTIONS: readonly CatalogOption<FilmStockId>[] = [
   {
@@ -564,6 +710,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       lighting: 'flash-direto',
       lens: '24-28mm-proxima',
       angle: 'nivel-olhos',
+      framing: 'plano-medio',
       film: 'kodak-portra-400',
       attitude: 'flagrante-movimento',
     },
@@ -583,6 +730,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       lighting: 'sol-brutal',
       lens: '24-28mm-proxima',
       angle: 'contra-plongee-extremo',
+      framing: 'corpo-inteiro',
       film: 'kodak-ektar-100',
       attitude: 'olhar-dominante',
     },
@@ -602,6 +750,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       lighting: 'luz-mista-noturna',
       lens: '50mm-anamorfica',
       angle: 'nivel-olhos',
+      framing: 'emoldurado',
       film: 'cinestill-800t',
       attitude: 'ignorando-camera',
     },
@@ -621,6 +770,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       lighting: 'chiaroscuro-lateral',
       lens: '35mm-editorial',
       angle: 'nivel-olhos',
+      framing: 'linhas-guia',
       film: 'medio-formato-cru',
       attitude: 'enquadramento-assimetrico',
     },
@@ -640,6 +790,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       lighting: 'estudio-negative-fill',
       lens: '85mm-retrato',
       angle: 'nivel-olhos',
+      framing: 'simetrico',
       film: 'medio-formato-cru',
       attitude: 'enquadramento-assimetrico',
     },
@@ -659,6 +810,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       lighting: 'flash-direto',
       lens: '24-28mm-proxima',
       angle: 'angulo-holandes',
+      framing: 'plano-medio',
       film: 'pb-35mm-puxado',
       attitude: 'enquadramento-assimetrico',
     },
@@ -678,6 +830,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       lighting: 'chiaroscuro-lateral',
       lens: 'macro-detalhes',
       angle: 'plongee-alto',
+      framing: 'close-up',
       film: 'medio-formato-cru',
       attitude: 'enquadramento-assimetrico',
     },
@@ -697,6 +850,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       lighting: 'contraluz-dramatica',
       lens: '85mm-retrato',
       angle: 'nivel-olhos',
+      framing: 'plano-aberto',
       film: 'kodak-portra-400',
       attitude: 'ignorando-camera',
     },
@@ -715,7 +869,8 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       scenario: 'pedra-mineral',
       lighting: 'sol-brutal',
       lens: '85mm-retrato',
-      angle: 'zenital-flat-lay',
+      angle: 'vista-topo',
+      framing: 'simetrico',
       film: 'kodak-ektar-100',
       attitude: 'enquadramento-assimetrico',
     },
@@ -736,6 +891,7 @@ export const DEFAULT_STATE: PromptDirectorState = {
   lighting: 'flash-direto',
   lens: '24-28mm-proxima',
   angle: 'nivel-olhos',
+  framing: 'plano-medio',
   film: 'kodak-portra-400',
   attitude: 'flagrante-movimento',
   antiAiLock: true,
@@ -767,6 +923,7 @@ export function detectMatchingPreset(state: PromptDirectorState): PresetId | nul
       state.lighting === v.lighting &&
       state.lens === v.lens &&
       state.angle === v.angle &&
+      state.framing === v.framing &&
       state.film === v.film;
 
     if (!baseMatch) continue;

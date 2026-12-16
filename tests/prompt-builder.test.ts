@@ -114,6 +114,30 @@ describe('prompt-builder', () => {
     expect(genericPrompt).toContain('Ignore completamente fundo, luz');
   });
 
+  it('adapts vista-topo and framing prompts cleanly between com-modelo and still modes', () => {
+    const birdEyeModel = buildPrompt({
+      ...DEFAULT_STATE,
+      mode: 'com-modelo',
+      angle: 'vista-topo',
+      framing: 'corpo-inteiro',
+      activePreset: null,
+    });
+    const birdEyeStill = buildPrompt({
+      ...DEFAULT_STATE,
+      mode: 'still',
+      angle: 'vista-topo',
+      framing: 'corpo-inteiro',
+      activePreset: null,
+    });
+
+    expect(birdEyeModel).toContain('bird’s-eye view');
+    expect(birdEyeModel).not.toContain('flat lay');
+    expect(birdEyeModel).toContain('Plano & Composição: Plano geral de corpo inteiro');
+
+    expect(birdEyeStill).toContain('flat lay');
+    expect(birdEyeStill).toContain('Plano & Composição: Plano geral amplo exibindo o produto inteiro');
+  });
+
   it('detects all 9 built-in direction presets accurately with valid reference images and no token duplication', () => {
     expect(DIRECTION_PRESETS.length).toBe(9);
 

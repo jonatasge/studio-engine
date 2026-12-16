@@ -54,7 +54,7 @@ describe('storage service', () => {
     expect(loaded).toEqual(custom);
   });
 
-  it('migrates legacy camera field into separate lens and angle fields safely', () => {
+  it('migrates legacy camera field and zenital-flat-lay into separate lens, angle, and framing fields safely', () => {
     const storage = createMemoryStorage();
     storage.setItem(
       'studio-engine:draft:v1',
@@ -62,13 +62,15 @@ describe('storage service', () => {
         ...DEFAULT_STATE,
         lens: undefined,
         angle: undefined,
+        framing: undefined,
         camera: 'zenital-flat-lay',
       })
     );
 
     const loaded = loadDraftState(storage);
-    expect(loaded.angle).toBe('zenital-flat-lay');
+    expect(loaded.angle).toBe('vista-topo');
     expect(loaded.lens).toBe('85mm-retrato');
+    expect(loaded.framing).toBe('plano-medio');
   });
 
   it('returns default state when localStorage has corrupted JSON', () => {

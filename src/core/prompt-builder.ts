@@ -1,9 +1,12 @@
 import {
   ANGLE_OPTIONS,
+  ANGLE_STILL_OVERRIDES,
   ATTITUDE_OPTIONS,
   CATEGORY_GROUNDING,
   FILM_OPTIONS,
   FORMAT_OPTIONS,
+  FRAMING_OPTIONS,
+  FRAMING_STILL_OVERRIDES,
   LENS_OPTIONS,
   LIGHTING_OPTIONS,
   MODE_OPTIONS,
@@ -13,7 +16,44 @@ import {
   findOption,
   findPreset,
 } from './catalog';
-import type { LightingId, PromptDirectorState, ScenarioId } from '../types/prompt';
+import type {
+  CameraAngleId,
+  FramingCompositionId,
+  LightingId,
+  PromptDirectorState,
+  ScenarioId,
+  ShootingModeId,
+} from '../types/prompt';
+
+export function resolveAnglePrompt(
+  angle: CameraAngleId,
+  mode: ShootingModeId,
+  isEn: boolean
+): string {
+  if (mode === 'still') {
+    const override = ANGLE_STILL_OVERRIDES[angle];
+    if (override) {
+      return isEn ? override.en : override.pt;
+    }
+  }
+  const opt = findOption(ANGLE_OPTIONS, angle);
+  return isEn ? opt.promptEn : opt.promptPt;
+}
+
+export function resolveFramingPrompt(
+  framing: FramingCompositionId,
+  mode: ShootingModeId,
+  isEn: boolean
+): string {
+  if (mode === 'still') {
+    const override = FRAMING_STILL_OVERRIDES[framing];
+    if (override) {
+      return isEn ? override.en : override.pt;
+    }
+  }
+  const opt = findOption(FRAMING_OPTIONS, framing);
+  return isEn ? opt.promptEn : opt.promptPt;
+}
 
 function cleanText(value: string): string {
   return value.replace(/\s+/g, ' ').trim();
@@ -160,7 +200,8 @@ function buildDirectionBlock(state: PromptDirectorState): string {
   const scenarioText = resolveScenarioForLighting(state.scenario, state.lighting, isEn);
   const lighting = findOption(LIGHTING_OPTIONS, state.lighting);
   const lens = findOption(LENS_OPTIONS, state.lens);
-  const angle = findOption(ANGLE_OPTIONS, state.angle);
+  const angleText = resolveAnglePrompt(state.angle, state.mode, isEn);
+  const framingText = resolveFramingPrompt(state.framing, state.mode, isEn);
   const film = findOption(FILM_OPTIONS, state.film);
   const attitude = findOption(ATTITUDE_OPTIONS, state.attitude);
 
@@ -171,7 +212,8 @@ function buildDirectionBlock(state: PromptDirectorState): string {
     lines.push(`Set: ${scenarioText}.`);
     lines.push(`Lighting: ${lighting.promptEn}.`);
     lines.push(`Lens & Optics: ${lens.promptEn}${preset ? `; ${preset.directiveEn}` : ''}.`);
-    lines.push(`Camera Angle: ${angle.promptEn}.`);
+    lines.push(`Camera Angle: ${angleText}.`);
+    lines.push(`Framing & Composition: ${framingText}.`);
     lines.push(`Film/Finish: ${film.promptEn}.`);
     if (state.mode === 'com-modelo') {
       lines.push(`Subject Action: ${attitude.promptEn}.`);
@@ -184,7 +226,8 @@ function buildDirectionBlock(state: PromptDirectorState): string {
     lines.push(`Cenário: ${scenarioText}.`);
     lines.push(`Iluminação: ${lighting.promptPt}.`);
     lines.push(`Lente & Óptica: ${lens.promptPt}${preset ? `; ${preset.directivePt}` : ''}.`);
-    lines.push(`Ângulo de Câmera: ${angle.promptPt}.`);
+    lines.push(`Ângulo de Câmera: ${angleText}.`);
+    lines.push(`Plano & Composição: ${framingText}.`);
     lines.push(`Película/Acabamento: ${film.promptPt}.`);
     if (state.mode === 'com-modelo') {
       lines.push(`Atitude/Ação: ${attitude.promptPt}.`);
@@ -233,12 +276,14 @@ export function buildDirectionSummary(state: PromptDirectorState): string {
   const lighting = findOption(LIGHTING_OPTIONS, state.lighting);
   const lens = findOption(LENS_OPTIONS, state.lens);
   const angle = findOption(ANGLE_OPTIONS, state.angle);
+  const framing = findOption(FRAMING_OPTIONS, state.framing);
   const film = findOption(FILM_OPTIONS, state.film);
 
   const specs = [
     lighting.shortLabel ?? lighting.label,
     lens.shortLabel ?? lens.label,
     angle.id !== 'nivel-olhos' ? (angle.shortLabel ?? angle.label) : '',
+    framing.id !== 'plano-medio' ? (framing.shortLabel ?? framing.label) : '',
     film.shortLabel ?? film.label,
   ].filter(Boolean);
 

@@ -39,10 +39,25 @@ export type LensId =
 
 export type CameraAngleId =
   | 'nivel-olhos'
+  | 'contra-plongee'
   | 'contra-plongee-extremo'
   | 'plongee-alto'
-  | 'zenital-flat-lay'
-  | 'angulo-holandes';
+  | 'plongee-alto-extremo'
+  | 'vista-topo'
+  | 'angulo-holandes'
+  | 'angulo-lateral'
+  | 'vista-costas'
+  | 'ponto-de-vista-pov';
+
+export type FramingCompositionId =
+  | 'plano-medio'
+  | 'close-up'
+  | 'plano-aberto'
+  | 'corpo-inteiro'
+  | 'emoldurado'
+  | 'simetrico'
+  | 'linhas-guia'
+  | 'sobre-ombro';
 
 export type FilmStockId =
   | 'kodak-portra-400'
@@ -95,6 +110,7 @@ export interface DirectionPreset {
     lighting: LightingId;
     lens: LensId;
     angle: CameraAngleId;
+    framing: FramingCompositionId;
     film: FilmStockId;
     attitude: AttitudeId;
   };
@@ -114,6 +130,7 @@ export interface PromptDirectorState {
   lighting: LightingId;
   lens: LensId;
   angle: CameraAngleId;
+  framing: FramingCompositionId;
   film: FilmStockId;
   attitude: AttitudeId;
   antiAiLock: boolean;

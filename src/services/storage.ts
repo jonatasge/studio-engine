@@ -5,6 +5,7 @@ import {
   DIRECTION_PRESETS,
   FILM_OPTIONS,
   FORMAT_OPTIONS,
+  FRAMING_OPTIONS,
   LENS_OPTIONS,
   LIGHTING_OPTIONS,
   MODE_OPTIONS,
@@ -61,8 +62,15 @@ export function sanitizeState(raw: unknown): PromptDirectorState {
         ? candidate.activePreset
         : DEFAULT_STATE.activePreset;
 
-  // Seamless migration for legacy saved drafts/history that stored a single `camera` field
+  // Seamless migration for legacy saved drafts/history (`camera` field and renamed `zenital-flat-lay`)
   const legacyCamera = candidate.camera;
+  const normalizedAngleInput =
+    candidate.angle === ('zenital-flat-lay' as unknown)
+      ? 'vista-topo'
+      : candidate.angle;
+  const normalizedLegacyCamera =
+    legacyCamera === 'zenital-flat-lay' ? 'vista-topo' : legacyCamera;
+
   const resolvedLens = isValidId(LENS_OPTIONS, candidate.lens)
     ? candidate.lens
     : isValidId(LENS_OPTIONS, legacyCamera)
@@ -71,11 +79,15 @@ export function sanitizeState(raw: unknown): PromptDirectorState {
         ? '85mm-retrato'
         : DEFAULT_STATE.lens;
 
-  const resolvedAngle = isValidId(ANGLE_OPTIONS, candidate.angle)
-    ? candidate.angle
-    : isValidId(ANGLE_OPTIONS, legacyCamera)
-      ? legacyCamera
+  const resolvedAngle = isValidId(ANGLE_OPTIONS, normalizedAngleInput)
+    ? normalizedAngleInput
+    : isValidId(ANGLE_OPTIONS, normalizedLegacyCamera)
+      ? normalizedLegacyCamera
       : DEFAULT_STATE.angle;
+
+  const resolvedFraming = isValidId(FRAMING_OPTIONS, candidate.framing)
+    ? candidate.framing
+    : DEFAULT_STATE.framing;
 
   return {
     brandName: typeof candidate.brandName === 'string' ? candidate.brandName : DEFAULT_STATE.brandName,
@@ -102,6 +114,7 @@ export function sanitizeState(raw: unknown): PromptDirectorState {
       : DEFAULT_STATE.lighting,
     lens: resolvedLens,
     angle: resolvedAngle,
+    framing: resolvedFraming,
     film: isValidId(FILM_OPTIONS, candidate.film)
       ? candidate.film
       : DEFAULT_STATE.film,
