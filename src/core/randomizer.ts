@@ -1,6 +1,7 @@
 import {
   ANGLE_OPTIONS,
   ATTITUDE_OPTIONS,
+  CAMERA_EFFECT_OPTIONS,
   FILM_OPTIONS,
   FORMAT_OPTIONS,
   FRAMING_OPTIONS,
@@ -12,6 +13,7 @@ import {
 import type {
   AttitudeId,
   CameraAngleId,
+  CameraEffectId,
   CatalogOption,
   FilmStockId,
   FormatId,
@@ -69,6 +71,11 @@ export function randomizeBoldDirection(
   const nextScenario: ScenarioId = pickDifferent(SCENARIO_OPTIONS, current.scenario, rng);
   const nextLighting: LightingId = pickDifferent(LIGHTING_OPTIONS, current.lighting, rng);
   const nextLens: LensId = pickDifferent(LENS_OPTIONS, current.lens, rng);
+  const nextCameraEffect: CameraEffectId = pickDifferent(
+    CAMERA_EFFECT_OPTIONS,
+    current.cameraEffect,
+    rng
+  );
 
   const nextAngle: CameraAngleId = pickDifferent(ANGLE_OPTIONS, current.angle, rng);
 
@@ -89,6 +96,7 @@ export function randomizeBoldDirection(
     scenario: nextScenario,
     lighting: nextLighting,
     lens: nextLens,
+    cameraEffect: nextCameraEffect,
     angle: nextAngle,
     framing: nextFraming,
     film: nextFilm,

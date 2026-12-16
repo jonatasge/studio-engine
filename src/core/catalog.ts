@@ -1,6 +1,7 @@
 import type {
   AttitudeId,
   CameraAngleId,
+  CameraEffectId,
   CatalogOption,
   DirectionPreset,
   FilmStockId,
@@ -223,6 +224,14 @@ export const FORMAT_OPTIONS: readonly CatalogOption<FormatId>[] = [
     promptEn: 'Independent print magazine editorial photograph, asymmetric framing, raw observational narrative',
   },
   {
+    id: 'cinema-film-still',
+    label: 'Cinema / Film Still',
+    shortLabel: 'Cinema',
+    imageUrl: './options/format/cinema-film-still.jpg',
+    promptPt: 'Fotograma cinematográfico capturado no meio de uma cena de filme (film still 2.39:1), blocking narrativo, profundidade em camadas e zero aparência de ensaio fotográfico',
+    promptEn: 'Cinematic motion-picture film still (2.39:1 frame) captured mid-scene, narrative blocking, layered spatial depth, zero photoshoot staging',
+  },
+  {
     id: 'lookbook',
     label: 'Lookbook',
     imageUrl: './options/format/lookbook.jpg',
@@ -243,14 +252,6 @@ export const FORMAT_OPTIONS: readonly CatalogOption<FormatId>[] = [
     imageUrl: './options/format/ecommerce-still.jpg',
     promptPt: 'Packshot comercial técnico, fidelidade absoluta de cor, alinhamento limpo e leitura estrutural completa',
     promptEn: 'Technical commercial packshot, true color fidelity, disciplined alignment, complete structural clarity',
-  },
-  {
-    id: 'cinema-film-still',
-    label: 'Cinema / Film Still',
-    shortLabel: 'Cinema',
-    imageUrl: './options/format/cinema-film-still.jpg',
-    promptPt: 'Fotograma cinematográfico capturado no meio de uma cena de filme (film still 2.39:1), blocking narrativo, profundidade em camadas e zero aparência de ensaio fotográfico',
-    promptEn: 'Cinematic motion-picture film still (2.39:1 frame) captured mid-scene, narrative blocking, layered spatial depth, zero photoshoot staging',
   },
 ];
 
@@ -288,8 +289,8 @@ export const SCENARIO_OPTIONS: readonly CatalogOption<ScenarioId>[] = [
     label: 'Interior / vidro de carro',
     shortLabel: 'Interior de carro',
     imageUrl: './options/scenario/interior-carro.jpg',
-    promptPt: 'Interior de carro em couro escuro fotografado através do vidro lateral entreaberto com reflexos sutis no vidro',
-    promptEn: 'Dark leather car interior shot through a partially open side window with faint real glass reflections',
+    promptPt: 'Interior de carro em couro claro fotografado de fora através do vidro lateral fechado com reflexos marcados de luz e movimento na superfície do vidro',
+    promptEn: 'Light leather car interior shot from outside through a closed side window with pronounced sky and motion reflections across the glass',
   },
   {
     id: 'ceu-azul-chapado',
@@ -320,24 +321,24 @@ export const SCENARIO_OPTIONS: readonly CatalogOption<ScenarioId>[] = [
     label: 'Fachada brutalista / vidro',
     shortLabel: 'Brutalismo / Vidro',
     imageUrl: './options/scenario/fachada-brutalista.jpg',
-    promptPt: 'Fachada brutalista de concreto aparente ripado e vidro estrutural escuro com linhas ortogonais rígidas',
-    promptEn: 'Brutalist board-formed raw concrete and dark structural glass facade with rigid orthogonal geometry',
+    promptPt: 'Arquitetura brutalista monumental em concreto bruto aparente, pé-direito duplo com pilares maciços, mezanino com guarda-corpo de vidro e janelões verticais projetando faixas diagonais de luz natural no piso',
+    promptEn: 'Monumental brutalist raw poured-concrete hall with massive pillars, glass-balustrade mezzanine, and tall vertical windows casting sharp diagonal shafts of natural sunlight across the concrete floor',
   },
   {
     id: 'pedra-mineral',
     label: 'Pedra / superfície mineral',
     shortLabel: 'Superfície mineral',
     imageUrl: './options/scenario/pedra-mineral.jpg',
-    promptPt: 'Bloco monolítico de basalto cinza-escuro poroso com arestas lascadas naturais e grão mineral tátil',
-    promptEn: 'Monolithic dark-gray porous basalt block with natural fractured edges and tactile mineral grain',
+    promptPt: 'Bloco cúbico de pedra mineral porosa bege-arenito com textura bruta lascada, iluminado por feixe diagonal de luz solar dura e sombras recortadas',
+    promptEn: 'Rough-cut porous warm sandstone mineral block with tactile chiseled texture, lit by a sharp diagonal beam of sunlight with crisp shadows',
   },
   {
     id: 'estudio-cru',
     label: 'Estúdio cru',
     shortLabel: 'Estúdio cru',
     imageUrl: './options/scenario/estudio-cru.jpg',
-    promptPt: 'Fundo infinito de estúdio cinza neutro fosco sem objetos decorativos, textura sutil de papel fotográfico',
-    promptEn: 'Matte neutral-gray seamless studio paper backdrop, zero decorative props, faint paper texture',
+    promptPt: 'Estúdio fotográfico cru estilo backstage com fundo infinito branco, painéis pretos laterais (V-flats), sombrinha parabólica suspensa, tripés de iluminação, caixas de madeira e cabos aparentes no piso',
+    promptEn: 'Raw backstage photography studio with white seamless cyclorama, black V-flat panels, overhead parabolic umbrella softbox, visible light stands, wooden apple boxes, and floor cables',
   },
 ];
 
@@ -434,6 +435,78 @@ export const LENS_OPTIONS: readonly CatalogOption<LensId>[] = [
     promptEn: '100mm macro lens at f/8, tight close-up resolving stitching, brushed grain, engravings, weave, and physical micro-relief',
   },
 ];
+
+export const CAMERA_EFFECT_OPTIONS: readonly CatalogOption<CameraEffectId>[] = [
+  {
+    id: 'natural',
+    label: 'Natural (Obturador Padrão)',
+    shortLabel: 'Natural',
+    imageUrl: './options/camera-effect/natural.jpg',
+    promptPt: 'Obturador rápido padrão (1/250s+), movimento congelado com nitidez limpa e profundidade de campo equilibrada da lente',
+    promptEn: 'Standard fast shutter (1/250s+), crisply frozen motion and balanced natural lens depth of field',
+  },
+  {
+    id: 'profundidade-rasa',
+    label: 'Profundidade Rasa (Bokeh f/1.2)',
+    shortLabel: 'Bokeh f/1.2',
+    imageUrl: './options/camera-effect/profundidade-rasa.jpg',
+    promptPt: 'Abertura extrema f/1.2–f/1.4 com profundidade de campo rasa: foco cirúrgico apenas no produto/rosto e primeiro plano/fundo dissolvidos em bokeh cremoso',
+    promptEn: 'Ultra-shallow depth of field at f/1.2–f/1.4: razor-sharp focus locked on subject/product while foreground and background melt into creamy optical bokeh',
+  },
+  {
+    id: 'profundidade-total',
+    label: 'Profundidade Total (f/16)',
+    shortLabel: 'Foco Total f/16',
+    imageUrl: './options/camera-effect/profundidade-total.jpg',
+    promptPt: 'Abertura fechada f/11–f/16 (deep focus): nitidez absoluta do primeiro plano ao horizonte, registrando cada textura do produto e da arquitetura',
+    promptEn: 'Stopped-down deep focus at f/11–f/16: edge-to-edge sharpness from foreground to infinity, resolving both product and architectural textures',
+  },
+  {
+    id: 'longa-exposicao-fluxo',
+    label: 'Longa Exposição (Fluxo Borrado)',
+    shortLabel: 'Longa Exposição',
+    imageUrl: './options/camera-effect/longa-exposicao-fluxo.jpg',
+    promptPt: 'Longa exposição em tripé (1/2s–1s): personagem central e produto absolutamente imóveis e cravados em nitidez, enquanto transeuntes, carros e movimento ao redor viram rastros borrados fantasmagóricos',
+    promptEn: 'Tripod-mounted long exposure (1/2s–1s): central subject and product tack-sharp and completely still while passing pedestrians, traffic, and surrounding motion streak into ghostly motion blur',
+  },
+  {
+    id: 'panning-velocidade',
+    label: 'Panning (Arrasto de Fundo)',
+    shortLabel: 'Panning',
+    imageUrl: './options/camera-effect/panning-velocidade.jpg',
+    promptPt: 'Técnica de panning (1/15s–1/30s): câmera acompanha o movimento do sujeito mantendo-o nítido em cena, enquanto todo o cenário ao fundo vira rastro horizontal de velocidade',
+    promptEn: 'Camera panning technique (1/15s–1/30s): camera tracks the moving subject keeping them sharp while the entire background streaks into directional horizontal motion blur',
+  },
+  {
+    id: 'shutter-drag-flash',
+    label: 'Flash + Arrasto (Rear-Curtain)',
+    shortLabel: 'Shutter Drag',
+    imageUrl: './options/camera-effect/shutter-drag-flash.jpg',
+    promptPt: 'Sincronização em segunda cortina (shutter drag): disparo de flash congela o produto e o sujeito com nitidez imediata enquanto luzes ambiente e contornos deixam rastros luminosos borrados',
+    promptEn: 'Rear-curtain sync flash with slow shutter drag: strobe freezes subject and product sharply while ambient lights and movement trail into atmospheric light streaks',
+  },
+  {
+    id: 'tilt-shift',
+    label: 'Tilt-Shift (Plano Seletivo)',
+    shortLabel: 'Tilt-Shift',
+    imageUrl: './options/camera-effect/tilt-shift.jpg',
+    promptPt: 'Lente Tilt-Shift com plano focal inclinado: faixa estreita de nitidez extrema sobre o produto e desfoque óptico progressivo acima e abaixo do eixo',
+    promptEn: 'Tilt-Shift selective-plane lens: tilted focal plane locking razor sharpness onto a narrow slice around the product with progressive optical blur above and below',
+  },
+];
+
+export const CAMERA_EFFECT_STILL_OVERRIDES: Partial<
+  Record<CameraEffectId, { pt: string; en: string }>
+> = {
+  'longa-exposicao-fluxo': {
+    pt: 'Longa exposição em tripé (1/2s–1s): produto imóvel e cravado em nitidez absoluta sobre a superfície, enquanto luzes, água ou movimento ao fundo viram rastros fluidos borrados',
+    en: 'Tripod-mounted long exposure (1/2s–1s): product razor-sharp and motionless on surface while background lights, water, or ambient movement streak into fluid blur',
+  },
+  'panning-velocidade': {
+    pt: 'Técnica de panning em movimento (1/15s–1/30s): câmera acompanha o produto em deslocamento mantendo-o nítido enquanto todo o fundo vira rastro horizontal de velocidade',
+    en: 'Dynamic panning shot (1/15s–1/30s): camera tracks the moving product keeping it tack-sharp while the entire background streaks into horizontal speed blur',
+  },
+};
 
 export const ANGLE_OPTIONS: readonly CatalogOption<CameraAngleId>[] = [
   {
@@ -726,6 +799,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       scenario: 'asfalto-molhado-noite',
       lighting: 'flash-direto',
       lens: '24-28mm-proxima',
+      cameraEffect: 'natural',
       angle: 'nivel-olhos',
       framing: 'plano-medio',
       film: 'kodak-portra-400',
@@ -746,6 +820,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       scenario: 'ceu-azul-chapado',
       lighting: 'sol-brutal',
       lens: '24-28mm-proxima',
+      cameraEffect: 'natural',
       angle: 'contra-plongee-extremo',
       framing: 'corpo-inteiro',
       film: 'kodak-ektar-100',
@@ -766,6 +841,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       scenario: 'interior-carro',
       lighting: 'luz-mista-noturna',
       lens: '50mm-anamorfica',
+      cameraEffect: 'natural',
       angle: 'nivel-olhos',
       framing: 'emoldurado',
       film: 'cinestill-800t',
@@ -786,6 +862,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       scenario: 'fachada-brutalista',
       lighting: 'chiaroscuro-lateral',
       lens: '35mm-editorial',
+      cameraEffect: 'natural',
       angle: 'nivel-olhos',
       framing: 'linhas-guia',
       film: 'medio-formato-cru',
@@ -806,6 +883,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       scenario: 'estudio-cru',
       lighting: 'estudio-negative-fill',
       lens: '85mm-retrato',
+      cameraEffect: 'natural',
       angle: 'nivel-olhos',
       framing: 'simetrico',
       film: 'medio-formato-cru',
@@ -826,6 +904,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       scenario: 'elevador-inox',
       lighting: 'flash-direto',
       lens: '24-28mm-proxima',
+      cameraEffect: 'natural',
       angle: 'angulo-holandes',
       framing: 'plano-medio',
       film: 'pb-35mm-puxado',
@@ -846,6 +925,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       scenario: 'pedra-mineral',
       lighting: 'chiaroscuro-lateral',
       lens: 'macro-detalhes',
+      cameraEffect: 'natural',
       angle: 'plongee-alto',
       framing: 'close-up',
       film: 'medio-formato-cru',
@@ -866,6 +946,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       scenario: 'fachada-brutalista',
       lighting: 'contraluz-dramatica',
       lens: '85mm-retrato',
+      cameraEffect: 'natural',
       angle: 'nivel-olhos',
       framing: 'plano-aberto',
       film: 'kodak-portra-400',
@@ -886,6 +967,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       scenario: 'pedra-mineral',
       lighting: 'sol-brutal',
       lens: '85mm-retrato',
+      cameraEffect: 'natural',
       angle: 'vista-topo',
       framing: 'simetrico',
       film: 'kodak-ektar-100',
@@ -907,6 +989,7 @@ export const DEFAULT_STATE: PromptDirectorState = {
   scenario: 'asfalto-molhado-noite',
   lighting: 'flash-direto',
   lens: '24-28mm-proxima',
+  cameraEffect: 'natural',
   angle: 'nivel-olhos',
   framing: 'plano-medio',
   film: 'kodak-portra-400',
@@ -939,6 +1022,7 @@ export function detectMatchingPreset(state: PromptDirectorState): PresetId | nul
       state.scenario === v.scenario &&
       state.lighting === v.lighting &&
       state.lens === v.lens &&
+      state.cameraEffect === v.cameraEffect &&
       state.angle === v.angle &&
       state.framing === v.framing &&
       state.film === v.film;

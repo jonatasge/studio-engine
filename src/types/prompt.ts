@@ -43,6 +43,15 @@ export type LensId =
   | '85mm-retrato'
   | 'macro-detalhes';
 
+export type CameraEffectId =
+  | 'natural'
+  | 'profundidade-rasa'
+  | 'profundidade-total'
+  | 'longa-exposicao-fluxo'
+  | 'panning-velocidade'
+  | 'shutter-drag-flash'
+  | 'tilt-shift';
+
 export type CameraAngleId =
   | 'nivel-olhos'
   | 'contra-plongee'
@@ -115,6 +124,7 @@ export interface DirectionPreset {
     scenario: ScenarioId;
     lighting: LightingId;
     lens: LensId;
+    cameraEffect: CameraEffectId;
     angle: CameraAngleId;
     framing: FramingCompositionId;
     film: FilmStockId;
@@ -135,6 +145,7 @@ export interface PromptDirectorState {
   scenario: ScenarioId;
   lighting: LightingId;
   lens: LensId;
+  cameraEffect: CameraEffectId;
   angle: CameraAngleId;
   framing: FramingCompositionId;
   film: FilmStockId;

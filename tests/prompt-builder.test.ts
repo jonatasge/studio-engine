@@ -156,6 +156,32 @@ describe('prompt-builder', () => {
     expect(cinemaStill).toContain('film insert shot 2.39:1');
   });
 
+  it('includes cameraEffect directive when non-natural and adapts long exposure for still mode', () => {
+    const defaultPrompt = buildPrompt({
+      ...DEFAULT_STATE,
+      cameraEffect: 'natural',
+    });
+    expect(defaultPrompt).not.toContain('Efeito de Câmera & Obturador:');
+
+    const modelLongExp = buildPrompt({
+      ...DEFAULT_STATE,
+      mode: 'com-modelo',
+      cameraEffect: 'longa-exposicao-fluxo',
+      activePreset: null,
+    });
+    expect(modelLongExp).toContain('Efeito de Câmera & Obturador: Longa exposição em tripé');
+    expect(modelLongExp).toContain('personagem central');
+
+    const stillLongExp = buildPrompt({
+      ...DEFAULT_STATE,
+      mode: 'still',
+      cameraEffect: 'longa-exposicao-fluxo',
+      activePreset: null,
+    });
+    expect(stillLongExp).toContain('Efeito de Câmera & Obturador: Longa exposição em tripé');
+    expect(stillLongExp).not.toContain('personagem central');
+  });
+
   it('detects all 9 built-in direction presets accurately with valid reference images and no token duplication', () => {
     expect(DIRECTION_PRESETS.length).toBe(9);
 

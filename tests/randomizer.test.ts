@@ -34,13 +34,14 @@ describe('randomizeBoldDirection', () => {
     expect(next.language).toBe(input.language);
   });
 
-  it('changes scenario, lighting, lens, angle, framing, film, format, and attitude away from the immediately previous roll', () => {
-    const next = randomizeBoldDirection(DEFAULT_STATE, createSequenceRng([0.2, 0.3, 0.5, 0.6, 0.4, 0.7, 0.8, 0.1, 0.25]));
+  it('changes scenario, lighting, lens, cameraEffect, angle, framing, film, format, and attitude away from the immediately previous roll', () => {
+    const next = randomizeBoldDirection(DEFAULT_STATE, createSequenceRng([0.2, 0.3, 0.5, 0.6, 0.4, 0.35, 0.7, 0.8, 0.1, 0.25]));
 
     expect(next.format).not.toBe(DEFAULT_STATE.format);
     expect(next.scenario).not.toBe(DEFAULT_STATE.scenario);
     expect(next.lighting).not.toBe(DEFAULT_STATE.lighting);
     expect(next.lens).not.toBe(DEFAULT_STATE.lens);
+    expect(next.cameraEffect).not.toBe(DEFAULT_STATE.cameraEffect);
     expect(next.angle).not.toBe(DEFAULT_STATE.angle);
     expect(next.framing).not.toBe(DEFAULT_STATE.framing);
     expect(next.film).not.toBe(DEFAULT_STATE.film);

@@ -1,6 +1,7 @@
 import {
   ANGLE_OPTIONS,
   ATTITUDE_OPTIONS,
+  CAMERA_EFFECT_OPTIONS,
   DEFAULT_STATE,
   DIRECTION_PRESETS,
   FILM_OPTIONS,
@@ -21,6 +22,7 @@ import {
 import {
   buildPrompt,
   resolveAnglePrompt,
+  resolveCameraEffectPrompt,
   resolveFormatPrompt,
   resolveFramingPrompt,
 } from '../core/prompt-builder';
@@ -37,6 +39,7 @@ import {
 import type {
   AttitudeId,
   CameraAngleId,
+  CameraEffectId,
   CatalogOption,
   FilmStockId,
   FormatId,
@@ -440,6 +443,13 @@ export class StudioEngineApp {
                 <span class="field-label">Lente / Óptica</span>
                 <div class="option-cards-grid">
                   ${this.renderOptionCardsHtml('lens', LENS_OPTIONS)}
+                </div>
+              </div>
+
+              <div class="selector-block">
+                <span class="field-label">Efeitos de Câmera &amp; Profundidade</span>
+                <div class="option-cards-grid">
+                  ${this.renderOptionCardsHtml('cameraEffect', CAMERA_EFFECT_OPTIONS)}
                 </div>
               </div>
 
@@ -1036,6 +1046,7 @@ export class StudioEngineApp {
       scenario: preset.values.scenario,
       lighting: preset.values.lighting,
       lens: preset.values.lens,
+      cameraEffect: preset.values.cameraEffect,
       angle: preset.values.angle,
       framing: preset.values.framing,
       film: preset.values.film,
@@ -1111,6 +1122,7 @@ export class StudioEngineApp {
       scenario: { label: 'Cenário', list: SCENARIO_OPTIONS },
       lighting: { label: 'Iluminação', list: LIGHTING_OPTIONS },
       lens: { label: 'Lente / Óptica', list: LENS_OPTIONS },
+      cameraEffect: { label: 'Efeitos de Câmera & Profundidade', list: CAMERA_EFFECT_OPTIONS },
       angle: { label: 'Ângulo de Câmera', list: ANGLE_OPTIONS },
       framing: { label: 'Plano & Composição', list: FRAMING_OPTIONS },
       film: { label: 'Película / Acabamento', list: FILM_OPTIONS },
@@ -1168,6 +1180,8 @@ export class StudioEngineApp {
         descEl.textContent = resolveAnglePrompt(value as CameraAngleId, this.state.mode, isEn);
       } else if (group === 'framing') {
         descEl.textContent = resolveFramingPrompt(value as FramingCompositionId, this.state.mode, isEn);
+      } else if (group === 'cameraEffect') {
+        descEl.textContent = resolveCameraEffectPrompt(value as CameraEffectId, this.state.mode, isEn);
       } else {
         descEl.textContent = isEn ? meta.option.promptEn : meta.option.promptPt;
       }
@@ -1307,6 +1321,9 @@ export class StudioEngineApp {
       case 'lens':
         this.state.lens = value as LensId;
         break;
+      case 'cameraEffect':
+        this.state.cameraEffect = value as CameraEffectId;
+        break;
       case 'angle':
         this.state.angle = value as CameraAngleId;
         break;
@@ -1387,6 +1404,7 @@ export class StudioEngineApp {
       scenario: this.state.scenario,
       lighting: this.state.lighting,
       lens: this.state.lens,
+      cameraEffect: this.state.cameraEffect,
       angle: this.state.angle,
       framing: this.state.framing,
       film: this.state.film,
@@ -1465,6 +1483,7 @@ export class StudioEngineApp {
       const mode = findOption(MODE_OPTIONS, this.state.mode);
       const lighting = findOption(LIGHTING_OPTIONS, this.state.lighting);
       const lens = findOption(LENS_OPTIONS, this.state.lens);
+      const cameraEffect = findOption(CAMERA_EFFECT_OPTIONS, this.state.cameraEffect);
       const angle = findOption(ANGLE_OPTIONS, this.state.angle);
       const framing = findOption(FRAMING_OPTIONS, this.state.framing);
       const film = findOption(FILM_OPTIONS, this.state.film);
@@ -1476,6 +1495,9 @@ export class StudioEngineApp {
         `<span class="spec-chip">${escapeHtml(mode.shortLabel ?? mode.label)}</span>`,
         `<span class="spec-chip">${escapeHtml(lighting.shortLabel ?? lighting.label)}</span>`,
         `<span class="spec-chip">${escapeHtml(lens.shortLabel ?? lens.label)}</span>`,
+        cameraEffect.id !== 'natural'
+          ? `<span class="spec-chip">${escapeHtml(cameraEffect.shortLabel ?? cameraEffect.label)}</span>`
+          : '',
         `<span class="spec-chip">${escapeHtml(angle.shortLabel ?? angle.label)}</span>`,
         `<span class="spec-chip">${escapeHtml(framing.shortLabel ?? framing.label)}</span>`,
         `<span class="spec-chip">${escapeHtml(film.shortLabel ?? film.label)}</span>`,

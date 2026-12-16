@@ -2,6 +2,8 @@ import {
   ANGLE_OPTIONS,
   ANGLE_STILL_OVERRIDES,
   ATTITUDE_OPTIONS,
+  CAMERA_EFFECT_OPTIONS,
+  CAMERA_EFFECT_STILL_OVERRIDES,
   CATEGORY_GROUNDING,
   FILM_OPTIONS,
   FORMAT_OPTIONS,
@@ -19,6 +21,7 @@ import {
 } from './catalog';
 import type {
   CameraAngleId,
+  CameraEffectId,
   FormatId,
   FramingCompositionId,
   LightingId,
@@ -69,6 +72,21 @@ export function resolveFramingPrompt(
     }
   }
   const opt = findOption(FRAMING_OPTIONS, framing);
+  return isEn ? opt.promptEn : opt.promptPt;
+}
+
+export function resolveCameraEffectPrompt(
+  cameraEffect: CameraEffectId,
+  mode: ShootingModeId,
+  isEn: boolean
+): string {
+  if (mode === 'still') {
+    const override = CAMERA_EFFECT_STILL_OVERRIDES[cameraEffect];
+    if (override) {
+      return isEn ? override.en : override.pt;
+    }
+  }
+  const opt = findOption(CAMERA_EFFECT_OPTIONS, cameraEffect);
   return isEn ? opt.promptEn : opt.promptPt;
 }
 
@@ -217,6 +235,10 @@ function buildDirectionBlock(state: PromptDirectorState): string {
   const scenarioText = resolveScenarioForLighting(state.scenario, state.lighting, isEn);
   const lighting = findOption(LIGHTING_OPTIONS, state.lighting);
   const lens = findOption(LENS_OPTIONS, state.lens);
+  const cameraEffectText =
+    state.cameraEffect !== 'natural'
+      ? resolveCameraEffectPrompt(state.cameraEffect, state.mode, isEn)
+      : '';
   const angleText = resolveAnglePrompt(state.angle, state.mode, isEn);
   const framingText = resolveFramingPrompt(state.framing, state.mode, isEn);
   const film = findOption(FILM_OPTIONS, state.film);
@@ -229,6 +251,9 @@ function buildDirectionBlock(state: PromptDirectorState): string {
     lines.push(`Set: ${scenarioText}.`);
     lines.push(`Lighting: ${lighting.promptEn}.`);
     lines.push(`Lens & Optics: ${lens.promptEn}${preset ? `; ${preset.directiveEn}` : ''}.`);
+    if (cameraEffectText) {
+      lines.push(`Camera & Shutter Effect: ${cameraEffectText}.`);
+    }
     lines.push(`Camera Angle: ${angleText}.`);
     lines.push(`Framing & Composition: ${framingText}.`);
     lines.push(`Film/Finish: ${film.promptEn}.`);
@@ -243,6 +268,9 @@ function buildDirectionBlock(state: PromptDirectorState): string {
     lines.push(`Cenário: ${scenarioText}.`);
     lines.push(`Iluminação: ${lighting.promptPt}.`);
     lines.push(`Lente & Óptica: ${lens.promptPt}${preset ? `; ${preset.directivePt}` : ''}.`);
+    if (cameraEffectText) {
+      lines.push(`Efeito de Câmera & Obturador: ${cameraEffectText}.`);
+    }
     lines.push(`Ângulo de Câmera: ${angleText}.`);
     lines.push(`Plano & Composição: ${framingText}.`);
     lines.push(`Película/Acabamento: ${film.promptPt}.`);
@@ -292,6 +320,7 @@ export function buildDirectionSummary(state: PromptDirectorState): string {
   const preset = findPreset(state.activePreset);
   const lighting = findOption(LIGHTING_OPTIONS, state.lighting);
   const lens = findOption(LENS_OPTIONS, state.lens);
+  const cameraEffect = findOption(CAMERA_EFFECT_OPTIONS, state.cameraEffect);
   const angle = findOption(ANGLE_OPTIONS, state.angle);
   const framing = findOption(FRAMING_OPTIONS, state.framing);
   const film = findOption(FILM_OPTIONS, state.film);
@@ -299,6 +328,7 @@ export function buildDirectionSummary(state: PromptDirectorState): string {
   const specs = [
     lighting.shortLabel ?? lighting.label,
     lens.shortLabel ?? lens.label,
+    cameraEffect.id !== 'natural' ? (cameraEffect.shortLabel ?? cameraEffect.label) : '',
     angle.id !== 'nivel-olhos' ? (angle.shortLabel ?? angle.label) : '',
     framing.id !== 'plano-medio' ? (framing.shortLabel ?? framing.label) : '',
     film.shortLabel ?? film.label,

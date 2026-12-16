@@ -1,6 +1,7 @@
 import {
   ANGLE_OPTIONS,
   ATTITUDE_OPTIONS,
+  CAMERA_EFFECT_OPTIONS,
   DEFAULT_STATE,
   DIRECTION_PRESETS,
   FILM_OPTIONS,
@@ -89,6 +90,10 @@ export function sanitizeState(raw: unknown): PromptDirectorState {
     ? candidate.framing
     : DEFAULT_STATE.framing;
 
+  const resolvedCameraEffect = isValidId(CAMERA_EFFECT_OPTIONS, candidate.cameraEffect)
+    ? candidate.cameraEffect
+    : DEFAULT_STATE.cameraEffect;
+
   return {
     brandName: typeof candidate.brandName === 'string' ? candidate.brandName : DEFAULT_STATE.brandName,
     category: isValidId(PRODUCT_CATEGORIES, candidate.category)
@@ -113,6 +118,7 @@ export function sanitizeState(raw: unknown): PromptDirectorState {
       ? candidate.lighting
       : DEFAULT_STATE.lighting,
     lens: resolvedLens,
+    cameraEffect: resolvedCameraEffect,
     angle: resolvedAngle,
     framing: resolvedFraming,
     film: isValidId(FILM_OPTIONS, candidate.film)
