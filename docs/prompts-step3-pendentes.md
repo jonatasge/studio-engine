@@ -1,4 +1,4 @@
-# Prompts Pendentes — Miniaturas Comparativas do Passo 3 (26 imagens)
+# Prompts Pendentes — Miniaturas Comparativas do Passo 3 (18 imagens)
 
 ## Como usar no Gemini
 
@@ -7,76 +7,18 @@
 3. Salve cada imagem gerada exatamente no caminho indicado no título do item (`public/options/<grupo>/<id>.jpg`).
 4. Depois de salvar os arquivos, avise para otimizar (`720px`) e ativar os caminhos em `src/core/catalog.ts`.
 
-### Status atual (14/40 já prontas e ativas)
+### Status atual (22/40 já prontas e ativas)
 - **Formato (5/5 — completo)**: `campanha`, `editorial`, `lookbook`, `lifestyle`, `ecommerce-still`
 - **Modo (2/2 — completo)**: `com-modelo`, `still`
 - **Cenário (7/7 — completo com fotos reais de ambiente)**: `interior-carro`, `ceu-azul-chapado`, `elevador-inox`, `asfalto-molhado-noite`, `fachada-brutalista`, `pedra-mineral`, `estudio-cru`
+- **Iluminação (6/6 — completo)**: `flash-direto`, `sol-brutal`, `luz-mista-noturna`, `chiaroscuro-lateral`, `estudio-negative-fill`, `contraluz-dramatica`
+- **Lente / Óptica (2/5)**: `24-28mm-proxima`, `35mm-editorial`
 
 ---
 
-## 1. Iluminação (6 imagens)
+## 1. Lente / Óptica (3 restantes)
 
-### 2.1 Flash direto on-camera
-**Salvar em:** `public/options/lighting/flash-direto.jpg`
-
-```text
-Edite a imagem de referência anexada (mantenha exatamente o mesmo homem, pose, óculos redondos tartaruga, blazer azul-marinho de linho, camisa branca, relógio de aço e o mesmo ambiente da janela de vidro). Proporção 1:1 quadrada. Altere EXCLUSIVAMENTE a iluminação para: flash direto on-camera frontal de curta distância, queda brusca de luz escurecendo o fundo, sombra dura colada atrás do sujeito e reflexo especular seco na pele e nos óculos. Sem textos, logos ou marcas d'água.
-```
-
-### 2.2 Sol brutal de meio-dia
-**Salvar em:** `public/options/lighting/sol-brutal.jpg`
-
-```text
-Edite a imagem de referência anexada (mantenha exatamente o mesmo homem, pose, óculos redondos tartaruga, blazer azul-marinho de linho, camisa branca, relógio de aço e o mesmo ambiente da janela de vidro). Proporção 1:1 quadrada. Altere EXCLUSIVAMENTE a iluminação para: sol direto vertical brutal de meio-dia atravessando o vidro sem difusão nem rebatedor, criando sombras pretas recortadas a navalha no rosto/blazer e altas luzes secas de alto contraste. Sem textos, logos ou marcas d'água.
-```
-
-### 2.3 Luz mista noturna (néon/tungstênio)
-**Salvar em:** `public/options/lighting/luz-mista-noturna.jpg`
-
-```text
-Edite a imagem de referência anexada (mantenha exatamente o mesmo homem, pose, óculos redondos tartaruga, blazer azul-marinho de linho, camisa branca, relógio de aço e o mesmo ambiente da janela de vidro, agora à noite). Proporção 1:1 quadrada. Altere EXCLUSIVAMENTE a iluminação para: luz ambiente noturna mista combinando tungstênio 3200K quente incidindo de um lado do rosto e ciano/néon urbano frio nas sombras e luzes da cidade lá fora. Sem textos, logos ou marcas d'água.
-```
-
-### 2.4 Chiaroscuro lateral duro
-**Salvar em:** `public/options/lighting/chiaroscuro-lateral.jpg`
-
-```text
-Edite a imagem de referência anexada (mantenha exatamente o mesmo homem, pose, óculos redondos tartaruga, blazer azul-marinho de linho, camisa branca, relógio de aço e o mesmo ambiente da janela de vidro). Proporção 1:1 quadrada. Altere EXCLUSIVAMENTE a iluminação para: feixe único lateral duro a 90° esculpindo volume do rosto e textura do linho, com o lado oposto do rosto e fundo mergulhados em sombra densa 4:1 (chiaroscuro). Sem textos, logos ou marcas d'água.
-```
-
-### 2.5 Estúdio com Negative Fill
-**Salvar em:** `public/options/lighting/estudio-negative-fill.jpg`
-
-```text
-Edite a imagem de referência anexada (mantenha exatamente o mesmo homem, pose, óculos redondos tartaruga, blazer azul-marinho de linho, camisa branca, relógio de aço e o mesmo ambiente da janela de vidro). Proporção 1:1 quadrada. Altere EXCLUSIVAMENTE a iluminação para: luz principal controlada em 45° bloqueada por bandeiras pretas laterais (negative fill), criando contornos escuros definidos na mandíbula e ombros, contraste limpo e controlado de materiais e zero luz lavada. Sem textos, logos ou marcas d'água.
-```
-
-### 2.6 Contraluz dramática
-**Salvar em:** `public/options/lighting/contraluz-dramatica.jpg`
-
-```text
-Edite a imagem de referência anexada (mantenha exatamente o mesmo homem, pose, óculos redondos tartaruga, blazer azul-marinho de linho, camisa branca, relógio de aço e o mesmo ambiente da janela de vidro). Proporção 1:1 quadrada. Altere EXCLUSIVAMENTE a iluminação para: contraluz forte vindo por trás da janela desenhando recorte brilhante no cabelo, ombros e borda dos óculos, mantendo a frente do rosto em sombra legível por rebote mínimo e flare óptico contido. Sem textos, logos ou marcas d'água.
-```
-
----
-
-## 2. Lente / Óptica (5 imagens)
-
-### 3.1 24mm / 28mm próxima (distorção crua)
-**Salvar em:** `public/options/lens/24-28mm-proxima.jpg`
-
-```text
-Edite a imagem de referência anexada (mantenha exatamente o mesmo homem, óculos redondos tartaruga, blazer azul-marinho de linho, camisa branca, relógio de aço e o mesmo ambiente da janela de vidro). Proporção 1:1 quadrada. Altere EXCLUSIVAMENTE a óptica/lente para: lente grande-angular 28mm posicionada muito próxima ao sujeito, leve distorção de perspectiva grande-angular, presença frontal imediata e linhas arquitetônicas da janela expandindo-se ao fundo. Sem textos, logos ou marcas d'água.
-```
-
-### 3.2 35mm editorial
-**Salvar em:** `public/options/lens/35mm-editorial.jpg`
-
-```text
-Edite a imagem de referência anexada (mantenha exatamente o mesmo homem, óculos redondos tartaruga, blazer azul-marinho de linho, camisa branca, relógio de aço e o mesmo ambiente da janela de vidro). Proporção 1:1 quadrada. Altere EXCLUSIVAMENTE a óptica/lente para: lente 35mm em f/4, perspectiva humana natural equilibrando o sujeito em foco nítido e boa leitura espacial da arquitetura de vidro e cidade ao redor. Sem textos, logos ou marcas d'água.
-```
-
-### 3.3 50mm anamórfica
+### 1.1 50mm anamórfica
 **Salvar em:** `public/options/lens/50mm-anamorfica.jpg`
 
 ```text
@@ -99,7 +41,7 @@ Usando exatamente os mesmos óculos redondos tartaruga, lapela do blazer azul-ma
 
 ---
 
-## 3. Ângulo de Câmera (5 imagens)
+## 2. Ângulo de Câmera (5 imagens)
 
 ### 4.1 Nível dos olhos (reto)
 **Salvar em:** `public/options/angle/nivel-olhos.jpg`
@@ -138,7 +80,7 @@ Edite a imagem de referência anexada (mantenha exatamente o mesmo homem, óculo
 
 ---
 
-## 4. Película / Acabamento (5 imagens)
+## 3. Película / Acabamento (5 imagens)
 
 ### 5.1 Kodak Portra 400
 **Salvar em:** `public/options/film/kodak-portra-400.jpg`
@@ -177,7 +119,7 @@ Edite a imagem de referência anexada mantendo EXATAMENTE o mesmo homem, mesma p
 
 ---
 
-## 5. Atitude / Ação (5 imagens)
+## 4. Atitude / Ação (5 imagens)
 
 ### 6.1 Flagrante em movimento
 **Salvar em:** `public/options/attitude/flagrante-movimento.jpg`
