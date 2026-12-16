@@ -1,5 +1,7 @@
 import {
-  ANGLE_OPTIONS,
+  ANGLE_HORIZONTAL_OPTIONS,
+  ANGLE_ROLL_OPTIONS,
+  ANGLE_VERTICAL_OPTIONS,
   ATTITUDE_OPTIONS,
   CAMERA_EFFECT_OPTIONS,
   DEFAULT_STATE,
@@ -9,6 +11,12 @@ import {
   FRAMING_OPTIONS,
   LENS_OPTIONS,
   LIGHTING_OPTIONS,
+  MODEL_ETHNICITY_OPTIONS,
+  MODEL_HAIR_COLOR_OPTIONS,
+  MODEL_HAIR_CUT_OPTIONS,
+  MODEL_HAIR_LENGTH_OPTIONS,
+  MODEL_OUTFIT_STYLE_OPTIONS,
+  MODEL_SEX_OPTIONS,
   MODE_OPTIONS,
   OPTION_PLACEHOLDER_IMAGE,
   PRODUCT_CATEGORIES,
@@ -21,12 +29,13 @@ import {
 } from '../core/catalog';
 import {
   buildPrompt,
+  detectCombinationWarnings,
   resolveAnglePrompt,
   resolveCameraEffectPrompt,
   resolveFormatPrompt,
   resolveFramingPrompt,
 } from '../core/prompt-builder';
-import { randomizeBoldDirection } from '../core/randomizer';
+import { randomizeBoldDirection, randomizeModelAppearance } from '../core/randomizer';
 import {
   MAX_HISTORY_ITEMS,
   clearHistory,
@@ -37,16 +46,25 @@ import {
   saveDraftState,
 } from '../services/storage';
 import type {
+  AngleHorizontalId,
+  AngleRollId,
+  AngleVerticalId,
   AttitudeId,
-  CameraAngleId,
   CameraEffectId,
   CatalogOption,
+  CustomFieldKey,
   FilmStockId,
   FormatId,
   FramingCompositionId,
   HistoryEntry,
   LensId,
   LightingId,
+  ModelEthnicityId,
+  ModelHairColorId,
+  ModelHairCutId,
+  ModelHairLengthId,
+  ModelOutfitStyleId,
+  ModelSexId,
   PresetId,
   ProductCategoryId,
   PromptDirectorState,
@@ -162,7 +180,7 @@ export class StudioEngineApp {
     group: string,
     options: readonly CatalogOption<T>[]
   ): string {
-    return options
+    const cardsHtml = options
       .map((opt) => {
         const imgUrl = opt.imageUrl ?? OPTION_PLACEHOLDER_IMAGE;
         const isPlaceholder = imgUrl === OPTION_PLACEHOLDER_IMAGE;
@@ -207,6 +225,16 @@ export class StudioEngineApp {
         `;
       })
       .join('');
+
+    return `${cardsHtml}
+      <div class="custom-outro-wrap" data-custom-wrap="${group}" hidden>
+        <input
+          type="text"
+          class="text-input custom-outro-input"
+          data-custom-input="${group}"
+          placeholder="Descreva sua opção personalizada (ou deixe vazio para a IA propor opções)..."
+        />
+      </div>`;
   }
 
   private mountShell(): void {
@@ -454,9 +482,29 @@ export class StudioEngineApp {
               </div>
 
               <div class="selector-block">
-                <span class="field-label">Ângulo de Câmera</span>
+                <span class="field-label">Ângulo — Eixo Vertical (Altura)</span>
                 <div class="option-cards-grid">
-                  ${this.renderOptionCardsHtml('angle', ANGLE_OPTIONS)}
+                  ${this.renderOptionCardsHtml('angleVertical', ANGLE_VERTICAL_OPTIONS)}
+                </div>
+              </div>
+
+              <div class="selector-block" id="angle-horizontal-block">
+                <div class="field-label-row">
+                  <span class="field-label">Ângulo — Posição / Perspectiva</span>
+                  <span class="still-note" id="angle-horizontal-note"></span>
+                </div>
+                <div class="option-cards-grid">
+                  ${this.renderOptionCardsHtml('angleHorizontal', ANGLE_HORIZONTAL_OPTIONS)}
+                </div>
+              </div>
+
+              <div class="selector-block" id="angle-roll-block">
+                <div class="field-label-row">
+                  <span class="field-label">Ângulo — Rotação do Horizonte</span>
+                  <span class="still-note" id="angle-roll-note"></span>
+                </div>
+                <div class="option-cards-grid">
+                  ${this.renderOptionCardsHtml('angleRoll', ANGLE_ROLL_OPTIONS)}
                 </div>
               </div>
 
@@ -500,6 +548,71 @@ export class StudioEngineApp {
               </label>
             </div>
           </article>
+
+          <article class="panel" id="step4-model-panel">
+            <div class="panel-header">
+              <div>
+                <span class="panel-kicker">04 // Aparência do Modelo</span>
+                <h2 class="panel-title">Perfil &amp; Styling do Modelo</h2>
+                <span class="still-note" id="step4-disabled-note"></span>
+              </div>
+              <button type="button" class="randomize-btn" id="randomize-model-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="3" />
+                  <circle cx="8.5" cy="8.5" r="1" fill="currentColor" stroke="none" />
+                  <circle cx="15.5" cy="8.5" r="1" fill="currentColor" stroke="none" />
+                  <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none" />
+                  <circle cx="8.5" cy="15.5" r="1" fill="currentColor" stroke="none" />
+                  <circle cx="15.5" cy="15.5" r="1" fill="currentColor" stroke="none" />
+                </svg>
+                <span>Sortear Modelo</span>
+              </button>
+            </div>
+
+            <div class="selectors-stack step4-fields" id="step4-fields">
+              <div class="selector-block">
+                <span class="field-label">Sexo</span>
+                <div class="option-cards-grid">
+                  ${this.renderOptionCardsHtml('modelSex', MODEL_SEX_OPTIONS)}
+                </div>
+              </div>
+
+              <div class="selector-block">
+                <span class="field-label">Etnia</span>
+                <div class="option-cards-grid">
+                  ${this.renderOptionCardsHtml('modelEthnicity', MODEL_ETHNICITY_OPTIONS)}
+                </div>
+              </div>
+
+              <div class="selector-block">
+                <span class="field-label">Cabelo — Cor</span>
+                <div class="option-cards-grid">
+                  ${this.renderOptionCardsHtml('modelHairColor', MODEL_HAIR_COLOR_OPTIONS)}
+                </div>
+              </div>
+
+              <div class="selector-block">
+                <span class="field-label">Cabelo — Corte / Textura</span>
+                <div class="option-cards-grid">
+                  ${this.renderOptionCardsHtml('modelHairCut', MODEL_HAIR_CUT_OPTIONS)}
+                </div>
+              </div>
+
+              <div class="selector-block">
+                <span class="field-label">Cabelo — Comprimento</span>
+                <div class="option-cards-grid">
+                  ${this.renderOptionCardsHtml('modelHairLength', MODEL_HAIR_LENGTH_OPTIONS)}
+                </div>
+              </div>
+
+              <div class="selector-block">
+                <span class="field-label">Estilo da Roupa</span>
+                <div class="option-cards-grid">
+                  ${this.renderOptionCardsHtml('modelOutfitStyle', MODEL_OUTFIT_STYLE_OPTIONS)}
+                </div>
+              </div>
+            </div>
+          </article>
         </section>
 
         <aside class="output-column" aria-label="Preview do prompt e histórico">
@@ -508,7 +621,7 @@ export class StudioEngineApp {
             <div class="panel-header">
               <div>
                 <span class="panel-kicker">04 // Saída Técnica em Tempo Real</span>
-                <h2 class="panel-title" id="preview-title">Prompt Otimizado · Nano Banana / Gemini</h2>
+                <h2 class="panel-title" id="preview-title">Prompt Otimizado · Gemini</h2>
               </div>
               <div class="preview-toolbar">
                 <div class="lang-switch" role="group" aria-label="Idioma do prompt">
@@ -526,6 +639,7 @@ export class StudioEngineApp {
             </div>
 
             <div class="spec-strip" id="spec-strip"></div>
+            <div class="combination-warnings" id="combination-warnings" hidden></div>
 
             <div
               id="prompt-preview"
@@ -727,6 +841,7 @@ export class StudioEngineApp {
     const clearDescBtn = this.root.querySelector<HTMLButtonElement>('#clear-desc-btn');
     const antiAiCheckbox = this.root.querySelector<HTMLInputElement>('#anti-ai-checkbox');
     const randomizeBtn = this.root.querySelector<HTMLButtonElement>('#randomize-btn');
+    const randomizeModelBtn = this.root.querySelector<HTMLButtonElement>('#randomize-model-btn');
     const copyBtn = this.root.querySelector<HTMLButtonElement>('#copy-prompt-btn');
     const saveHistoryBtn = this.root.querySelector<HTMLButtonElement>('#save-history-btn');
     const resetBtn = this.root.querySelector<HTMLButtonElement>('#reset-direction-btn');
@@ -866,6 +981,17 @@ export class StudioEngineApp {
       this.applyChipSelection(group, value);
     });
 
+    this.root.querySelectorAll<HTMLInputElement>('[data-custom-input]').forEach((input) => {
+      const key = input.dataset.customInput as CustomFieldKey;
+      input.addEventListener('input', () => {
+        this.state.customValues = {
+          ...this.state.customValues,
+          [key]: input.value,
+        };
+        this.persistAndSync(false);
+      });
+    });
+
     this.root.querySelectorAll<HTMLButtonElement>('button[data-lang]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const lang = btn.dataset.lang as PromptLanguage;
@@ -886,6 +1012,12 @@ export class StudioEngineApp {
 
     randomizeBtn?.addEventListener('click', () => {
       this.state = randomizeBoldDirection(this.state);
+      this.persistAndSync(true);
+    });
+
+    randomizeModelBtn?.addEventListener('click', () => {
+      if (this.isStep4Disabled()) return;
+      this.state = randomizeModelAppearance(this.state);
       this.persistAndSync(true);
     });
 
@@ -1047,7 +1179,9 @@ export class StudioEngineApp {
       lighting: preset.values.lighting,
       lens: preset.values.lens,
       cameraEffect: preset.values.cameraEffect,
-      angle: preset.values.angle,
+      angleVertical: preset.values.angleVertical,
+      angleHorizontal: preset.values.angleHorizontal,
+      angleRoll: preset.values.angleRoll,
       framing: preset.values.framing,
       film: preset.values.film,
       attitude: preset.values.attitude,
@@ -1071,6 +1205,10 @@ export class StudioEngineApp {
         ? 'Mostrar menos presets'
         : `Ver mais ${hiddenCount} presets`;
     }
+  }
+
+  private isStep4Disabled(): boolean {
+    return this.state.mode === 'still' || this.state.references.includes('modelo-cenario');
   }
 
   private openPresetImageModal(presetId: PresetId): void {
@@ -1123,10 +1261,18 @@ export class StudioEngineApp {
       lighting: { label: 'Iluminação', list: LIGHTING_OPTIONS },
       lens: { label: 'Lente / Óptica', list: LENS_OPTIONS },
       cameraEffect: { label: 'Efeitos de Câmera & Profundidade', list: CAMERA_EFFECT_OPTIONS },
-      angle: { label: 'Ângulo de Câmera', list: ANGLE_OPTIONS },
+      angleVertical: { label: 'Ângulo — Eixo Vertical', list: ANGLE_VERTICAL_OPTIONS },
+      angleHorizontal: { label: 'Ângulo — Posição / Perspectiva', list: ANGLE_HORIZONTAL_OPTIONS },
+      angleRoll: { label: 'Ângulo — Rotação do Horizonte', list: ANGLE_ROLL_OPTIONS },
       framing: { label: 'Plano & Composição', list: FRAMING_OPTIONS },
       film: { label: 'Película / Acabamento', list: FILM_OPTIONS },
       attitude: { label: 'Atitude / Ação', list: ATTITUDE_OPTIONS },
+      modelSex: { label: 'Modelo — Sexo', list: MODEL_SEX_OPTIONS },
+      modelEthnicity: { label: 'Modelo — Etnia', list: MODEL_ETHNICITY_OPTIONS },
+      modelHairColor: { label: 'Cabelo — Cor', list: MODEL_HAIR_COLOR_OPTIONS },
+      modelHairCut: { label: 'Cabelo — Corte', list: MODEL_HAIR_CUT_OPTIONS },
+      modelHairLength: { label: 'Cabelo — Comprimento', list: MODEL_HAIR_LENGTH_OPTIONS },
+      modelOutfitStyle: { label: 'Estilo da Roupa', list: MODEL_OUTFIT_STYLE_OPTIONS },
     };
     const entry = map[group];
     if (!entry) return null;
@@ -1174,14 +1320,45 @@ export class StudioEngineApp {
     }
     if (descEl) {
       const isEn = this.state.language === 'en';
-      if (group === 'format') {
+      if (value === 'outro') {
+        descEl.textContent =
+          'Opção personalizada: digite seu valor no campo abaixo do seletor ou deixe vazio para a IA propor alternativas fora do padrão.';
+      } else if (group === 'format') {
         descEl.textContent = resolveFormatPrompt(value as FormatId, this.state.mode, isEn);
-      } else if (group === 'angle') {
-        descEl.textContent = resolveAnglePrompt(value as CameraAngleId, this.state.mode, isEn);
+      } else if (group === 'angleVertical') {
+        descEl.textContent = resolveAnglePrompt(
+          value as AngleVerticalId,
+          this.state.angleHorizontal,
+          this.state.angleRoll,
+          this.state.mode,
+          isEn
+        );
+      } else if (group === 'angleHorizontal') {
+        descEl.textContent = resolveAnglePrompt(
+          this.state.angleVertical,
+          value as AngleHorizontalId,
+          this.state.angleRoll,
+          this.state.mode,
+          isEn
+        );
+      } else if (group === 'angleRoll') {
+        descEl.textContent = resolveAnglePrompt(
+          this.state.angleVertical,
+          this.state.angleHorizontal,
+          value as AngleRollId,
+          this.state.mode,
+          isEn
+        );
       } else if (group === 'framing') {
         descEl.textContent = resolveFramingPrompt(value as FramingCompositionId, this.state.mode, isEn);
       } else if (group === 'cameraEffect') {
-        descEl.textContent = resolveCameraEffectPrompt(value as CameraEffectId, this.state.mode, isEn);
+        descEl.textContent = resolveCameraEffectPrompt(
+          value as CameraEffectId,
+          this.state.mode,
+          isEn,
+          this.state.scenario,
+          this.state.lighting
+        );
       } else {
         descEl.textContent = isEn ? meta.option.promptEn : meta.option.promptPt;
       }
@@ -1237,8 +1414,8 @@ export class StudioEngineApp {
     if (metaEl) {
       const modelLabel =
         entry.state.targetModel === 'gemini-nano-banana'
-          ? 'Nano Banana / Gemini'
-          : 'Geral (Qualquer IA)';
+          ? 'Gemini'
+          : 'Não otimizar';
       metaEl.innerHTML = `
         <span class="history-cat">${escapeHtml(entry.categoryLabel)}</span>
         <span class="history-cat">${escapeHtml(modelLabel)}</span>
@@ -1324,8 +1501,16 @@ export class StudioEngineApp {
       case 'cameraEffect':
         this.state.cameraEffect = value as CameraEffectId;
         break;
-      case 'angle':
-        this.state.angle = value as CameraAngleId;
+      case 'angleVertical':
+        this.state.angleVertical = value as AngleVerticalId;
+        break;
+      case 'angleHorizontal':
+        if (this.state.angleVertical === 'vista-topo') return;
+        this.state.angleHorizontal = value as AngleHorizontalId;
+        break;
+      case 'angleRoll':
+        if (this.state.angleVertical === 'vista-topo') return;
+        this.state.angleRoll = value as AngleRollId;
         break;
       case 'framing':
         this.state.framing = value as FramingCompositionId;
@@ -1336,15 +1521,50 @@ export class StudioEngineApp {
       case 'attitude':
         this.state.attitude = value as AttitudeId;
         break;
+      case 'modelSex':
+        if (this.isStep4Disabled()) return;
+        this.state.modelSex =
+          this.state.modelSex === value ? 'livre' : (value as ModelSexId);
+        break;
+      case 'modelEthnicity':
+        if (this.isStep4Disabled()) return;
+        this.state.modelEthnicity =
+          this.state.modelEthnicity === value ? 'livre' : (value as ModelEthnicityId);
+        break;
+      case 'modelHairColor':
+        if (this.isStep4Disabled()) return;
+        this.state.modelHairColor =
+          this.state.modelHairColor === value ? 'livre' : (value as ModelHairColorId);
+        break;
+      case 'modelHairCut':
+        if (this.isStep4Disabled()) return;
+        this.state.modelHairCut =
+          this.state.modelHairCut === value ? 'livre' : (value as ModelHairCutId);
+        break;
+      case 'modelHairLength':
+        if (this.isStep4Disabled()) return;
+        this.state.modelHairLength =
+          this.state.modelHairLength === value ? 'livre' : (value as ModelHairLengthId);
+        break;
+      case 'modelOutfitStyle':
+        if (this.isStep4Disabled()) return;
+        this.state.modelOutfitStyle =
+          this.state.modelOutfitStyle === value ? 'livre' : (value as ModelOutfitStyleId);
+        break;
       default:
         return;
     }
 
-    if (group !== 'category') {
+    if (group !== 'category' && !group.startsWith('model')) {
       this.state.activePreset = detectMatchingPreset(this.state);
     }
 
     this.persistAndSync(false);
+
+    if (value === 'outro') {
+      const customInput = this.root.querySelector<HTMLInputElement>(`[data-custom-input="${group}"]`);
+      customInput?.focus();
+    }
   }
 
   private persistAndSync(flash: boolean): void {
@@ -1405,10 +1625,18 @@ export class StudioEngineApp {
       lighting: this.state.lighting,
       lens: this.state.lens,
       cameraEffect: this.state.cameraEffect,
-      angle: this.state.angle,
+      angleVertical: this.state.angleVertical,
+      angleHorizontal: this.state.angleHorizontal,
+      angleRoll: this.state.angleRoll,
       framing: this.state.framing,
       film: this.state.film,
       attitude: this.state.attitude,
+      modelSex: this.state.modelSex,
+      modelEthnicity: this.state.modelEthnicity,
+      modelHairColor: this.state.modelHairColor,
+      modelHairCut: this.state.modelHairCut,
+      modelHairLength: this.state.modelHairLength,
+      modelOutfitStyle: this.state.modelOutfitStyle,
     };
 
     this.root.querySelectorAll<HTMLElement>('[data-group][data-value]').forEach((el) => {
@@ -1418,6 +1646,34 @@ export class StudioEngineApp {
       el.setAttribute('aria-pressed', String(isActive));
     });
 
+    this.root.querySelectorAll<HTMLElement>('[data-custom-wrap]').forEach((wrap) => {
+      const key = wrap.dataset.customWrap as CustomFieldKey;
+      const show = groupValueMap[key] === 'outro';
+      wrap.hidden = !show;
+      const input = wrap.querySelector<HTMLInputElement>('[data-custom-input]');
+      if (input) {
+        const nextVal = this.state.customValues[key] ?? '';
+        if (input.value !== nextVal) {
+          input.value = nextVal;
+        }
+      }
+    });
+
+    // Horizontal & Roll axes disabled when Vista de Topo (90°) is active
+    const isOverhead = this.state.angleVertical === 'vista-topo';
+    const horizBlock = this.root.querySelector<HTMLElement>('#angle-horizontal-block');
+    const horizNote = this.root.querySelector<HTMLElement>('#angle-horizontal-note');
+    const rollBlock = this.root.querySelector<HTMLElement>('#angle-roll-block');
+    const rollNote = this.root.querySelector<HTMLElement>('#angle-roll-note');
+    horizBlock?.classList.toggle('is-disabled', isOverhead);
+    rollBlock?.classList.toggle('is-disabled', isOverhead);
+    if (horizNote) {
+      horizNote.textContent = isOverhead ? 'Desativado em Vista de Topo (90°)' : '';
+    }
+    if (rollNote) {
+      rollNote.textContent = isOverhead ? 'Sem horizonte em Vista de Topo (90°)' : '';
+    }
+
     // Attitude active state
     const isStill = this.state.mode === 'still';
     attitudeBlock?.classList.toggle('is-disabled', isStill);
@@ -1425,6 +1681,25 @@ export class StudioEngineApp {
       attitudeNote.textContent = isStill
         ? 'Desativado no modo Still / Produto Isolado'
         : '';
+    }
+
+    // Step 4 Model Appearance disabled state
+    const step4Panel = this.root.querySelector<HTMLElement>('#step4-model-panel');
+    const step4Note = this.root.querySelector<HTMLElement>('#step4-disabled-note');
+    const randomizeModelBtn = this.root.querySelector<HTMLButtonElement>('#randomize-model-btn');
+    const step4Disabled = this.isStep4Disabled();
+    step4Panel?.classList.toggle('is-disabled', step4Disabled);
+    if (randomizeModelBtn) {
+      randomizeModelBtn.disabled = step4Disabled;
+    }
+    if (step4Note) {
+      if (isStill) {
+        step4Note.textContent = 'Desativado no modo Still / Produto Isolado';
+      } else if (this.state.references.includes('modelo-cenario')) {
+        step4Note.textContent = 'Desativado porque "Ref. de Modelo / Cenário" está marcado no Passo 1';
+      } else {
+        step4Note.textContent = '';
+      }
     }
 
     // Anti-AI toggle
@@ -1454,8 +1729,8 @@ export class StudioEngineApp {
     if (previewTitle) {
       previewTitle.textContent =
         this.state.targetModel === 'gemini-nano-banana'
-          ? 'Prompt Otimizado · Nano Banana / Gemini'
-          : 'Prompt Universal · Qualquer IA';
+          ? 'Prompt Otimizado · Gemini'
+          : 'Prompt Universal · Não otimizar';
     }
 
     this.renderPreview();
@@ -1484,7 +1759,9 @@ export class StudioEngineApp {
       const lighting = findOption(LIGHTING_OPTIONS, this.state.lighting);
       const lens = findOption(LENS_OPTIONS, this.state.lens);
       const cameraEffect = findOption(CAMERA_EFFECT_OPTIONS, this.state.cameraEffect);
-      const angle = findOption(ANGLE_OPTIONS, this.state.angle);
+      const angleVertical = findOption(ANGLE_VERTICAL_OPTIONS, this.state.angleVertical);
+      const angleHorizontal = findOption(ANGLE_HORIZONTAL_OPTIONS, this.state.angleHorizontal);
+      const angleRoll = findOption(ANGLE_ROLL_OPTIONS, this.state.angleRoll);
       const framing = findOption(FRAMING_OPTIONS, this.state.framing);
       const film = findOption(FILM_OPTIONS, this.state.film);
       const preset = findPreset(this.state.activePreset);
@@ -1498,12 +1775,27 @@ export class StudioEngineApp {
         cameraEffect.id !== 'natural'
           ? `<span class="spec-chip">${escapeHtml(cameraEffect.shortLabel ?? cameraEffect.label)}</span>`
           : '',
-        `<span class="spec-chip">${escapeHtml(angle.shortLabel ?? angle.label)}</span>`,
+        `<span class="spec-chip">${escapeHtml(angleVertical.shortLabel ?? angleVertical.label)}</span>`,
+        angleVertical.id !== 'vista-topo' && angleHorizontal.id !== 'frontal'
+          ? `<span class="spec-chip">${escapeHtml(angleHorizontal.shortLabel ?? angleHorizontal.label)}</span>`
+          : '',
+        angleVertical.id !== 'vista-topo' && angleRoll.id !== 'reto'
+          ? `<span class="spec-chip">${escapeHtml(angleRoll.shortLabel ?? angleRoll.label)}</span>`
+          : '',
         `<span class="spec-chip">${escapeHtml(framing.shortLabel ?? framing.label)}</span>`,
         `<span class="spec-chip">${escapeHtml(film.shortLabel ?? film.label)}</span>`,
       ].filter(Boolean);
 
       specStrip.innerHTML = chips.join('');
+    }
+
+    const warningsEl = this.root.querySelector<HTMLElement>('#combination-warnings');
+    if (warningsEl) {
+      const warnings = detectCombinationWarnings(this.state);
+      warningsEl.hidden = warnings.length === 0;
+      warningsEl.innerHTML = warnings
+        .map((msg) => `<span>⚠ ${escapeHtml(msg)}</span>`)
+        .join('');
     }
 
     if (countsEl) {

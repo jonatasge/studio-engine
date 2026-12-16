@@ -15,9 +15,10 @@ export type FormatId =
   | 'lookbook'
   | 'lifestyle'
   | 'ecommerce-still'
-  | 'cinema-film-still';
+  | 'cinema-film-still'
+  | 'outro';
 
-export type ShootingModeId = 'com-modelo' | 'still';
+export type ShootingModeId = 'com-modelo' | 'still' | 'outro';
 
 export type ScenarioId =
   | 'interior-carro'
@@ -26,7 +27,8 @@ export type ScenarioId =
   | 'asfalto-molhado-noite'
   | 'fachada-brutalista'
   | 'pedra-mineral'
-  | 'estudio-cru';
+  | 'estudio-cru'
+  | 'outro';
 
 export type LightingId =
   | 'flash-direto'
@@ -34,14 +36,16 @@ export type LightingId =
   | 'luz-mista-noturna'
   | 'chiaroscuro-lateral'
   | 'estudio-negative-fill'
-  | 'contraluz-dramatica';
+  | 'contraluz-dramatica'
+  | 'outro';
 
 export type LensId =
   | '24-28mm-proxima'
   | '35mm-editorial'
   | '50mm-anamorfica'
   | '85mm-retrato'
-  | 'macro-detalhes';
+  | 'macro-detalhes'
+  | 'outro';
 
 export type CameraEffectId =
   | 'natural'
@@ -50,19 +54,26 @@ export type CameraEffectId =
   | 'longa-exposicao-fluxo'
   | 'panning-velocidade'
   | 'shutter-drag-flash'
-  | 'tilt-shift';
+  | 'tilt-shift'
+  | 'outro';
 
-export type CameraAngleId =
+export type AngleVerticalId =
   | 'nivel-olhos'
   | 'contra-plongee'
   | 'contra-plongee-extremo'
   | 'plongee-alto'
   | 'plongee-alto-extremo'
   | 'vista-topo'
-  | 'angulo-holandes'
+  | 'outro';
+
+export type AngleHorizontalId =
+  | 'frontal'
   | 'angulo-lateral'
   | 'vista-costas'
-  | 'ponto-de-vista-pov';
+  | 'ponto-de-vista-pov'
+  | 'outro';
+
+export type AngleRollId = 'reto' | 'angulo-holandes' | 'outro';
 
 export type FramingCompositionId =
   | 'plano-medio'
@@ -72,21 +83,100 @@ export type FramingCompositionId =
   | 'emoldurado'
   | 'simetrico'
   | 'linhas-guia'
-  | 'sobre-ombro';
+  | 'sobre-ombro'
+  | 'outro';
 
 export type FilmStockId =
   | 'kodak-portra-400'
   | 'kodak-ektar-100'
   | 'cinestill-800t'
   | 'pb-35mm-puxado'
-  | 'medio-formato-cru';
+  | 'medio-formato-cru'
+  | 'outro';
 
 export type AttitudeId =
   | 'flagrante-movimento'
   | 'interagindo-produto'
   | 'olhar-dominante'
   | 'ignorando-camera'
-  | 'enquadramento-assimetrico';
+  | 'enquadramento-assimetrico'
+  | 'outro';
+
+export type ModelSexId = 'livre' | 'feminino' | 'masculino' | 'androgino' | 'outro';
+
+export type ModelEthnicityId =
+  | 'livre'
+  | 'branca'
+  | 'negra'
+  | 'parda-latina'
+  | 'asiatica'
+  | 'indigena-mista'
+  | 'outro';
+
+export type ModelHairColorId =
+  | 'livre'
+  | 'preto'
+  | 'castanho'
+  | 'loiro'
+  | 'ruivo'
+  | 'grisalho-platinado'
+  | 'outro';
+
+export type ModelHairCutId =
+  | 'livre'
+  | 'liso-reto'
+  | 'ondulado-natural'
+  | 'cacheado-crespo'
+  | 'raspado-buzz'
+  | 'preso-coque'
+  | 'outro';
+
+export type ModelHairLengthId = 'livre' | 'curto' | 'medio' | 'longo' | 'outro';
+
+export type ModelOutfitStyleId =
+  | 'livre'
+  | 'alfaiataria-minimal'
+  | 'alfaiataria-noturna'
+  | 'anos-90-retro'
+  | 'athleisure-moderno'
+  | 'casual-elevado-clean'
+  | 'casual-limpo'
+  | 'casual-urbano-street'
+  | 'cocktail-festa-diurna'
+  | 'denim-total'
+  | 'editorial-vanguarda'
+  | 'esportivo-tecnico'
+  | 'minimalismo-chic-old-money'
+  | 'moda-praia'
+  | 'monocromatico-texturizado'
+  | 'roupa-de-gala'
+  | 'sport-chic'
+  | 'streetwear-urbano'
+  | 'tenis-padel'
+  | 'urbano-despojado'
+  | 'vestido-de-verao'
+  | 'workwear-casual-escritorio'
+  | 'outro';
+
+export type CustomFieldKey =
+  | 'format'
+  | 'mode'
+  | 'scenario'
+  | 'lighting'
+  | 'lens'
+  | 'cameraEffect'
+  | 'angleVertical'
+  | 'angleHorizontal'
+  | 'angleRoll'
+  | 'framing'
+  | 'film'
+  | 'attitude'
+  | 'modelSex'
+  | 'modelEthnicity'
+  | 'modelHairColor'
+  | 'modelHairCut'
+  | 'modelHairLength'
+  | 'modelOutfitStyle';
 
 export type PresetId =
   | 'paparazzi-noturno'
@@ -125,7 +215,9 @@ export interface DirectionPreset {
     lighting: LightingId;
     lens: LensId;
     cameraEffect: CameraEffectId;
-    angle: CameraAngleId;
+    angleVertical: AngleVerticalId;
+    angleHorizontal: AngleHorizontalId;
+    angleRoll: AngleRollId;
     framing: FramingCompositionId;
     film: FilmStockId;
     attitude: AttitudeId;
@@ -146,10 +238,19 @@ export interface PromptDirectorState {
   lighting: LightingId;
   lens: LensId;
   cameraEffect: CameraEffectId;
-  angle: CameraAngleId;
+  angleVertical: AngleVerticalId;
+  angleHorizontal: AngleHorizontalId;
+  angleRoll: AngleRollId;
   framing: FramingCompositionId;
   film: FilmStockId;
   attitude: AttitudeId;
+  modelSex: ModelSexId;
+  modelEthnicity: ModelEthnicityId;
+  modelHairColor: ModelHairColorId;
+  modelHairCut: ModelHairCutId;
+  modelHairLength: ModelHairLengthId;
+  modelOutfitStyle: ModelOutfitStyleId;
+  customValues: Partial<Record<CustomFieldKey, string>>;
   antiAiLock: boolean;
   language: PromptLanguage;
   targetModel: TargetModelId;

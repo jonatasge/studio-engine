@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_STATE, DIRECTION_PRESETS, detectMatchingPreset } from '../src/core/catalog';
-import { buildDirectionSummary, buildPrompt } from '../src/core/prompt-builder';
+import {
+  buildDirectionSummary,
+  buildPrompt,
+  detectCombinationWarnings,
+} from '../src/core/prompt-builder';
 import type { PromptDirectorState } from '../src/types/prompt';
 
 describe('prompt-builder', () => {
@@ -118,14 +122,14 @@ describe('prompt-builder', () => {
     const birdEyeModel = buildPrompt({
       ...DEFAULT_STATE,
       mode: 'com-modelo',
-      angle: 'vista-topo',
+      angleVertical: 'vista-topo',
       framing: 'corpo-inteiro',
       activePreset: null,
     });
     const birdEyeStill = buildPrompt({
       ...DEFAULT_STATE,
       mode: 'still',
-      angle: 'vista-topo',
+      angleVertical: 'vista-topo',
       framing: 'corpo-inteiro',
       activePreset: null,
     });
@@ -180,6 +184,131 @@ describe('prompt-builder', () => {
     });
     expect(stillLongExp).toContain('Efeito de Câmera & Obturador: Longa exposição em tripé');
     expect(stillLongExp).not.toContain('personagem central');
+  });
+
+  it('prevents conflicting f-stops between lens and cameraEffect, adapts macro+wide and medio-formato+Anti-AI, and resolves indoor+sunlight clashes', () => {
+    const shallowPortrait = buildPrompt({
+      ...DEFAULT_STATE,
+      lens: '85mm-retrato',
+      cameraEffect: 'profundidade-rasa',
+      activePreset: null,
+    });
+    expect(shallowPortrait).not.toContain('f/5.6');
+    expect(shallowPortrait).toContain('f/1.2–f/1.4');
+
+    const macroFullBody = buildPrompt({
+      ...DEFAULT_STATE,
+      lens: 'macro-detalhes',
+      framing: 'corpo-inteiro',
+      activePreset: null,
+    });
+    expect(macroFullBody).toContain('Lente 100mm de alta definição');
+    expect(macroFullBody).not.toContain('close-up fechado');
+
+    const rawMediumFormat = buildPrompt({
+      ...DEFAULT_STATE,
+      film: 'medio-formato-cru',
+      antiAiLock: true,
+    });
+    expect(rawMediumFormat).not.toContain('grão orgânico');
+    expect(rawMediumFormat).toContain('nitidez óptica real');
+
+    const elevatorSun = buildPrompt({
+      ...DEFAULT_STATE,
+      scenario: 'elevador-inox',
+      lighting: 'sol-brutal',
+      activePreset: null,
+    });
+    expect(elevatorSun).toContain('elevador panorâmico');
+
+    const warnings = detectCombinationWarnings({
+      ...DEFAULT_STATE,
+      mode: 'com-modelo',
+      format: 'ecommerce-still',
+      angleHorizontal: 'ponto-de-vista-pov',
+      framing: 'sobre-ombro',
+    });
+    expect(warnings.length).toBe(2);
+
+    const combinedAxes = buildPrompt({
+      ...DEFAULT_STATE,
+      angleVertical: 'plongee-alto',
+      angleHorizontal: 'angulo-lateral',
+      angleRoll: 'angulo-holandes',
+      activePreset: null,
+    });
+    expect(combinedAxes).toContain('Ângulo plongée elevado');
+    expect(combinedAxes).toContain('lateralmente a 90°');
+    expect(combinedAxes).toContain('ângulo holandês');
+  });
+
+  it('handles Outro (filled vs empty in Gemini vs generic) and Livre options cleanly', () => {
+    const filledOutro = buildPrompt({
+      ...DEFAULT_STATE,
+      scenario: 'outro',
+      customValues: { scenario: 'Estação de metrô vazia com azulejos verdes' },
+      activePreset: null,
+    });
+    expect(filledOutro).toContain('Cenário: Estação de metrô vazia com azulejos verdes.');
+    expect(filledOutro).not.toContain('PROPOR OPÇÕES');
+
+    const emptyOutroGemini = buildPrompt({
+      ...DEFAULT_STATE,
+      targetModel: 'gemini-nano-banana',
+      lighting: 'outro',
+      customValues: {},
+      activePreset: null,
+    });
+    expect(emptyOutroGemini).toContain('Iluminação: [PROPOR OPÇÕES FORA DO PADRÃO].');
+    expect(emptyOutroGemini).toContain('pergunte minha escolha antes de gerar a imagem');
+
+    const emptyOutroGeneric = buildPrompt({
+      ...DEFAULT_STATE,
+      targetModel: 'generic',
+      lighting: 'outro',
+      customValues: {},
+      activePreset: null,
+    });
+    expect(emptyOutroGeneric).toContain('escolha criativa não-convencional fora do padrão tradicional');
+    expect(emptyOutroGeneric).not.toContain('pergunte minha escolha');
+  });
+
+  it('includes Step 4 model appearance only when com-modelo, non-livre, and modelo-cenario ref is not checked', () => {
+    const basePrompt = buildPrompt({
+      ...DEFAULT_STATE,
+      mode: 'com-modelo',
+      references: ['frente'],
+    });
+    expect(basePrompt).not.toContain('Modelo:');
+
+    const customModelState: PromptDirectorState = {
+      ...DEFAULT_STATE,
+      mode: 'com-modelo',
+      references: ['frente'],
+      modelSex: 'feminino',
+      modelEthnicity: 'negra',
+      modelHairColor: 'preto',
+      modelHairCut: 'cacheado-crespo',
+      modelHairLength: 'medio',
+      modelOutfitStyle: 'alfaiataria-minimal',
+    };
+
+    const withAppearance = buildPrompt(customModelState);
+    expect(withAppearance).toContain('Modelo: modelo feminina, etnia negra');
+    expect(withAppearance).toContain('cabelo preto, cachos/crespo volumoso natural, comprimento médio');
+    expect(withAppearance).toContain('vestindo alfaiataria minimalista');
+
+    const withModelRef = buildPrompt({
+      ...customModelState,
+      references: ['frente', 'modelo-cenario'],
+    });
+    expect(withModelRef).not.toContain('Modelo:');
+
+    const stillMode = buildPrompt({
+      ...customModelState,
+      mode: 'still',
+    });
+    expect(stillMode).not.toContain('Modelo:');
   });
 
   it('detects all 9 built-in direction presets accurately with valid reference images and no token duplication', () => {

@@ -61,6 +61,9 @@ describe('storage service', () => {
       JSON.stringify({
         ...DEFAULT_STATE,
         lens: undefined,
+        angleVertical: undefined,
+        angleHorizontal: undefined,
+        angleRoll: undefined,
         angle: undefined,
         framing: undefined,
         camera: 'zenital-flat-lay',
@@ -68,9 +71,23 @@ describe('storage service', () => {
     );
 
     const loaded = loadDraftState(storage);
-    expect(loaded.angle).toBe('vista-topo');
+    expect(loaded.angleVertical).toBe('vista-topo');
     expect(loaded.lens).toBe('85mm-retrato');
-    expect(loaded.framing).toBe('plano-medio');
+    expect(loaded.framing).toBe(DEFAULT_STATE.framing);
+
+    storage.setItem(
+      'studio-engine:draft:v1',
+      JSON.stringify({
+        ...DEFAULT_STATE,
+        angleVertical: undefined,
+        angleHorizontal: undefined,
+        angleRoll: undefined,
+        angle: 'angulo-holandes',
+      })
+    );
+    const migratedDutch = loadDraftState(storage);
+    expect(migratedDutch.angleRoll).toBe('angulo-holandes');
+    expect(migratedDutch.angleVertical).toBe('nivel-olhos');
   });
 
   it('returns default state when localStorage has corrupted JSON', () => {

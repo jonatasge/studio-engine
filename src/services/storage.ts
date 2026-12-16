@@ -1,5 +1,7 @@
 import {
-  ANGLE_OPTIONS,
+  ANGLE_HORIZONTAL_OPTIONS,
+  ANGLE_ROLL_OPTIONS,
+  ANGLE_VERTICAL_OPTIONS,
   ATTITUDE_OPTIONS,
   CAMERA_EFFECT_OPTIONS,
   DEFAULT_STATE,
@@ -9,6 +11,12 @@ import {
   FRAMING_OPTIONS,
   LENS_OPTIONS,
   LIGHTING_OPTIONS,
+  MODEL_ETHNICITY_OPTIONS,
+  MODEL_HAIR_COLOR_OPTIONS,
+  MODEL_HAIR_CUT_OPTIONS,
+  MODEL_HAIR_LENGTH_OPTIONS,
+  MODEL_OUTFIT_STYLE_OPTIONS,
+  MODEL_SEX_OPTIONS,
   MODE_OPTIONS,
   PRODUCT_CATEGORIES,
   REFERENCE_TYPES,
@@ -19,6 +27,7 @@ import {
 } from '../core/catalog';
 import { buildDirectionSummary, buildPrompt } from '../core/prompt-builder';
 import type {
+  CustomFieldKey,
   HistoryEntry,
   PresetId,
   PromptDirectorState,
@@ -46,10 +55,18 @@ function isValidId<T extends string>(
 
 export function sanitizeState(raw: unknown): PromptDirectorState {
   if (!raw || typeof raw !== 'object') {
-    return { ...DEFAULT_STATE, references: [...DEFAULT_STATE.references] };
+    return { ...DEFAULT_STATE, references: [...DEFAULT_STATE.references], customValues: {} };
   }
 
-  const candidate = raw as Partial<PromptDirectorState> & { camera?: unknown };
+  const candidate = raw as Partial<PromptDirectorState> & { camera?: unknown; angle?: unknown };
+  const customValues: Partial<Record<CustomFieldKey, string>> = {};
+  if (candidate.customValues && typeof candidate.customValues === 'object') {
+    for (const [k, v] of Object.entries(candidate.customValues)) {
+      if (typeof v === 'string') {
+        customValues[k as CustomFieldKey] = v;
+      }
+    }
+  }
   const validRefs: ReferenceTypeId[] = Array.isArray(candidate.references)
     ? candidate.references.filter((r): r is ReferenceTypeId =>
         isValidId(REFERENCE_TYPES, r)
@@ -80,11 +97,29 @@ export function sanitizeState(raw: unknown): PromptDirectorState {
         ? '85mm-retrato'
         : DEFAULT_STATE.lens;
 
-  const resolvedAngle = isValidId(ANGLE_OPTIONS, normalizedAngleInput)
-    ? normalizedAngleInput
-    : isValidId(ANGLE_OPTIONS, normalizedLegacyCamera)
-      ? normalizedLegacyCamera
-      : DEFAULT_STATE.angle;
+  const resolvedAngleVertical = isValidId(ANGLE_VERTICAL_OPTIONS, candidate.angleVertical)
+    ? candidate.angleVertical
+    : isValidId(ANGLE_VERTICAL_OPTIONS, normalizedAngleInput)
+      ? normalizedAngleInput
+      : isValidId(ANGLE_VERTICAL_OPTIONS, normalizedLegacyCamera)
+        ? normalizedLegacyCamera
+        : DEFAULT_STATE.angleVertical;
+
+  const resolvedAngleHorizontal = isValidId(ANGLE_HORIZONTAL_OPTIONS, candidate.angleHorizontal)
+    ? candidate.angleHorizontal
+    : isValidId(ANGLE_HORIZONTAL_OPTIONS, normalizedAngleInput)
+      ? normalizedAngleInput
+      : isValidId(ANGLE_HORIZONTAL_OPTIONS, normalizedLegacyCamera)
+        ? normalizedLegacyCamera
+        : DEFAULT_STATE.angleHorizontal;
+
+  const resolvedAngleRoll = isValidId(ANGLE_ROLL_OPTIONS, candidate.angleRoll)
+    ? candidate.angleRoll
+    : isValidId(ANGLE_ROLL_OPTIONS, normalizedAngleInput)
+      ? normalizedAngleInput
+      : isValidId(ANGLE_ROLL_OPTIONS, normalizedLegacyCamera)
+        ? normalizedLegacyCamera
+        : DEFAULT_STATE.angleRoll;
 
   const resolvedFraming = isValidId(FRAMING_OPTIONS, candidate.framing)
     ? candidate.framing
@@ -119,7 +154,9 @@ export function sanitizeState(raw: unknown): PromptDirectorState {
       : DEFAULT_STATE.lighting,
     lens: resolvedLens,
     cameraEffect: resolvedCameraEffect,
-    angle: resolvedAngle,
+    angleVertical: resolvedAngleVertical,
+    angleHorizontal: resolvedAngleHorizontal,
+    angleRoll: resolvedAngleRoll,
     framing: resolvedFraming,
     film: isValidId(FILM_OPTIONS, candidate.film)
       ? candidate.film
@@ -127,6 +164,25 @@ export function sanitizeState(raw: unknown): PromptDirectorState {
     attitude: isValidId(ATTITUDE_OPTIONS, candidate.attitude)
       ? candidate.attitude
       : DEFAULT_STATE.attitude,
+    modelSex: isValidId(MODEL_SEX_OPTIONS, candidate.modelSex)
+      ? candidate.modelSex
+      : DEFAULT_STATE.modelSex,
+    modelEthnicity: isValidId(MODEL_ETHNICITY_OPTIONS, candidate.modelEthnicity)
+      ? candidate.modelEthnicity
+      : DEFAULT_STATE.modelEthnicity,
+    modelHairColor: isValidId(MODEL_HAIR_COLOR_OPTIONS, candidate.modelHairColor)
+      ? candidate.modelHairColor
+      : DEFAULT_STATE.modelHairColor,
+    modelHairCut: isValidId(MODEL_HAIR_CUT_OPTIONS, candidate.modelHairCut)
+      ? candidate.modelHairCut
+      : DEFAULT_STATE.modelHairCut,
+    modelHairLength: isValidId(MODEL_HAIR_LENGTH_OPTIONS, candidate.modelHairLength)
+      ? candidate.modelHairLength
+      : DEFAULT_STATE.modelHairLength,
+    modelOutfitStyle: isValidId(MODEL_OUTFIT_STYLE_OPTIONS, candidate.modelOutfitStyle)
+      ? candidate.modelOutfitStyle
+      : DEFAULT_STATE.modelOutfitStyle,
+    customValues,
     antiAiLock:
       typeof candidate.antiAiLock === 'boolean'
         ? candidate.antiAiLock
@@ -142,16 +198,16 @@ export function loadDraftState(
   storage: Storage | null = getDefaultStorage()
 ): PromptDirectorState {
   if (!storage) {
-    return { ...DEFAULT_STATE, references: [...DEFAULT_STATE.references] };
+    return { ...DEFAULT_STATE, references: [...DEFAULT_STATE.references], customValues: {} };
   }
   try {
     const raw = storage.getItem(DRAFT_STORAGE_KEY);
     if (!raw) {
-      return { ...DEFAULT_STATE, references: [...DEFAULT_STATE.references] };
+      return { ...DEFAULT_STATE, references: [...DEFAULT_STATE.references], customValues: {} };
     }
     return sanitizeState(JSON.parse(raw));
   } catch {
-    return { ...DEFAULT_STATE, references: [...DEFAULT_STATE.references] };
+    return { ...DEFAULT_STATE, references: [...DEFAULT_STATE.references], customValues: {} };
   }
 }
 

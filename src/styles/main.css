@@ -707,15 +707,30 @@ textarea:focus-visible {
   gap: 0.58rem;
 }
 
-.selector-block.is-disabled {
+.selector-block.is-disabled,
+.panel.is-disabled .step4-fields {
   opacity: 0.42;
   pointer-events: none;
 }
 
 .option-cards-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.5rem;
+}
+
+.custom-outro-wrap {
+  grid-column: 1 / -1;
+  margin-top: 0.25rem;
+}
+
+.custom-outro-wrap[hidden] {
+  display: none;
+}
+
+.custom-outro-input {
+  width: 100%;
+  font-size: 0.82rem;
 }
 
 .option-card {
@@ -1049,6 +1064,25 @@ textarea:focus-visible {
   border-color: rgba(212, 175, 55, 0.55);
   background: rgba(212, 175, 55, 0.12);
   color: var(--amber-light);
+}
+
+.combination-warnings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.7rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  background: rgba(212, 175, 55, 0.08);
+  color: var(--amber-light);
+  font-size: 0.74rem;
+  line-height: 1.35;
+}
+
+.combination-warnings[hidden],
+.combination-warnings:empty {
+  display: none;
 }
 
 .prompt-surface {

@@ -1,5 +1,7 @@
 import {
-  ANGLE_OPTIONS,
+  ANGLE_HORIZONTAL_OPTIONS,
+  ANGLE_ROLL_OPTIONS,
+  ANGLE_VERTICAL_OPTIONS,
   ATTITUDE_OPTIONS,
   CAMERA_EFFECT_OPTIONS,
   FILM_OPTIONS,
@@ -7,12 +9,20 @@ import {
   FRAMING_OPTIONS,
   LENS_OPTIONS,
   LIGHTING_OPTIONS,
+  MODEL_ETHNICITY_OPTIONS,
+  MODEL_HAIR_COLOR_OPTIONS,
+  MODEL_HAIR_CUT_OPTIONS,
+  MODEL_HAIR_LENGTH_OPTIONS,
+  MODEL_OUTFIT_STYLE_OPTIONS,
+  MODEL_SEX_OPTIONS,
   SCENARIO_OPTIONS,
   detectMatchingPreset,
 } from './catalog';
 import type {
+  AngleHorizontalId,
+  AngleRollId,
+  AngleVerticalId,
   AttitudeId,
-  CameraAngleId,
   CameraEffectId,
   CatalogOption,
   FilmStockId,
@@ -20,6 +30,12 @@ import type {
   FramingCompositionId,
   LensId,
   LightingId,
+  ModelEthnicityId,
+  ModelHairColorId,
+  ModelHairCutId,
+  ModelHairLengthId,
+  ModelOutfitStyleId,
+  ModelSexId,
   PromptDirectorState,
   ScenarioId,
   ShootingModeId,
@@ -27,13 +43,18 @@ import type {
 
 export type RandomFn = () => number;
 
+function isConcreteId(id: string): boolean {
+  return id !== 'outro' && id !== 'livre';
+}
+
 function pickDifferent<T extends string>(
   options: readonly CatalogOption<T>[],
   previous: T,
   rng: RandomFn
 ): T {
-  const candidates = options.filter((opt) => opt.id !== previous);
-  const pool = candidates.length > 0 ? candidates : options;
+  const concrete = options.filter((opt) => isConcreteId(opt.id));
+  const candidates = concrete.filter((opt) => opt.id !== previous);
+  const pool = candidates.length > 0 ? candidates : concrete.length > 0 ? concrete : options;
   const idx = Math.floor(rng() * pool.length);
   const clamped = Math.min(Math.max(idx, 0), pool.length - 1);
   return pool[clamped]!.id;
@@ -64,30 +85,58 @@ export function randomizeBoldDirection(
 
   const allowedFormats: readonly FormatId[] =
     nextMode === 'com-modelo'
-      ? FORMAT_OPTIONS.filter((f) => f.id !== 'ecommerce-still').map((f) => f.id)
-      : FORMAT_OPTIONS.map((f) => f.id);
+      ? FORMAT_OPTIONS.filter((f) => isConcreteId(f.id) && f.id !== 'ecommerce-still').map((f) => f.id)
+      : FORMAT_OPTIONS.filter((f) => isConcreteId(f.id)).map((f) => f.id);
 
   const nextFormat: FormatId = pickFromIds(allowedFormats, current.format, rng);
   const nextScenario: ScenarioId = pickDifferent(SCENARIO_OPTIONS, current.scenario, rng);
   const nextLighting: LightingId = pickDifferent(LIGHTING_OPTIONS, current.lighting, rng);
   const nextLens: LensId = pickDifferent(LENS_OPTIONS, current.lens, rng);
-  const nextCameraEffect: CameraEffectId = pickDifferent(
-    CAMERA_EFFECT_OPTIONS,
+
+  const allowedCameraEffects: readonly CameraEffectId[] =
+    nextLighting === 'sol-brutal'
+      ? CAMERA_EFFECT_OPTIONS.filter((e) => isConcreteId(e.id) && e.id !== 'shutter-drag-flash').map((e) => e.id)
+      : CAMERA_EFFECT_OPTIONS.filter((e) => isConcreteId(e.id)).map((e) => e.id);
+  const nextCameraEffect: CameraEffectId = pickFromIds(
+    allowedCameraEffects,
     current.cameraEffect,
     rng
   );
 
-  const nextAngle: CameraAngleId = pickDifferent(ANGLE_OPTIONS, current.angle, rng);
+  const nextAngleVertical: AngleVerticalId = pickDifferent(
+    ANGLE_VERTICAL_OPTIONS,
+    current.angleVertical,
+    rng
+  );
+  const nextAngleHorizontal: AngleHorizontalId =
+    nextAngleVertical === 'vista-topo'
+      ? 'frontal'
+      : pickDifferent(ANGLE_HORIZONTAL_OPTIONS, current.angleHorizontal, rng);
+  const nextAngleRoll: AngleRollId =
+    nextAngleVertical === 'vista-topo'
+      ? 'reto'
+      : pickDifferent(ANGLE_ROLL_OPTIONS, current.angleRoll, rng);
 
-  // Over-the-shoulder belongs naturally to Com Modelo mode; Still uses the remaining framing pool
-  const allowedFramings: readonly FramingCompositionId[] =
-    nextMode === 'still'
-      ? FRAMING_OPTIONS.filter((f) => f.id !== 'sobre-ombro').map((f) => f.id)
-      : FRAMING_OPTIONS.map((f) => f.id);
+  // Filter framing pool to avoid optical/perspective contradictions
+  const allowedFramings: readonly FramingCompositionId[] = FRAMING_OPTIONS.filter((f) => {
+    if (!isConcreteId(f.id)) return false;
+    if (nextMode === 'still' && f.id === 'sobre-ombro') return false;
+    if (nextAngleHorizontal === 'ponto-de-vista-pov' && f.id === 'sobre-ombro') return false;
+    if (nextMode === 'com-modelo' && nextAngleHorizontal === 'vista-costas' && f.id === 'close-up') return false;
+    if (nextLens === 'macro-detalhes' && (f.id === 'corpo-inteiro' || f.id === 'plano-aberto')) return false;
+    return true;
+  }).map((f) => f.id);
 
   const nextFraming: FramingCompositionId = pickFromIds(allowedFramings, current.framing, rng);
   const nextFilm: FilmStockId = pickDifferent(FILM_OPTIONS, current.film, rng);
-  const nextAttitude: AttitudeId = pickDifferent(ATTITUDE_OPTIONS, current.attitude, rng);
+
+  const allowedAttitudes: readonly AttitudeId[] = ATTITUDE_OPTIONS.filter((a) => {
+    if (!isConcreteId(a.id)) return false;
+    if (nextFraming === 'simetrico' && a.id === 'enquadramento-assimetrico') return false;
+    if (nextAngleHorizontal === 'vista-costas' && a.id === 'olhar-dominante') return false;
+    return true;
+  }).map((a) => a.id);
+  const nextAttitude: AttitudeId = pickFromIds(allowedAttitudes, current.attitude, rng);
 
   const nextState: PromptDirectorState = {
     ...current,
@@ -97,7 +146,9 @@ export function randomizeBoldDirection(
     lighting: nextLighting,
     lens: nextLens,
     cameraEffect: nextCameraEffect,
-    angle: nextAngle,
+    angleVertical: nextAngleVertical,
+    angleHorizontal: nextAngleHorizontal,
+    angleRoll: nextAngleRoll,
     framing: nextFraming,
     film: nextFilm,
     attitude: nextAttitude,
@@ -106,4 +157,54 @@ export function randomizeBoldDirection(
 
   nextState.activePreset = detectMatchingPreset(nextState);
   return nextState;
+}
+
+function pickConcrete<T extends string>(
+  options: readonly CatalogOption<T>[],
+  previous: T,
+  rng: RandomFn
+): T {
+  const concrete = options.filter((opt) => isConcreteId(opt.id));
+  return pickDifferent(concrete, previous, rng);
+}
+
+export function randomizeModelAppearance(
+  current: PromptDirectorState,
+  rng: RandomFn = Math.random
+): PromptDirectorState {
+  const modelSex: ModelSexId = pickConcrete(MODEL_SEX_OPTIONS, current.modelSex, rng);
+  const modelEthnicity: ModelEthnicityId = pickConcrete(
+    MODEL_ETHNICITY_OPTIONS,
+    current.modelEthnicity,
+    rng
+  );
+  const modelHairColor: ModelHairColorId = pickConcrete(
+    MODEL_HAIR_COLOR_OPTIONS,
+    current.modelHairColor,
+    rng
+  );
+  const modelHairCut: ModelHairCutId = pickConcrete(
+    MODEL_HAIR_CUT_OPTIONS,
+    current.modelHairCut,
+    rng
+  );
+  const modelHairLength: ModelHairLengthId =
+    modelHairCut === 'raspado-buzz'
+      ? 'curto'
+      : pickConcrete(MODEL_HAIR_LENGTH_OPTIONS, current.modelHairLength, rng);
+  const modelOutfitStyle: ModelOutfitStyleId = pickConcrete(
+    MODEL_OUTFIT_STYLE_OPTIONS,
+    current.modelOutfitStyle,
+    rng
+  );
+
+  return {
+    ...current,
+    modelSex,
+    modelEthnicity,
+    modelHairColor,
+    modelHairCut,
+    modelHairLength,
+    modelOutfitStyle,
+  };
 }

@@ -1,6 +1,8 @@
 import type {
+  AngleHorizontalId,
+  AngleRollId,
+  AngleVerticalId,
   AttitudeId,
-  CameraAngleId,
   CameraEffectId,
   CatalogOption,
   DirectionPreset,
@@ -9,6 +11,12 @@ import type {
   FramingCompositionId,
   LensId,
   LightingId,
+  ModelEthnicityId,
+  ModelHairColorId,
+  ModelHairCutId,
+  ModelHairLengthId,
+  ModelOutfitStyleId,
+  ModelSexId,
   PresetId,
   ProductCategoryId,
   PromptDirectorState,
@@ -36,15 +44,15 @@ export interface CategoryGrounding {
 export const TARGET_MODELS: readonly TargetModelOption[] = [
   {
     id: 'generic',
-    label: 'Geral (Qualquer IA)',
-    shortLabel: 'Geral / Universal',
+    label: 'Não otimizar',
+    shortLabel: 'Não otimizar',
     description: 'Estrutura fotográfica universal sem dependências de chat — funciona em qualquer IA de imagem.',
     icon: 'generic',
   },
   {
     id: 'gemini-nano-banana',
-    label: 'Nano Banana / Gemini',
-    shortLabel: 'Nano Banana / Gemini',
+    label: 'Gemini',
+    shortLabel: 'Gemini',
     description: 'Otimizado para geração multimodal no Gemini (Nano Banana) com travamento direto às imagens anexadas.',
     icon: 'gemini',
   },
@@ -208,7 +216,23 @@ export const REFERENCE_TYPES: readonly CatalogOption<ReferenceTypeId>[] = [
 
 export const OPTION_PLACEHOLDER_IMAGE = './options/placeholder.svg';
 
-export const FORMAT_OPTIONS: readonly CatalogOption<FormatId>[] = [
+function withOutroAndLivre<T extends string>(
+  options: readonly CatalogOption<T>[]
+): readonly CatalogOption<T | 'outro'>[] {
+  return [
+    ...options,
+    {
+      id: 'outro',
+      label: 'Outro',
+      shortLabel: 'Outro',
+      imageUrl: './options/common/outro.jpg',
+      promptPt: '',
+      promptEn: '',
+    },
+  ];
+}
+
+export const FORMAT_OPTIONS: readonly CatalogOption<FormatId>[] = withOutroAndLivre([
   {
     id: 'campanha',
     label: 'Campanha',
@@ -253,7 +277,7 @@ export const FORMAT_OPTIONS: readonly CatalogOption<FormatId>[] = [
     promptPt: 'Packshot comercial técnico, fidelidade absoluta de cor, alinhamento limpo e leitura estrutural completa',
     promptEn: 'Technical commercial packshot, true color fidelity, disciplined alignment, complete structural clarity',
   },
-];
+]);
 
 export const FORMAT_STILL_OVERRIDES: Partial<
   Record<FormatId, { pt: string; en: string }>
@@ -264,7 +288,7 @@ export const FORMAT_STILL_OVERRIDES: Partial<
   },
 };
 
-export const MODE_OPTIONS: readonly CatalogOption<ShootingModeId>[] = [
+export const MODE_OPTIONS: readonly CatalogOption<ShootingModeId>[] = withOutroAndLivre([
   {
     id: 'com-modelo',
     label: 'Com Modelo (Editorial/Candid)',
@@ -281,24 +305,24 @@ export const MODE_OPTIONS: readonly CatalogOption<ShootingModeId>[] = [
     promptPt: 'Still isolado — apenas o produto em quadro, zero mãos, corpos ou figurantes',
     promptEn: 'Isolated still life — product only in frame, zero hands, people, or background figures',
   },
-];
+]);
 
-export const SCENARIO_OPTIONS: readonly CatalogOption<ScenarioId>[] = [
+export const SCENARIO_OPTIONS: readonly CatalogOption<ScenarioId>[] = withOutroAndLivre([
   {
     id: 'interior-carro',
     label: 'Interior / vidro de carro',
     shortLabel: 'Interior de carro',
     imageUrl: './options/scenario/interior-carro.jpg',
-    promptPt: 'Interior de carro em couro claro fotografado de fora através do vidro lateral fechado com reflexos marcados de luz e movimento na superfície do vidro',
-    promptEn: 'Light leather car interior shot from outside through a closed side window with pronounced sky and motion reflections across the glass',
+    promptPt: 'Interior automotivo em couro fotografado através do vidro lateral com reflexos naturais na superfície do vidro',
+    promptEn: 'Leather car interior photographed through the side window with natural glass reflections',
   },
   {
     id: 'ceu-azul-chapado',
     label: 'Céu azul chapado',
     shortLabel: 'Céu chapado',
     imageUrl: './options/scenario/ceu-azul-chapado.jpg',
-    promptPt: 'Fundo inteiramente preenchido por céu azul cobalto limpo sem nuvens, plano gráfico puro',
-    promptEn: 'Backdrop filled entirely by cloudless deep cobalt sky, stark graphic plane',
+    promptPt: 'Fundo aberto de céu limpo sem nuvens em gradiente natural de azul levemente acinzentado e dessaturado, sem azul artificial',
+    promptEn: 'Open cloudless sky backdrop with a natural slightly muted slate-blue atmospheric gradient, zero artificial saturation',
   },
   {
     id: 'elevador-inox',
@@ -321,28 +345,28 @@ export const SCENARIO_OPTIONS: readonly CatalogOption<ScenarioId>[] = [
     label: 'Fachada brutalista / vidro',
     shortLabel: 'Brutalismo / Vidro',
     imageUrl: './options/scenario/fachada-brutalista.jpg',
-    promptPt: 'Arquitetura brutalista monumental em concreto bruto aparente, pé-direito duplo com pilares maciços, mezanino com guarda-corpo de vidro e janelões verticais projetando faixas diagonais de luz natural no piso',
-    promptEn: 'Monumental brutalist raw poured-concrete hall with massive pillars, glass-balustrade mezzanine, and tall vertical windows casting sharp diagonal shafts of natural sunlight across the concrete floor',
+    promptPt: 'Arquitetura brutalista em concreto bruto aparente e vidro estrutural com pilares e planos geométricos amplos',
+    promptEn: 'Brutalist raw concrete and structural glass architecture with massive pillars and bold geometric planes',
   },
   {
     id: 'pedra-mineral',
     label: 'Pedra / superfície mineral',
     shortLabel: 'Superfície mineral',
     imageUrl: './options/scenario/pedra-mineral.jpg',
-    promptPt: 'Bloco cúbico de pedra mineral porosa bege-arenito com textura bruta lascada, iluminado por feixe diagonal de luz solar dura e sombras recortadas',
-    promptEn: 'Rough-cut porous warm sandstone mineral block with tactile chiseled texture, lit by a sharp diagonal beam of sunlight with crisp shadows',
+    promptPt: 'Superfície ou bloco de pedra mineral bruta porosa com textura natural lascada e grão tátil',
+    promptEn: 'Raw porous mineral stone surface or block with natural fractured texture and tactile grain',
   },
   {
     id: 'estudio-cru',
     label: 'Estúdio cru',
     shortLabel: 'Estúdio cru',
     imageUrl: './options/scenario/estudio-cru.jpg',
-    promptPt: 'Estúdio fotográfico cru estilo backstage com fundo infinito branco, painéis pretos laterais (V-flats), sombrinha parabólica suspensa, tripés de iluminação, caixas de madeira e cabos aparentes no piso',
-    promptEn: 'Raw backstage photography studio with white seamless cyclorama, black V-flat panels, overhead parabolic umbrella softbox, visible light stands, wooden apple boxes, and floor cables',
+    promptPt: 'Estúdio fotográfico cru minimalista com fundo infinito fosco neutro e arquitetura de set limpa, sem objetos decorativos',
+    promptEn: 'Minimalist raw photography studio with matte neutral seamless backdrop and clean set architecture, zero decorative props',
   },
-];
+]);
 
-export const LIGHTING_OPTIONS: readonly CatalogOption<LightingId>[] = [
+export const LIGHTING_OPTIONS: readonly CatalogOption<LightingId>[] = withOutroAndLivre([
   {
     id: 'flash-direto',
     label: 'Flash direto on-camera',
@@ -391,9 +415,9 @@ export const LIGHTING_OPTIONS: readonly CatalogOption<LightingId>[] = [
     promptPt: 'Contraluz forte atrás do sujeito desenhando recorte brilhante na silhueta, frente em sombra legível por rebote mínimo e flare óptico contido',
     promptEn: 'Strong backlight behind subject carving a crisp bright rim highlight, front face readable via minimal natural bounce, restrained optical flare',
   },
-];
+]);
 
-export const LENS_OPTIONS: readonly CatalogOption<LensId>[] = [
+export const LENS_OPTIONS: readonly CatalogOption<LensId>[] = withOutroAndLivre([
   {
     id: '24-28mm-proxima',
     label: '24mm / 28mm próxima (distorção crua)',
@@ -407,36 +431,36 @@ export const LENS_OPTIONS: readonly CatalogOption<LensId>[] = [
     label: '35mm editorial',
     shortLabel: '35mm editorial',
     imageUrl: './options/lens/35mm-editorial.jpg',
-    promptPt: 'Lente 35mm em f/4, perspectiva humana natural equilibrando produto em foco nítido e geometria do cenário',
-    promptEn: '35mm lens at f/4, natural human perspective balancing tack-sharp product with environmental geometry',
+    promptPt: 'Lente 35mm editorial, perspectiva humana natural equilibrando produto em foco nítido e geometria do cenário',
+    promptEn: '35mm editorial lens, natural human perspective balancing tack-sharp product with environmental geometry',
   },
   {
     id: '50mm-anamorfica',
     label: '50mm anamórfica',
     shortLabel: '50mm anamórfica',
     imageUrl: './options/lens/50mm-anamorfica.jpg',
-    promptPt: 'Lente 50mm anamórfica em f/2.8, compressão natural, bokeh oval sutil e leve aberração óptica nas bordas',
-    promptEn: '50mm anamorphic lens at f/2.8, natural spatial compression, subtle oval bokeh, slight optical edge character',
+    promptPt: 'Lente 50mm anamórfica, compressão natural, bokeh oval sutil e leve aberração óptica nas bordas',
+    promptEn: '50mm anamorphic lens, natural spatial compression, subtle oval bokeh, slight optical edge character',
   },
   {
     id: '85mm-retrato',
     label: '85mm retrato',
     shortLabel: '85mm retrato',
     imageUrl: './options/lens/85mm-retrato.jpg',
-    promptPt: 'Lente 85mm em f/5.6, geometria ortogonal sem distorção de perspectiva, foco cirúrgico no produto e fundo limpo',
-    promptEn: '85mm lens at f/5.6, distortion-free rectilinear geometry, surgical focus on product, clean background separation',
+    promptPt: 'Lente 85mm telefoto, geometria ortogonal sem distorção de perspectiva, foco cirúrgico no produto e separação limpa de fundo',
+    promptEn: '85mm telephoto lens, distortion-free rectilinear geometry, surgical focus on product, clean background separation',
   },
   {
     id: 'macro-detalhes',
     label: 'Macro 100mm (detalhes / materiais)',
     shortLabel: 'Macro 100mm',
     imageUrl: './options/lens/macro-detalhes.jpg',
-    promptPt: 'Lente macro 100mm em f/8, close-up fechado destacando costuras, escovado, gravações, trama e micro-relevo físico',
-    promptEn: '100mm macro lens at f/8, tight close-up resolving stitching, brushed grain, engravings, weave, and physical micro-relief',
+    promptPt: 'Lente macro 100mm, close-up fechado destacando costuras, escovado, gravações, trama e micro-relevo físico',
+    promptEn: '100mm macro lens, tight close-up resolving stitching, brushed grain, engravings, weave, and physical micro-relief',
   },
-];
+]);
 
-export const CAMERA_EFFECT_OPTIONS: readonly CatalogOption<CameraEffectId>[] = [
+export const CAMERA_EFFECT_OPTIONS: readonly CatalogOption<CameraEffectId>[] = withOutroAndLivre([
   {
     id: 'natural',
     label: 'Natural (Obturador Padrão)',
@@ -493,7 +517,7 @@ export const CAMERA_EFFECT_OPTIONS: readonly CatalogOption<CameraEffectId>[] = [
     promptPt: 'Lente Tilt-Shift com plano focal inclinado: faixa estreita de nitidez extrema sobre o produto e desfoque óptico progressivo acima e abaixo do eixo',
     promptEn: 'Tilt-Shift selective-plane lens: tilted focal plane locking razor sharpness onto a narrow slice around the product with progressive optical blur above and below',
   },
-];
+]);
 
 export const CAMERA_EFFECT_STILL_OVERRIDES: Partial<
   Record<CameraEffectId, { pt: string; en: string }>
@@ -508,90 +532,112 @@ export const CAMERA_EFFECT_STILL_OVERRIDES: Partial<
   },
 };
 
-export const ANGLE_OPTIONS: readonly CatalogOption<CameraAngleId>[] = [
+export const ANGLE_VERTICAL_OPTIONS: readonly CatalogOption<AngleVerticalId>[] = withOutroAndLivre([
   {
     id: 'nivel-olhos',
     label: 'Nível dos olhos (reto)',
     shortLabel: 'Nível dos olhos',
     imageUrl: './options/angle/nivel-olhos.jpg',
-    promptPt: 'Câmera posicionada no nível dos olhos / eixo horizontal reto, verticais paralelas sem inclinação',
-    promptEn: 'Eye-level straight horizontal camera axis with clean parallel verticals and zero tilt',
+    promptPt: 'Câmera no nível dos olhos, eixo vertical neutro',
+    promptEn: 'Eye-level camera on a neutral vertical axis',
   },
   {
     id: 'contra-plongee',
     label: 'Contra-plongée (baixo)',
     shortLabel: 'Contra-plongée',
     imageUrl: './options/angle/contra-plongee.jpg',
-    promptPt: 'Câmera abaixo da linha do sujeito olhando moderadamente para cima (low angle), conferindo presença e imponência',
-    promptEn: 'Low-angle camera positioned below subject looking moderately upward, adding presence and stature',
+    promptPt: 'Câmera abaixo da linha do sujeito olhando para cima (contra-plongée), conferindo presença e imponência',
+    promptEn: 'Low-angle camera looking moderately upward, adding presence and stature',
   },
   {
     id: 'contra-plongee-extremo',
     label: 'Contra-plongée extremo',
     shortLabel: 'Contra-plongée ext.',
     imageUrl: './options/angle/contra-plongee-extremo.jpg',
-    promptPt: 'Câmera rente ao chão em contra-plongée extremo apontada para cima, escala monumental e linhas convergentes agudas',
-    promptEn: 'Camera placed at ground level in extreme low-angle perspective looking sharply upward, monumental scale',
+    promptPt: 'Câmera rente ao chão em contra-plongée extremo apontada para cima, escala monumental',
+    promptEn: 'Ground-level extreme low-angle camera looking sharply upward, monumental scale',
   },
   {
     id: 'plongee-alto',
     label: 'Plongée (alto)',
     shortLabel: 'Plongée',
     imageUrl: './options/angle/plongee-alto.jpg',
-    promptPt: 'Ângulo plongée elevado olhando de cima para baixo (high angle), revelando plano superior e profundidade do ambiente',
-    promptEn: 'Elevated high-angle plongée camera looking downward, revealing top-plane form and spatial depth',
+    promptPt: 'Ângulo plongée elevado olhando de cima para baixo, revelando plano superior e profundidade',
+    promptEn: 'Elevated high-angle plongée camera looking downward, revealing top-plane form and depth',
   },
   {
     id: 'plongee-alto-extremo',
     label: 'Plongée extremo / Top Down',
     shortLabel: 'Top Down',
     imageUrl: './options/angle/plongee-alto-extremo.jpg',
-    promptPt: 'Câmera bem alta em ângulo acentuado de cima para baixo (top down ~60°–70°), com perspectiva vertical dramática sobre o sujeito e o piso',
-    promptEn: 'Steep elevated top-down camera (~60–70 degrees downward) creating dramatic vertical perspective over subject and ground',
+    promptPt: 'Câmera bem alta em plongée extremo (~60°–70°), perspectiva vertical acentuada sobre sujeito e piso',
+    promptEn: 'Steep elevated top-down camera (~60–70° downward) creating strong vertical perspective',
   },
   {
     id: 'vista-topo',
     label: 'Vista de Topo / Bird’s Eye (90°)',
     shortLabel: 'Vista de Topo 90°',
     imageUrl: './options/angle/vista-topo.jpg',
-    promptPt: 'Vista aérea direta a 90° de cima para baixo (bird’s-eye view) registrando o modelo e o produto dentro da cena vista do topo',
-    promptEn: 'Direct 90-degree overhead bird’s-eye view looking straight down at the model and product inside the scene',
+    promptPt: 'Vista aérea direta a 90° de cima para baixo (bird’s-eye view) registrando o modelo e o produto dentro da cena',
+    promptEn: 'Direct 90-degree overhead bird’s-eye view looking straight down at model and product',
   },
+]);
+
+export const ANGLE_HORIZONTAL_OPTIONS: readonly CatalogOption<AngleHorizontalId>[] = withOutroAndLivre([
   {
-    id: 'angulo-holandes',
-    label: 'Ângulo holandês',
-    shortLabel: 'Ângulo holandês',
-    imageUrl: './options/angle/angulo-holandes.jpg',
-    promptPt: 'Horizonte inclinado em ângulo holandês (15°–20°), diagonal gráfica tensa quebrando a verticalidade previsível',
-    promptEn: 'Tilted 15–20 degree Dutch-angle horizon creating sharp diagonal graphic tension',
+    id: 'frontal',
+    label: 'Frontal (padrão)',
+    shortLabel: 'Frontal',
+    imageUrl: './options/angle/nivel-olhos.jpg',
+    promptPt: 'eixo frontal direto',
+    promptEn: 'direct frontal axis',
   },
   {
     id: 'angulo-lateral',
-    label: 'Ângulo lateral / Perfil',
+    label: 'Ângulo lateral / Perfil (90°)',
     shortLabel: 'Lateral / Perfil',
     imageUrl: './options/angle/angulo-lateral.jpg',
-    promptPt: 'Câmera posicionada lateralmente a 90° em perfil puro, destacando contorno, silhueta lateral e profundidade de relevo',
-    promptEn: 'Pure 90-degree side-profile camera angle emphasizing lateral contour, silhouette, and sculptural depth',
+    promptPt: 'posicionada lateralmente a 90° em perfil puro destacando contorno e silhueta',
+    promptEn: 'positioned at a pure 90-degree side-profile emphasizing lateral contour and silhouette',
   },
   {
     id: 'vista-costas',
-    label: 'Vista de costas',
+    label: 'Vista de costas (180°)',
     shortLabel: 'Vista de costas',
     imageUrl: './options/angle/vista-costas.jpg',
-    promptPt: 'Câmera posicionada atrás do sujeito em vista traseira/costas (back view), destacando modelagem posterior e o cenário à frente',
-    promptEn: 'Rear back-view camera positioned behind the subject, showcasing rear construction and the scene ahead',
+    promptPt: 'posicionada atrás do sujeito em vista traseira/costas (back view)',
+    promptEn: 'positioned behind the subject in rear back-view',
   },
   {
     id: 'ponto-de-vista-pov',
     label: 'Ponto de vista (POV)',
     shortLabel: 'POV (1ª pessoa)',
     imageUrl: './options/angle/ponto-de-vista-pov.jpg',
-    promptPt: 'Ângulo subjetivo em primeira pessoa (POV) a partir do olhar de quem vê/interage com o produto, presença imersiva direta',
-    promptEn: 'First-person subjective POV camera from the viewer’s perspective interacting directly with the product',
+    promptPt: 'em perspectiva subjetiva de primeira pessoa (POV) interagindo diretamente com o produto',
+    promptEn: 'from a first-person subjective POV perspective interacting directly with the product',
   },
-];
+]);
 
-export const FRAMING_OPTIONS: readonly CatalogOption<FramingCompositionId>[] = [
+export const ANGLE_ROLL_OPTIONS: readonly CatalogOption<AngleRollId>[] = withOutroAndLivre([
+  {
+    id: 'reto',
+    label: 'Horizonte Reto',
+    shortLabel: 'Reto',
+    imageUrl: './options/angle/nivel-olhos.jpg',
+    promptPt: 'verticais paralelas sem inclinação lateral',
+    promptEn: 'level horizon with parallel verticals',
+  },
+  {
+    id: 'angulo-holandes',
+    label: 'Ângulo holandês (15°–20°)',
+    shortLabel: 'Ângulo holandês',
+    imageUrl: './options/angle/angulo-holandes.jpg',
+    promptPt: 'horizonte inclinado em ângulo holandês (15°–20°), diagonal gráfica tensa',
+    promptEn: 'tilted 15–20 degree Dutch-angle horizon creating sharp diagonal tension',
+  },
+]);
+
+export const FRAMING_OPTIONS: readonly CatalogOption<FramingCompositionId>[] = withOutroAndLivre([
   {
     id: 'plano-medio',
     label: 'Plano Médio',
@@ -656,22 +702,22 @@ export const FRAMING_OPTIONS: readonly CatalogOption<FramingCompositionId>[] = [
     promptPt: 'Enquadramento sobre o ombro (over-the-shoulder) com silhueta desfocada de ombro/figura na borda do primeiro plano criando profundidade narrativa',
     promptEn: 'Over-the-shoulder (OTS) framing with a soft out-of-focus shoulder/foreground edge adding cinematic narrative depth',
   },
-];
+]);
 
 export const ANGLE_STILL_OVERRIDES: Partial<
-  Record<CameraAngleId, { pt: string; en: string }>
+  Record<AngleVerticalId | AngleHorizontalId, { pt: string; en: string }>
 > = {
   'vista-topo': {
     pt: 'Enquadramento zenital estrito a 90° perpendicular à superfície (flat lay), zero inclinação e alinhamento geométrico rígido do produto',
     en: 'Strict 90-degree overhead zenital flat lay perpendicular to the surface, zero tilt, rigid geometric product alignment',
   },
   'vista-costas': {
-    pt: 'Vista traseira / posterior do objeto destacando acabamento do verso, encaixes, costuras ou gravações traseiras',
-    en: 'Rear back-side view of the object highlighting rear craftsmanship, hardware, seams, or back markings',
+    pt: 'em vista traseira / posterior do objeto destacando acabamento do verso, encaixes, costuras ou gravações traseiras',
+    en: 'from a rear back-side view of the object highlighting rear craftsmanship, hardware, seams, or back markings',
   },
   'ponto-de-vista-pov': {
-    pt: 'Perspectiva subjetiva em primeira pessoa (POV) olhando diretamente para o produto apoiado à frente na altura do olhar de quem observa',
-    en: 'First-person POV perspective looking directly down/ahead at the product resting in front of the viewer',
+    pt: 'em perspectiva subjetiva de primeira pessoa (POV) olhando diretamente para o produto apoiado à frente',
+    en: 'from a first-person POV perspective looking directly down/ahead at the product resting in front',
   },
 };
 
@@ -696,7 +742,7 @@ export const FRAMING_STILL_OVERRIDES: Partial<
   },
 };
 
-export const FILM_OPTIONS: readonly CatalogOption<FilmStockId>[] = [
+export const FILM_OPTIONS: readonly CatalogOption<FilmStockId>[] = withOutroAndLivre([
   {
     id: 'kodak-portra-400',
     label: 'Kodak Portra 400',
@@ -737,9 +783,9 @@ export const FILM_OPTIONS: readonly CatalogOption<FilmStockId>[] = [
     promptPt: 'Médio formato digital cru (Hasselblad 100MP), nitidez clínica de microtextura, cor calibrada neutra, zero suavização digital',
     promptEn: 'Raw digital medium format (Hasselblad 100MP look), clinical micro-texture resolution, neutral color calibration, zero digital smoothing',
   },
-];
+]);
 
-export const ATTITUDE_OPTIONS: readonly CatalogOption<AttitudeId>[] = [
+export const ATTITUDE_OPTIONS: readonly CatalogOption<AttitudeId>[] = withOutroAndLivre([
   {
     id: 'flagrante-movimento',
     label: 'Flagrante em movimento',
@@ -780,7 +826,345 @@ export const ATTITUDE_OPTIONS: readonly CatalogOption<AttitudeId>[] = [
     promptPt: 'Corte assimétrico ousado (rosto ou corpo parcialmente cortado pela borda do quadro), deslocando o peso visual para o produto',
     promptEn: 'Bold cropped asymmetric framing (face or body partially cut off by frame edge), shifting full visual weight onto the product',
   },
-];
+]);
+
+export const MODEL_SEX_OPTIONS: readonly CatalogOption<ModelSexId>[] = withOutroAndLivre([
+  {
+    id: 'feminino',
+    label: 'Feminino',
+    imageUrl: './options/model/sex/feminino.jpg',
+    promptPt: 'modelo feminina',
+    promptEn: 'female model',
+  },
+  {
+    id: 'masculino',
+    label: 'Masculino',
+    imageUrl: './options/model/sex/masculino.jpg',
+    promptPt: 'modelo masculino',
+    promptEn: 'male model',
+  },
+  {
+    id: 'androgino',
+    label: 'Andrógino',
+    imageUrl: './options/model/sex/androgino.jpg',
+    promptPt: 'modelo de traços andróginos',
+    promptEn: 'androgynous model',
+  },
+]);
+
+export const MODEL_ETHNICITY_OPTIONS: readonly CatalogOption<ModelEthnicityId>[] = withOutroAndLivre([
+  {
+    id: 'branca',
+    label: 'Branca / Caucasiana',
+    shortLabel: 'Branca',
+    imageUrl: './options/model/ethnicity/branca.jpg',
+    promptPt: 'etnia branca/caucasiana',
+    promptEn: 'Caucasian ethnicity',
+  },
+  {
+    id: 'negra',
+    label: 'Negra',
+    imageUrl: './options/model/ethnicity/negra.jpg',
+    promptPt: 'etnia negra, pele escura com brilho natural realista',
+    promptEn: 'Black ethnicity with natural realistic skin undertones',
+  },
+  {
+    id: 'parda-latina',
+    label: 'Parda / Latina',
+    shortLabel: 'Parda / Latina',
+    imageUrl: './options/model/ethnicity/parda-latina.jpg',
+    promptPt: 'etnia parda/latina, pele bronzeada natural',
+    promptEn: 'Latin/mixed-heritage ethnicity with natural warm skin tone',
+  },
+  {
+    id: 'asiatica',
+    label: 'Asiática',
+    imageUrl: './options/model/ethnicity/asiatica.jpg',
+    promptPt: 'etnia asiática (Leste Asiático)',
+    promptEn: 'East Asian ethnicity',
+  },
+  {
+    id: 'indigena-mista',
+    label: 'Indígena / Sul-Asiática',
+    shortLabel: 'Indígena / Mista',
+    imageUrl: './options/model/ethnicity/indigena-mista.jpg',
+    promptPt: 'traços indígenas/sul-asiáticos autênticos',
+    promptEn: 'Indigenous / South Asian heritage features',
+  },
+]);
+
+export const MODEL_HAIR_COLOR_OPTIONS: readonly CatalogOption<ModelHairColorId>[] = withOutroAndLivre([
+  {
+    id: 'preto',
+    label: 'Preto',
+    imageUrl: './options/model/hair-color/preto.jpg',
+    promptPt: 'cabelo preto',
+    promptEn: 'black hair',
+  },
+  {
+    id: 'castanho',
+    label: 'Castanho',
+    imageUrl: './options/model/hair-color/castanho.jpg',
+    promptPt: 'cabelo castanho natural',
+    promptEn: 'natural brown hair',
+  },
+  {
+    id: 'loiro',
+    label: 'Loiro',
+    imageUrl: './options/model/hair-color/loiro.jpg',
+    promptPt: 'cabelo loiro natural',
+    promptEn: 'natural blonde hair',
+  },
+  {
+    id: 'ruivo',
+    label: 'Ruivo',
+    imageUrl: './options/model/hair-color/ruivo.jpg',
+    promptPt: 'cabelo ruivo acobreado natural',
+    promptEn: 'natural copper-red hair',
+  },
+  {
+    id: 'grisalho-platinado',
+    label: 'Grisalho / Platinado',
+    shortLabel: 'Grisalho / Plat.',
+    imageUrl: './options/model/hair-color/grisalho-platinado.jpg',
+    promptPt: 'cabelo grisalho/platinado',
+    promptEn: 'silver/platinum hair',
+  },
+]);
+
+export const MODEL_HAIR_CUT_OPTIONS: readonly CatalogOption<ModelHairCutId>[] = withOutroAndLivre([
+  {
+    id: 'liso-reto',
+    label: 'Liso / Reto',
+    imageUrl: './options/model/hair-cut/liso-reto.jpg',
+    promptPt: 'corte reto liso',
+    promptEn: 'straight sleek cut',
+  },
+  {
+    id: 'ondulado-natural',
+    label: 'Ondulado Natural',
+    shortLabel: 'Ondulado',
+    imageUrl: './options/model/hair-cut/ondulado-natural.jpg',
+    promptPt: 'textura ondulada natural',
+    promptEn: 'natural wavy texture',
+  },
+  {
+    id: 'cacheado-crespo',
+    label: 'Cacheado / Crespo',
+    shortLabel: 'Cacheado/Crespo',
+    imageUrl: './options/model/hair-cut/cacheado-crespo.jpg',
+    promptPt: 'cachos/crespo volumoso natural',
+    promptEn: 'natural curly/coily texture',
+  },
+  {
+    id: 'raspado-buzz',
+    label: 'Raspado / Buzz Cut',
+    shortLabel: 'Buzz Cut',
+    imageUrl: './options/model/hair-cut/raspado-buzz.jpg',
+    promptPt: 'corte raspado rente (buzz cut)',
+    promptEn: 'close-cropped buzz cut',
+  },
+  {
+    id: 'preso-coque',
+    label: 'Preso / Coque',
+    imageUrl: './options/model/hair-cut/preso-coque.jpg',
+    promptPt: 'cabelo preso para trás em coque ou rabo limpo',
+    promptEn: 'hair pulled back into a clean bun or ponytail',
+  },
+]);
+
+export const MODEL_HAIR_LENGTH_OPTIONS: readonly CatalogOption<ModelHairLengthId>[] = withOutroAndLivre([
+  {
+    id: 'curto',
+    label: 'Curto',
+    imageUrl: './options/model/hair-length/curto.jpg',
+    promptPt: 'comprimento curto',
+    promptEn: 'short length',
+  },
+  {
+    id: 'medio',
+    label: 'Médio (Ombros)',
+    shortLabel: 'Médio',
+    imageUrl: './options/model/hair-length/medio.jpg',
+    promptPt: 'comprimento médio na altura dos ombros',
+    promptEn: 'shoulder-length medium hair',
+  },
+  {
+    id: 'longo',
+    label: 'Longo',
+    imageUrl: './options/model/hair-length/longo.jpg',
+    promptPt: 'comprimento longo',
+    promptEn: 'long hair',
+  },
+]);
+
+export const MODEL_OUTFIT_STYLE_OPTIONS: readonly CatalogOption<ModelOutfitStyleId>[] = withOutroAndLivre([
+  {
+    id: 'alfaiataria-minimal',
+    label: 'Alfaiataria Minimalista',
+    shortLabel: 'Alfaiataria Min.',
+    imageUrl: './options/model/outfit/alfaiataria-minimal.jpg',
+    promptPt: 'vestindo alfaiataria minimalista estruturada em tons neutros sem estampas',
+    promptEn: 'wearing minimalist structured tailoring in neutral tones, zero prints',
+  },
+  {
+    id: 'alfaiataria-noturna',
+    label: 'Alfaiataria Noturna',
+    shortLabel: 'Alfaiataria Not.',
+    imageUrl: './options/model/outfit/alfaiataria-noturna.jpg',
+    promptPt: 'vestindo alfaiataria noturna escura com corte preciso e tecidos acetinados/foscos',
+    promptEn: 'wearing dark evening tailoring with sharp cut and matte/satin textures',
+  },
+  {
+    id: 'workwear-casual-escritorio',
+    label: 'Workwear / Escritório',
+    shortLabel: 'Escritório',
+    imageUrl: './options/model/outfit/workwear-casual-escritorio.jpg',
+    promptPt: 'vestindo smart-casual de escritório moderno (camisa, blazer leve ou calça de alfaiataria)',
+    promptEn: 'wearing modern office smart-casual attire (crisp shirt, light blazer, tailored trousers)',
+  },
+  {
+    id: 'minimalismo-chic-old-money',
+    label: 'Minimalismo Chic / Old Money',
+    shortLabel: 'Old Money',
+    imageUrl: './options/model/outfit/minimalismo-chic-old-money.jpg',
+    promptPt: 'vestindo minimalismo clássico old money (linho, cashmere, tons creme/marinho sem logos)',
+    promptEn: 'wearing classic old-money minimalism (linen, cashmere, cream/navy palette, zero logos)',
+  },
+  {
+    id: 'casual-elevado-clean',
+    label: 'Casual Elevado / Clean',
+    shortLabel: 'Casual Clean',
+    imageUrl: './options/model/outfit/casual-elevado-clean.jpg',
+    promptPt: 'vestindo casual elevado limpo com cortes refinados e paleta neutra',
+    promptEn: 'wearing elevated clean casual attire with refined silhouettes and neutral palette',
+  },
+  {
+    id: 'casual-limpo',
+    label: 'Casual Limpo',
+    imageUrl: './options/model/outfit/casual-limpo.jpg',
+    promptPt: 'vestindo casual limpo discreto (algodão/denim neutro) sem logos concorrentes',
+    promptEn: 'wearing understated clean casual attire (neutral cotton/denim) with zero competing logos',
+  },
+  {
+    id: 'monocromatico-texturizado',
+    label: 'Monocromático Texturizado',
+    shortLabel: 'Monocromático',
+    imageUrl: './options/model/outfit/monocromatico-texturizado.jpg',
+    promptPt: 'vestindo look monocromático em camadas de texturas ricas (lã, malha, couro ou linho)',
+    promptEn: 'wearing a tonal monochromatic outfit layering rich textures (wool, knit, leather, or linen)',
+  },
+  {
+    id: 'denim-total',
+    label: 'Denim Total',
+    imageUrl: './options/model/outfit/denim-total.jpg',
+    promptPt: 'vestindo look denim total estruturado com lavagem autêntica e pespontos aparentes',
+    promptEn: 'wearing a full-denim structured look with authentic wash and visible stitching',
+  },
+  {
+    id: 'anos-90-retro',
+    label: 'Anos 90 / Retrô',
+    shortLabel: 'Anos 90',
+    imageUrl: './options/model/outfit/anos-90-retro.jpg',
+    promptPt: 'vestindo estética minimalista anos 90 retrô (modelagem reta, óculos estreitos, couro/algodão)',
+    promptEn: 'wearing 90s retro minimalist styling (straight silhouettes, vintage leather/cotton)',
+  },
+  {
+    id: 'streetwear-urbano',
+    label: 'Streetwear Urbano',
+    shortLabel: 'Streetwear',
+    imageUrl: './options/model/outfit/streetwear-urbano.jpg',
+    promptPt: 'vestindo streetwear urbano contemporâneo de modelagem ampla e tecidos pesados',
+    promptEn: 'wearing contemporary urban streetwear with relaxed heavyweight silhouettes',
+  },
+  {
+    id: 'casual-urbano-street',
+    label: 'Casual Urbano Street',
+    shortLabel: 'Urbano Street',
+    imageUrl: './options/model/outfit/casual-urbano-street.jpg',
+    promptPt: 'vestindo casual urbano contemporâneo descontraído para o dia a dia na cidade',
+    promptEn: 'wearing relaxed contemporary urban street-casual attire for everyday city wear',
+  },
+  {
+    id: 'urbano-despojado',
+    label: 'Urbano Despojado',
+    shortLabel: 'Despojado',
+    imageUrl: './options/model/outfit/urbano-despojado.jpg',
+    promptPt: 'vestindo look urbano despojado com sobreposições leves e caimento solto natural',
+    promptEn: 'wearing effortless laid-back urban attire with light layering and natural drape',
+  },
+  {
+    id: 'editorial-vanguarda',
+    label: 'Editorial / Vanguarda',
+    shortLabel: 'Editorial',
+    imageUrl: './options/model/outfit/editorial-vanguarda.jpg',
+    promptPt: 'vestindo styling editorial autoral de vanguarda com volumes e texturas marcantes',
+    promptEn: 'wearing avant-garde editorial styling with sculptural volumes and rich textures',
+  },
+  {
+    id: 'sport-chic',
+    label: 'Sport Chic',
+    imageUrl: './options/model/outfit/sport-chic.jpg',
+    promptPt: 'vestindo sport chic sofisticado misturando peças esportivas com alfaiataria leve',
+    promptEn: 'wearing elevated sport-chic styling blending athletic pieces with light tailoring',
+  },
+  {
+    id: 'athleisure-moderno',
+    label: 'Athleisure Moderno',
+    shortLabel: 'Athleisure',
+    imageUrl: './options/model/outfit/athleisure-moderno.jpg',
+    promptPt: 'vestindo athleisure moderno confortável em malha técnica de corte limpo',
+    promptEn: 'wearing modern athleisure in clean-cut performance knitwear',
+  },
+  {
+    id: 'esportivo-tecnico',
+    label: 'Esportivo / Fitness',
+    shortLabel: 'Esportivo',
+    imageUrl: './options/model/outfit/esportivo-tecnico.jpg',
+    promptPt: 'vestindo conjunto esportivo fitness (calça legging e top esportivo em malha técnica fosca)',
+    promptEn: 'wearing matte technical fitness set (leggings and sports top)',
+  },
+  {
+    id: 'tenis-padel',
+    label: 'Tênis / Padel Club',
+    shortLabel: 'Tênis / Padel',
+    imageUrl: './options/model/outfit/tenis-padel.jpg',
+    promptPt: 'vestindo look esportivo de clube de tênis/padel (polo/top técnico e saia ou bermuda plissada/esportiva)',
+    promptEn: 'wearing tennis/padel club sporty attire (technical polo/top and pleated skirt or athletic shorts)',
+  },
+  {
+    id: 'vestido-de-verao',
+    label: 'Vestido de Verão',
+    shortLabel: 'Vestido Verão',
+    imageUrl: './options/model/outfit/vestido-de-verao.jpg',
+    promptPt: 'vestindo vestido leve de verão em tecido fluido natural (linho/algodão)',
+    promptEn: 'wearing a lightweight summer dress in natural breathable fabric (linen/cotton)',
+  },
+  {
+    id: 'moda-praia',
+    label: 'Moda Praia / Resort',
+    shortLabel: 'Moda Praia',
+    imageUrl: './options/model/outfit/moda-praia.jpg',
+    promptPt: 'vestindo moda praia / resort contemporânea (biquíni/maiô ou saída leve de linho)',
+    promptEn: 'wearing contemporary beachwear / resort styling (swimwear or light linen cover-up)',
+  },
+  {
+    id: 'cocktail-festa-diurna',
+    label: 'Cocktail / Festa Diurna',
+    shortLabel: 'Cocktail',
+    imageUrl: './options/model/outfit/cocktail-festa-diurna.jpg',
+    promptPt: 'vestindo traje cocktail elegante para festa diurna ou fim de tarde',
+    promptEn: 'wearing refined cocktail attire for daytime or sunset event',
+  },
+  {
+    id: 'roupa-de-gala',
+    label: 'Roupa de Gala / Black Tie',
+    shortLabel: 'Gala',
+    imageUrl: './options/model/outfit/roupa-de-gala.jpg',
+    promptPt: 'vestindo traje de gala formal / black tie com acabamento impecável',
+    promptEn: 'wearing formal evening gala / black-tie attire with impeccable tailoring',
+  },
+]);
 
 /**
  * Presets only declare the incremental optical/compositional signature NOT already
@@ -800,8 +1184,10 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       lighting: 'flash-direto',
       lens: '24-28mm-proxima',
       cameraEffect: 'natural',
-      angle: 'nivel-olhos',
-      framing: 'plano-medio',
+      angleVertical: 'nivel-olhos',
+      angleHorizontal: 'frontal',
+      angleRoll: 'reto',
+      framing: 'corpo-inteiro',
       film: 'kodak-portra-400',
       attitude: 'flagrante-movimento',
     },
@@ -820,14 +1206,16 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       scenario: 'ceu-azul-chapado',
       lighting: 'sol-brutal',
       lens: '24-28mm-proxima',
-      cameraEffect: 'natural',
-      angle: 'contra-plongee-extremo',
+      cameraEffect: 'profundidade-total',
+      angleVertical: 'contra-plongee-extremo',
+      angleHorizontal: 'frontal',
+      angleRoll: 'reto',
       framing: 'corpo-inteiro',
       film: 'kodak-ektar-100',
       attitude: 'olhar-dominante',
     },
-    directivePt: 'diafragma fechado f/8 com foco profundo de ponta a ponta e contraste gráfico seco sem preenchimento',
-    directiveEn: 'stopped down to f/8 for deep edge-to-edge focus and stark graphic contrast with zero fill',
+    directivePt: 'contraste gráfico seco sem preenchimento e leitura limpa do produto',
+    directiveEn: 'stark graphic contrast with zero fill and crisp product legibility',
   },
   {
     id: 'cinema-35mm',
@@ -842,13 +1230,15 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       lighting: 'luz-mista-noturna',
       lens: '50mm-anamorfica',
       cameraEffect: 'natural',
-      angle: 'nivel-olhos',
+      angleVertical: 'nivel-olhos',
+      angleHorizontal: 'frontal',
+      angleRoll: 'reto',
       framing: 'emoldurado',
       film: 'cinestill-800t',
       attitude: 'ignorando-camera',
     },
-    directivePt: 'obstrução sutil de primeiro plano (moldura de vidro/porta) criando profundidade voyeurística noturna',
-    directiveEn: 'subtle foreground frame obstruction (window pillar/glass edge) creating nocturnal voyeuristic depth',
+    directivePt: 'atmosfera voyeurística noturna com ritmo narrativo pausado dentro da cabine',
+    directiveEn: 'nocturnal voyeuristic atmosphere with unhurried narrative pacing inside the cabin',
   },
   {
     id: 'arquitetonico-cru',
@@ -863,7 +1253,9 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       lighting: 'chiaroscuro-lateral',
       lens: '35mm-editorial',
       cameraEffect: 'natural',
-      angle: 'nivel-olhos',
+      angleVertical: 'nivel-olhos',
+      angleHorizontal: 'frontal',
+      angleRoll: 'reto',
       framing: 'linhas-guia',
       film: 'medio-formato-cru',
       attitude: 'enquadramento-assimetrico',
@@ -883,14 +1275,16 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       scenario: 'estudio-cru',
       lighting: 'estudio-negative-fill',
       lens: '85mm-retrato',
-      cameraEffect: 'natural',
-      angle: 'nivel-olhos',
+      cameraEffect: 'profundidade-total',
+      angleVertical: 'nivel-olhos',
+      angleHorizontal: 'frontal',
+      angleRoll: 'reto',
       framing: 'simetrico',
       film: 'medio-formato-cru',
       attitude: 'enquadramento-assimetrico',
     },
-    directivePt: 'abertura f/11 com nitidez total da frente ao fundo do produto, balanço de branco neutro e zero props',
-    directiveEn: 'f/11 front-to-back sharpness across the entire product, neutral calibrated white balance, zero props',
+    directivePt: 'balanço de branco neutro calibrado e zero props decorativos',
+    directiveEn: 'neutral calibrated white balance and zero decorative props',
   },
   {
     id: 'elevador-pb',
@@ -905,7 +1299,9 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       lighting: 'flash-direto',
       lens: '24-28mm-proxima',
       cameraEffect: 'natural',
-      angle: 'angulo-holandes',
+      angleVertical: 'nivel-olhos',
+      angleHorizontal: 'frontal',
+      angleRoll: 'angulo-holandes',
       framing: 'plano-medio',
       film: 'pb-35mm-puxado',
       attitude: 'enquadramento-assimetrico',
@@ -916,7 +1312,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
   {
     id: 'escultura-mineral',
     label: 'Escultura Mineral',
-    tagline: 'Macro fechado em chiaroscuro escuro, luz lateral rasante destacando metal escovado, chanfros e microtextura.',
+    tagline: 'Macro fechado em chiaroscuro escuro, luz lateral rasante destacando texturas, chanfros e micro-relevo.',
     specBadge: 'MACRO · CHIAROSCURO · 90°',
     imageUrl: './presets/escultura-mineral.jpg',
     values: {
@@ -926,13 +1322,15 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       lighting: 'chiaroscuro-lateral',
       lens: 'macro-detalhes',
       cameraEffect: 'natural',
-      angle: 'plongee-alto',
+      angleVertical: 'plongee-alto',
+      angleHorizontal: 'frontal',
+      angleRoll: 'reto',
       framing: 'close-up',
       film: 'medio-formato-cru',
       attitude: 'enquadramento-assimetrico',
     },
-    directivePt: 'still escultórico em macro fechado f/8 com feixe lateral rasante destacando porosidade da pedra e relevo físico do produto',
-    directiveEn: 'tight f/8 sculptural macro still with raking side beam carving raw basalt porosity and physical product micro-relief',
+    directivePt: 'still escultórico com feixe lateral rasante destacando porosidade da pedra mineral e relevo físico do produto',
+    directiveEn: 'sculptural macro still with raking side beam carving raw mineral stone porosity and physical product micro-relief',
   },
   {
     id: 'contraluz-silhueta',
@@ -947,7 +1345,9 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       lighting: 'contraluz-dramatica',
       lens: '85mm-retrato',
       cameraEffect: 'natural',
-      angle: 'nivel-olhos',
+      angleVertical: 'nivel-olhos',
+      angleHorizontal: 'frontal',
+      angleRoll: 'reto',
       framing: 'plano-aberto',
       film: 'kodak-portra-400',
       attitude: 'ignorando-camera',
@@ -958,7 +1358,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
   {
     id: 'flat-lay-grafico',
     label: 'Flat Lay Gráfico',
-    tagline: 'Zenital estrito a 90° sobre basalto, sol duro lateral, sombras secas, Ektar 100.',
+    tagline: 'Zenital estrito a 90° sobre pedra mineral, sol duro lateral, sombras secas, Ektar 100.',
     specBadge: 'ZENITAL 90° · SOL DURO',
     imageUrl: './presets/flat-lay-grafico.jpg',
     values: {
@@ -968,7 +1368,9 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       lighting: 'sol-brutal',
       lens: '85mm-retrato',
       cameraEffect: 'natural',
-      angle: 'vista-topo',
+      angleVertical: 'vista-topo',
+      angleHorizontal: 'frontal',
+      angleRoll: 'reto',
       framing: 'simetrico',
       film: 'kodak-ektar-100',
       attitude: 'enquadramento-assimetrico',
@@ -990,10 +1392,19 @@ export const DEFAULT_STATE: PromptDirectorState = {
   lighting: 'flash-direto',
   lens: '24-28mm-proxima',
   cameraEffect: 'natural',
-  angle: 'nivel-olhos',
-  framing: 'plano-medio',
+  angleVertical: 'nivel-olhos',
+  angleHorizontal: 'frontal',
+  angleRoll: 'reto',
+  framing: 'corpo-inteiro',
   film: 'kodak-portra-400',
   attitude: 'flagrante-movimento',
+  modelSex: 'livre',
+  modelEthnicity: 'livre',
+  modelHairColor: 'livre',
+  modelHairCut: 'livre',
+  modelHairLength: 'livre',
+  modelOutfitStyle: 'livre',
+  customValues: {},
   antiAiLock: true,
   language: 'pt',
   targetModel: 'gemini-nano-banana',
@@ -1023,7 +1434,9 @@ export function detectMatchingPreset(state: PromptDirectorState): PresetId | nul
       state.lighting === v.lighting &&
       state.lens === v.lens &&
       state.cameraEffect === v.cameraEffect &&
-      state.angle === v.angle &&
+      state.angleVertical === v.angleVertical &&
+      state.angleHorizontal === v.angleHorizontal &&
+      state.angleRoll === v.angleRoll &&
       state.framing === v.framing &&
       state.film === v.film;
 

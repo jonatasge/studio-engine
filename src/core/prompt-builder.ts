@@ -1,6 +1,8 @@
 import {
-  ANGLE_OPTIONS,
+  ANGLE_HORIZONTAL_OPTIONS,
+  ANGLE_ROLL_OPTIONS,
   ANGLE_STILL_OVERRIDES,
+  ANGLE_VERTICAL_OPTIONS,
   ATTITUDE_OPTIONS,
   CAMERA_EFFECT_OPTIONS,
   CAMERA_EFFECT_STILL_OVERRIDES,
@@ -12,6 +14,12 @@ import {
   FRAMING_STILL_OVERRIDES,
   LENS_OPTIONS,
   LIGHTING_OPTIONS,
+  MODEL_ETHNICITY_OPTIONS,
+  MODEL_HAIR_COLOR_OPTIONS,
+  MODEL_HAIR_CUT_OPTIONS,
+  MODEL_HAIR_LENGTH_OPTIONS,
+  MODEL_OUTFIT_STYLE_OPTIONS,
+  MODEL_SEX_OPTIONS,
   MODE_OPTIONS,
   PRODUCT_CATEGORIES,
   REFERENCE_TYPES,
@@ -20,10 +28,15 @@ import {
   findPreset,
 } from './catalog';
 import type {
-  CameraAngleId,
+  AngleHorizontalId,
+  AngleRollId,
+  AngleVerticalId,
+  AttitudeId,
   CameraEffectId,
+  CustomFieldKey,
   FormatId,
   FramingCompositionId,
+  LensId,
   LightingId,
   PromptDirectorState,
   ScenarioId,
@@ -46,18 +59,51 @@ export function resolveFormatPrompt(
 }
 
 export function resolveAnglePrompt(
-  angle: CameraAngleId,
+  angleVertical: AngleVerticalId,
+  angleHorizontal: AngleHorizontalId,
+  angleRoll: AngleRollId,
   mode: ShootingModeId,
   isEn: boolean
 ): string {
-  if (mode === 'still') {
-    const override = ANGLE_STILL_OVERRIDES[angle];
-    if (override) {
-      return isEn ? override.en : override.pt;
-    }
+  const verticalText =
+    mode === 'still' && ANGLE_STILL_OVERRIDES[angleVertical]
+      ? isEn
+        ? ANGLE_STILL_OVERRIDES[angleVertical]!.en
+        : ANGLE_STILL_OVERRIDES[angleVertical]!.pt
+      : (() => {
+          const opt = findOption(ANGLE_VERTICAL_OPTIONS, angleVertical);
+          return isEn ? opt.promptEn : opt.promptPt;
+        })();
+
+  // 90° overhead has no horizon to tilt and no front/side/back yaw
+  if (angleVertical === 'vista-topo') {
+    return verticalText;
   }
-  const opt = findOption(ANGLE_OPTIONS, angle);
-  return isEn ? opt.promptEn : opt.promptPt;
+
+  const parts: string[] = [verticalText];
+
+  if (angleHorizontal !== 'frontal') {
+    const horizText =
+      mode === 'still' && ANGLE_STILL_OVERRIDES[angleHorizontal]
+        ? isEn
+          ? ANGLE_STILL_OVERRIDES[angleHorizontal]!.en
+          : ANGLE_STILL_OVERRIDES[angleHorizontal]!.pt
+        : (() => {
+            const opt = findOption(ANGLE_HORIZONTAL_OPTIONS, angleHorizontal);
+            return isEn ? opt.promptEn : opt.promptPt;
+          })();
+    parts.push(horizText);
+  }
+
+  if (angleRoll !== 'reto') {
+    const rollOpt = findOption(ANGLE_ROLL_OPTIONS, angleRoll);
+    parts.push(isEn ? rollOpt.promptEn : rollOpt.promptPt);
+  } else if (angleVertical === 'nivel-olhos' && angleHorizontal === 'frontal') {
+    const rollOpt = findOption(ANGLE_ROLL_OPTIONS, angleRoll);
+    parts.push(isEn ? rollOpt.promptEn : rollOpt.promptPt);
+  }
+
+  return parts.join(', ');
 }
 
 export function resolveFramingPrompt(
@@ -78,8 +124,36 @@ export function resolveFramingPrompt(
 export function resolveCameraEffectPrompt(
   cameraEffect: CameraEffectId,
   mode: ShootingModeId,
-  isEn: boolean
+  isEn: boolean,
+  scenario?: ScenarioId,
+  lighting?: LightingId
 ): string {
+  if (
+    cameraEffect === 'longa-exposicao-fluxo' &&
+    mode === 'com-modelo' &&
+    (scenario === 'elevador-inox' || scenario === 'interior-carro' || scenario === 'estudio-cru')
+  ) {
+    if (scenario === 'interior-carro') {
+      return isEn
+        ? 'Slow-shutter long exposure (1/2s–1s): subject and product razor-sharp inside the cabin while exterior street lights and passing traffic streak across the glass'
+        : 'Longa exposição (1/2s–1s): sujeito e produto nítidos na cabine enquanto luzes externas e tráfego viram rastros borrados pelo vidro';
+    }
+    if (scenario === 'elevador-inox') {
+      return isEn
+        ? 'Tripod long exposure (1/2s–1s): subject and product motionless and sharp while elevator doors and hall lights create soft motion streaks'
+        : 'Longa exposição em tripé (1/2s–1s): sujeito e produto cravados em nitidez enquanto portas ou reflexos metálicos criam rastros sutis de movimento';
+    }
+    return isEn
+      ? 'Tripod long exposure (1/2s–1s): subject and product tack-sharp and still while background light sweeps or moving fabric trails into fluid blur'
+      : 'Longa exposição em tripé (1/2s–1s): sujeito e produto imóveis em nitidez enquanto movimento de tecido ou luz no fundo vira rastro fluido borrado';
+  }
+
+  if (cameraEffect === 'shutter-drag-flash' && lighting === 'sol-brutal') {
+    return isEn
+      ? 'Rear-curtain fill flash with slow shutter drag: strobe locks subject sharpness while bright daylight movement leaves subtle directional trails'
+      : 'Flash de preenchimento com arrasto de obturador: flash trava a nitidez do sujeito enquanto o movimento sob luz intensa deixa rastros sutis';
+  }
+
   if (mode === 'still') {
     const override = CAMERA_EFFECT_STILL_OVERRIDES[cameraEffect];
     if (override) {
@@ -90,8 +164,82 @@ export function resolveCameraEffectPrompt(
   return isEn ? opt.promptEn : opt.promptPt;
 }
 
+const DEFAULT_LENS_APERTURE: Partial<Record<LensId, string>> = {
+  '35mm-editorial': 'f/4',
+  '50mm-anamorfica': 'f/2.8',
+  '85mm-retrato': 'f/5.6',
+  'macro-detalhes': 'f/8',
+};
+
+export function resolveLensPrompt(
+  lens: LensId,
+  cameraEffect: CameraEffectId,
+  framing: FramingCompositionId,
+  isEn: boolean
+): string {
+  if (lens === 'macro-detalhes' && (framing === 'plano-aberto' || framing === 'corpo-inteiro')) {
+    const fStop = cameraEffect === 'natural' ? (isEn ? ' at f/8' : ' em f/8') : '';
+    return isEn
+      ? `100mm high-resolution lens${fStop}, preserving crisp material texture and construction across the wider frame`
+      : `Lente 100mm de alta definição${fStop}, preservando microtextura e construção do produto no plano aberto`;
+  }
+
+  const opt = findOption(LENS_OPTIONS, lens);
+  const base = isEn ? opt.promptEn : opt.promptPt;
+  const aperture = cameraEffect === 'natural' ? DEFAULT_LENS_APERTURE[lens] : undefined;
+  if (!aperture) return base;
+
+  return isEn ? `${base} (${aperture})` : `${base} (${aperture})`;
+}
+
+export function resolveAttitudePrompt(
+  attitude: AttitudeId,
+  angleHorizontal: AngleHorizontalId,
+  framing: FramingCompositionId,
+  isEn: boolean
+): string {
+  if (attitude === 'enquadramento-assimetrico' && framing === 'simetrico') {
+    return isEn
+      ? 'Controlled off-balance posture subtly breaking the symmetrical frame without cutting off the subject'
+      : 'Postura contida quebrando sutilmente a rigidez do eixo simétrico sem cortar o sujeito na borda';
+  }
+
+  if (attitude === 'olhar-dominante' && angleHorizontal === 'vista-costas') {
+    return isEn
+      ? 'Dominant back-view posture with a subtle three-quarter head turn asserting confident presence'
+      : 'Postura dominante de costas com leve giro de perfil em três quartos impondo presença';
+  }
+
+  const opt = findOption(ATTITUDE_OPTIONS, attitude);
+  return isEn ? opt.promptEn : opt.promptPt;
+}
+
 function cleanText(value: string): string {
   return value.replace(/\s+/g, ' ').trim();
+}
+
+function resolveCustomOrFree(
+  key: CustomFieldKey,
+  id: string,
+  state: PromptDirectorState,
+  fallbackText: string,
+  tracker: { hasEmptyOutro: boolean }
+): string {
+  const isEn = state.language === 'en';
+  if (id === 'outro') {
+    const custom = cleanText(state.customValues[key] ?? '');
+    if (custom) return custom;
+    tracker.hasEmptyOutro = true;
+    if (state.targetModel === 'gemini-nano-banana') {
+      return isEn
+        ? '[PROPOSE NON-TRADITIONAL OPTIONS]'
+        : '[PROPOR OPÇÕES FORA DO PADRÃO]';
+    }
+    return isEn
+      ? 'unconventional, non-traditional creative choice'
+      : 'escolha criativa não-convencional fora do padrão tradicional';
+  }
+  return fallbackText;
 }
 
 /**
@@ -111,25 +259,60 @@ function resolveScenarioForLighting(
       : 'Asfalto urbano escuro recém-molhado sob brilho solar intenso com reflexos secos em poças rasas';
   }
 
-  // Flat cobalt sky under night mixed light -> deep blue-hour twilight sky
+  // Natural muted sky under night mixed light -> deep blue-hour twilight sky
   if (scenario === 'ceu-azul-chapado' && lighting === 'luz-mista-noturna') {
     return isEn
-      ? 'Deep cobalt blue-hour twilight sky devoid of clouds acting as a stark dark graphic backdrop'
-      : 'Céu azul-cobalto profundo de hora azul crepuscular sem nuvens como plano gráfico escuro';
+      ? 'Deep muted blue-hour twilight sky devoid of clouds acting as a natural dark atmospheric backdrop'
+      : 'Céu limpo de hora azul crepuscular em gradiente azul-acinzentado escuro natural sem nuvens';
   }
 
   // Car interior under brutal noon sun -> harsh sunlight slashing through glass
   if (scenario === 'interior-carro' && lighting === 'sol-brutal') {
     return isEn
-      ? 'Dark leather car interior shot through open side window with hard sunlight bars cutting across seats and door trim'
-      : 'Interior de carro em couro escuro fotografado pela janela aberta com faixas de sol duro cortando bancos e porta';
+      ? 'Leather car interior shot through side glass with hard sunlight bars cutting across seats and door trim'
+      : 'Interior automotivo em couro fotografado pelo vidro lateral com faixas de sol duro cortando bancos e porta';
   }
 
   // Car interior under night mixed light -> wet/reflective glass night frame
   if (scenario === 'interior-carro' && lighting === 'luz-mista-noturna') {
     return isEn
-      ? 'Car interior shot from outside through side glass at night, faint streetlamp reflections layered across dark cabin leather'
-      : 'Interior de carro fotografado de fora através do vidro lateral à noite, reflexos sutis de postes sobre o couro escuro da cabine';
+      ? 'Car interior shot from outside through side glass at night, streetlamp reflections layered across leather cabin'
+      : 'Interior automotivo fotografado de fora através do vidro lateral à noite, reflexos de postes sobre o couro da cabine';
+  }
+
+  // Stainless elevator under brutal noon sun -> panoramic glass+steel elevator
+  if (scenario === 'elevador-inox' && lighting === 'sol-brutal') {
+    return isEn
+      ? 'Panoramic brushed stainless-steel and glass elevator cabin receiving harsh vertical midday sunlight'
+      : 'Cabine de elevador panorâmico em aço inox escovado e vidro recebendo sol direto vertical de meio-dia';
+  }
+
+  // Raw studio under brutal noon sun -> industrial skylight studio
+  if (scenario === 'estudio-cru' && lighting === 'sol-brutal') {
+    return isEn
+      ? 'Raw concrete/white-cyclorama daylight studio with high industrial skylight letting in unfiltered midday sun'
+      : 'Estúdio cru com claraboia industrial alta deixando entrar sol direto vertical de meio-dia sem difusão';
+  }
+
+  // Raw studio under night mixed light -> practical neon & tungsten studio set
+  if (scenario === 'estudio-cru' && lighting === 'luz-mista-noturna') {
+    return isEn
+      ? 'Raw studio set at night lit by mixed practical neon tubes and 3200K tungsten stands'
+      : 'Estúdio cru à noite iluminado por tubos néon e refletores tungstênio 3200K mistos';
+  }
+
+  // Wet night asphalt with negative fill -> controlled street night lighting
+  if (scenario === 'asfalto-molhado-noite' && lighting === 'estudio-negative-fill') {
+    return isEn
+      ? 'Wet dark urban asphalt street at night with controlled directional key and black flags blocking ambient spill'
+      : 'Rua de asfalto escuro molhado à noite com luz principal controlada e bandeiras pretas bloqueando luz dispersa';
+  }
+
+  // Clear muted sky under dramatic backlight -> low off-camera sun rim
+  if (scenario === 'ceu-azul-chapado' && lighting === 'contraluz-dramatica') {
+    return isEn
+      ? 'Cloudless muted slate-blue sky gradient backdrop with low off-frame sun behind the subject carving a crisp rim light'
+      : 'Fundo de céu limpo sem nuvens em gradiente azul levemente acinzentado com sol baixo fora de quadro recortando a silhueta';
   }
 
   const base = findOption(SCENARIO_OPTIONS, scenario);
@@ -151,19 +334,19 @@ function buildFidelityLock(state: PromptDirectorState): string {
       const refsPart =
         refLabels.length > 0
           ? ` Locked attached views in this chat: ${refLabels.join(', ')}.`
-          : ' Use the attached reference images in this chat as the sole geometric truth.';
+          : ' Attached references are the sole geometric truth.';
       return (
-        `[100% FIDELITY LOCK — NANO BANANA / GEMINI] Generate one photorealistic photograph reproducing the product from the attached references with 100% geometric, color, proportion, and material fidelity. ` +
-        `Never smooth, redesign, symmetrize, or standardize irregular/organic shapes, seams, textures, or logos. ` +
-        `Discard the reference background, lighting, and staging completely — transfer only the exact physical product into the new scene with recalculated reflections and contact shadows.${refsPart}`
+        `[100% FIDELITY LOCK — NANO BANANA / GEMINI] Reproduce the attached product with 100% geometric, color, and material fidelity. ` +
+        `Never smooth, redesign, or standardize irregular/organic shapes, seams, textures, or logos. ` +
+        `Discard the reference background, lighting, and staging completely — recalculate reflections and contact shadows for the new scene.${refsPart}`
       );
     }
 
     const refsPart = refLabels.length > 0 ? ` Locked views: ${refLabels.join(', ')}.` : '';
     return (
-      `[100% FIDELITY LOCK] Reproduce the reference product with 100% geometric, color, proportion, and material fidelity. ` +
-      `Never smooth, redesign, symmetrize, or standardize irregular/organic contours, seams, textures, or logos. ` +
-      `Completely ignore original reference background, lighting, and staging — place only the exact physical object in the scene below.${refsPart}`
+      `[100% FIDELITY LOCK] Reproduce the reference product with 100% geometric, color, and material fidelity. ` +
+      `Never smooth, redesign, or standardize irregular/organic contours, seams, textures, or logos. ` +
+      `Discard the reference background, lighting, and staging completely.${refsPart}`
     );
   }
 
@@ -171,19 +354,19 @@ function buildFidelityLock(state: PromptDirectorState): string {
     const refsPart =
       refLabels.length > 0
         ? ` Vistas anexadas neste chat travadas: ${refLabels.join(', ')}.`
-        : ' Trate as imagens anexadas neste chat como única verdade geométrica do produto.';
+        : ' As imagens anexadas neste chat são a única verdade geométrica.';
     return (
-      `[TRAVA DE FIDELIDADE 100% — NANO BANANA / GEMINI] Gere uma única fotografia fotorrealista reproduzindo o produto das imagens anexadas com 100% de fidelidade geométrica, cromática, proporcional e de materiais. ` +
-      `Proibido suavizar, redesenhar, simetrizar ou padronizar formas irregulares/orgânicas, costuras, texturas ou logos. ` +
-      `Ignore completamente fundo, luz e cenário originais das referências — transplante apenas o objeto físico exato para a cena abaixo com reflexos e sombras recalculados.${refsPart}`
+      `[TRAVA DE FIDELIDADE 100% — NANO BANANA / GEMINI] Reproduza o produto das imagens anexadas com 100% de fidelidade geométrica, cromática e de materiais. ` +
+      `Proibido suavizar, redesenhar ou padronizar formas irregulares/orgânicas, costuras, texturas ou logos. ` +
+      `Ignore completamente fundo, luz e cenário originais, recalculando reflexos e sombras de contato na nova cena.${refsPart}`
     );
   }
 
   const refsPart = refLabels.length > 0 ? ` Vistas travadas: ${refLabels.join(', ')}.` : '';
   return (
-    `[TRAVA DE FIDELIDADE 100%] Reproduza o produto de referência com 100% de fidelidade geométrica, cromática, proporcional e de materiais. ` +
-    `Proibido suavizar, redesenhar, simetrizar ou padronizar formas irregulares/orgânicas, costuras, texturas ou logos. ` +
-    `Ignore completamente fundo, luz e cenário originais da referência — insira apenas o objeto físico exato na cena abaixo.${refsPart}`
+    `[TRAVA DE FIDELIDADE 100%] Reproduza o produto com 100% de fidelidade geométrica, cromática e de materiais. ` +
+    `Proibido suavizar, redesenhar ou padronizar formas irregulares/orgânicas, costuras, texturas ou logos. ` +
+    `Ignore completamente fundo, luz e cenário originais.${refsPart}`
   );
 }
 
@@ -227,55 +410,231 @@ function buildSubjectBlock(state: PromptDirectorState): string {
   return lines.join('\n');
 }
 
+function resolveModelAppearanceLine(
+  state: PromptDirectorState,
+  tracker: { hasEmptyOutro: boolean }
+): string | null {
+  if (state.mode === 'still' || state.references.includes('modelo-cenario')) {
+    return null;
+  }
+
+  const isEn = state.language === 'en';
+  const pick = <T extends string>(
+    key: CustomFieldKey,
+    list: readonly { id: T; promptPt: string; promptEn: string }[],
+    id: T
+  ): string => {
+    if (id === 'livre') return '';
+    if (id === 'outro') {
+      return resolveCustomOrFree(key, id, state, '', tracker);
+    }
+    const opt = list.find((item) => item.id === id);
+    if (!opt) return '';
+    return isEn ? opt.promptEn : opt.promptPt;
+  };
+
+  const hairParts = [
+    pick('modelHairColor', MODEL_HAIR_COLOR_OPTIONS, state.modelHairColor),
+    pick('modelHairCut', MODEL_HAIR_CUT_OPTIONS, state.modelHairCut),
+    pick('modelHairLength', MODEL_HAIR_LENGTH_OPTIONS, state.modelHairLength),
+  ].filter(Boolean);
+
+  const parts = [
+    pick('modelSex', MODEL_SEX_OPTIONS, state.modelSex),
+    pick('modelEthnicity', MODEL_ETHNICITY_OPTIONS, state.modelEthnicity),
+    hairParts.length > 0 ? hairParts.join(', ') : '',
+    pick('modelOutfitStyle', MODEL_OUTFIT_STYLE_OPTIONS, state.modelOutfitStyle),
+  ].filter(Boolean);
+
+  if (parts.length === 0) return null;
+  return isEn ? `Model: ${parts.join(', ')}.` : `Modelo: ${parts.join(', ')}.`;
+}
+
 function buildDirectionBlock(state: PromptDirectorState): string {
   const isEn = state.language === 'en';
+  const tracker = { hasEmptyOutro: false };
   const preset = findPreset(state.activePreset);
-  const formatText = resolveFormatPrompt(state.format, state.mode, isEn);
-  const mode = findOption(MODE_OPTIONS, state.mode);
-  const scenarioText = resolveScenarioForLighting(state.scenario, state.lighting, isEn);
-  const lighting = findOption(LIGHTING_OPTIONS, state.lighting);
-  const lens = findOption(LENS_OPTIONS, state.lens);
+
+  const formatText = resolveCustomOrFree(
+    'format',
+    state.format,
+    state,
+    resolveFormatPrompt(state.format, state.mode, isEn),
+    tracker
+  );
+  const modeOpt = findOption(MODE_OPTIONS, state.mode);
+  const modeText = resolveCustomOrFree(
+    'mode',
+    state.mode,
+    state,
+    isEn ? modeOpt.promptEn : modeOpt.promptPt,
+    tracker
+  );
+  const scenarioText = resolveCustomOrFree(
+    'scenario',
+    state.scenario,
+    state,
+    resolveScenarioForLighting(state.scenario, state.lighting, isEn),
+    tracker
+  );
+  const lightingOpt = findOption(LIGHTING_OPTIONS, state.lighting);
+  const lightingText = resolveCustomOrFree(
+    'lighting',
+    state.lighting,
+    state,
+    isEn ? lightingOpt.promptEn : lightingOpt.promptPt,
+    tracker
+  );
+  const lensText = resolveCustomOrFree(
+    'lens',
+    state.lens,
+    state,
+    resolveLensPrompt(state.lens, state.cameraEffect, state.framing, isEn),
+    tracker
+  );
   const cameraEffectText =
-    state.cameraEffect !== 'natural'
-      ? resolveCameraEffectPrompt(state.cameraEffect, state.mode, isEn)
-      : '';
-  const angleText = resolveAnglePrompt(state.angle, state.mode, isEn);
-  const framingText = resolveFramingPrompt(state.framing, state.mode, isEn);
-  const film = findOption(FILM_OPTIONS, state.film);
-  const attitude = findOption(ATTITUDE_OPTIONS, state.attitude);
+    state.cameraEffect === 'natural'
+      ? ''
+      : resolveCustomOrFree(
+          'cameraEffect',
+          state.cameraEffect,
+          state,
+          resolveCameraEffectPrompt(state.cameraEffect, state.mode, isEn, state.scenario, state.lighting),
+          tracker
+        );
+
+  const angleText = (() => {
+    if (state.angleVertical === 'outro') {
+      const v = resolveCustomOrFree('angleVertical', state.angleVertical, state, '', tracker);
+      const extras: string[] = [v];
+      if (state.angleHorizontal !== 'frontal') {
+        extras.push(
+          resolveCustomOrFree(
+            'angleHorizontal',
+            state.angleHorizontal,
+            state,
+            isEn
+              ? findOption(ANGLE_HORIZONTAL_OPTIONS, state.angleHorizontal).promptEn
+              : findOption(ANGLE_HORIZONTAL_OPTIONS, state.angleHorizontal).promptPt,
+            tracker
+          )
+        );
+      }
+      if (state.angleRoll !== 'reto') {
+        extras.push(
+          resolveCustomOrFree(
+            'angleRoll',
+            state.angleRoll,
+            state,
+            isEn
+              ? findOption(ANGLE_ROLL_OPTIONS, state.angleRoll).promptEn
+              : findOption(ANGLE_ROLL_OPTIONS, state.angleRoll).promptPt,
+            tracker
+          )
+        );
+      }
+      return extras.filter(Boolean).join(', ');
+    }
+
+    const base = resolveAnglePrompt(
+      state.angleVertical,
+      state.angleHorizontal,
+      state.angleRoll,
+      state.mode,
+      isEn
+    );
+    if (state.angleVertical === 'vista-topo') return base;
+
+    const parts = [base];
+    if (state.angleHorizontal === 'outro') {
+      parts[0] = parts[0]!.replace(
+        `, ${isEn ? findOption(ANGLE_HORIZONTAL_OPTIONS, state.angleHorizontal).promptEn : findOption(ANGLE_HORIZONTAL_OPTIONS, state.angleHorizontal).promptPt}`,
+        ''
+      );
+      parts.push(resolveCustomOrFree('angleHorizontal', state.angleHorizontal, state, '', tracker));
+    }
+    if (state.angleRoll === 'outro') {
+      parts[0] = parts[0]!.replace(
+        `, ${isEn ? findOption(ANGLE_ROLL_OPTIONS, state.angleRoll).promptEn : findOption(ANGLE_ROLL_OPTIONS, state.angleRoll).promptPt}`,
+        ''
+      );
+      parts.push(resolveCustomOrFree('angleRoll', state.angleRoll, state, '', tracker));
+    }
+    return parts.filter(Boolean).join(', ');
+  })();
+
+  const framingText = resolveCustomOrFree(
+    'framing',
+    state.framing,
+    state,
+    resolveFramingPrompt(state.framing, state.mode, isEn),
+    tracker
+  );
+  const filmOpt = findOption(FILM_OPTIONS, state.film);
+  const filmText = resolveCustomOrFree(
+    'film',
+    state.film,
+    state,
+    isEn ? filmOpt.promptEn : filmOpt.promptPt,
+    tracker
+  );
+  const attitudeText = resolveCustomOrFree(
+    'attitude',
+    state.attitude,
+    state,
+    resolveAttitudePrompt(state.attitude, state.angleHorizontal, state.framing, isEn),
+    tracker
+  );
+  const modelAppearanceLine = resolveModelAppearanceLine(state, tracker);
 
   const lines: string[] = [];
 
   if (isEn) {
-    lines.push(`[DIRECTION] ${formatText}. ${mode.promptEn}.`);
+    lines.push(`[DIRECTION] ${formatText}. ${modeText}.`);
     lines.push(`Set: ${scenarioText}.`);
-    lines.push(`Lighting: ${lighting.promptEn}.`);
-    lines.push(`Lens & Optics: ${lens.promptEn}${preset ? `; ${preset.directiveEn}` : ''}.`);
+    lines.push(`Lighting: ${lightingText}.`);
+    lines.push(`Lens & Optics: ${lensText}${preset ? `; ${preset.directiveEn}` : ''}.`);
     if (cameraEffectText) {
       lines.push(`Camera & Shutter Effect: ${cameraEffectText}.`);
     }
     lines.push(`Camera Angle: ${angleText}.`);
     lines.push(`Framing & Composition: ${framingText}.`);
-    lines.push(`Film/Finish: ${film.promptEn}.`);
-    if (state.mode === 'com-modelo') {
-      lines.push(`Subject Action: ${attitude.promptEn}.`);
+    lines.push(`Film/Finish: ${filmText}.`);
+    if (modelAppearanceLine) {
+      lines.push(modelAppearanceLine);
+    }
+    if (state.mode !== 'still') {
+      lines.push(`Subject Action: ${attitudeText}.`);
+    }
+    if (tracker.hasEmptyOutro && state.targetModel === 'gemini-nano-banana') {
+      lines.push(
+        'Required action: for any field marked [PROPOSE NON-TRADITIONAL OPTIONS], propose 3 unconventional creative options and ask for my choice before generating the image.'
+      );
     }
     if (state.targetModel === 'gemini-nano-banana') {
       lines.push('Output: single full-bleed photograph, zero overlaid text, borders, or watermarks.');
     }
   } else {
-    lines.push(`[DIREÇÃO] ${formatText}. ${mode.promptPt}.`);
+    lines.push(`[DIREÇÃO] ${formatText}. ${modeText}.`);
     lines.push(`Cenário: ${scenarioText}.`);
-    lines.push(`Iluminação: ${lighting.promptPt}.`);
-    lines.push(`Lente & Óptica: ${lens.promptPt}${preset ? `; ${preset.directivePt}` : ''}.`);
+    lines.push(`Iluminação: ${lightingText}.`);
+    lines.push(`Lente & Óptica: ${lensText}${preset ? `; ${preset.directivePt}` : ''}.`);
     if (cameraEffectText) {
       lines.push(`Efeito de Câmera & Obturador: ${cameraEffectText}.`);
     }
     lines.push(`Ângulo de Câmera: ${angleText}.`);
     lines.push(`Plano & Composição: ${framingText}.`);
-    lines.push(`Película/Acabamento: ${film.promptPt}.`);
-    if (state.mode === 'com-modelo') {
-      lines.push(`Atitude/Ação: ${attitude.promptPt}.`);
+    lines.push(`Película/Acabamento: ${filmText}.`);
+    if (modelAppearanceLine) {
+      lines.push(modelAppearanceLine);
+    }
+    if (state.mode !== 'still') {
+      lines.push(`Atitude/Ação: ${attitudeText}.`);
+    }
+    if (tracker.hasEmptyOutro && state.targetModel === 'gemini-nano-banana') {
+      lines.push(
+        'Ação obrigatória: para os itens marcados como [PROPOR OPÇÕES FORA DO PADRÃO], proponha 3 opções criativas fora do padrão tradicional e pergunte minha escolha antes de gerar a imagem.'
+      );
     }
     if (state.targetModel === 'gemini-nano-banana') {
       lines.push('Saída: fotografia única sangrada, sem textos sobrepostos, molduras ou marcas d’água.');
@@ -288,18 +647,40 @@ function buildDirectionBlock(state: PromptDirectorState): string {
 function buildAntiAiLock(state: PromptDirectorState): string {
   const isEn = state.language === 'en';
   const isModel = state.mode === 'com-modelo';
+  const isCleanDigital = state.film === 'medio-formato-cru';
 
   if (isEn) {
+    const textureTail = isCleanDigital ? 'and crisp optical realism.' : 'and organic film grain.';
     if (isModel) {
-      return '[ANTI-AI LOCK] No plastic/airbrushed skin, no flat softbox fill, no generic stock sets, no stiff catalog poses, no 3D/CGI gloss. Require real skin pores, unretouched hands, natural fabric creases, decisive shadow contrast, true lens optics, and organic grain.';
+      return `[ANTI-AI LOCK] No plastic/airbrushed skin, no CGI gloss, no stiff stock poses. Require real skin pores, natural hands, authentic fabric creases, ${textureTail}`;
     }
-    return '[ANTI-AI LOCK] No CGI/3D render polish, no flat softbox wash, no generic stock backdrops, no floating objects without contact shadows. Require real surface micro-imperfections, tactile material grain, solid contact shadows, decisive light-to-shadow contrast, and organic film grain.';
+    return `[ANTI-AI LOCK] No CGI/3D render polish, no floating objects. Require real surface micro-imperfections, solid contact shadows, ${textureTail}`;
   }
 
+  const textureTailPt = isCleanDigital ? 'e nitidez óptica real.' : 'e grão orgânico.';
   if (isModel) {
-    return '[TRAVA ANTI-IA] Proibido pele plástica/retocada, luz difusa chapada, cenário genérico de banco de imagem, pose estática de catálogo e brilho CGI. Exigido poros reais, mãos naturais sem retoque, vincos reais de tecido, contraste marcado de sombra e grão orgânico.';
+    return `[TRAVA ANTI-IA] Proibido pele plástica, brilho CGI e pose estática artificial. Exigido poros reais, mãos naturais, vincos reais de tecido ${textureTailPt}`;
   }
-  return '[TRAVA ANTI-IA] Proibido acabamento plástico de render 3D/CGI, luz difusa chapada, fundo genérico de banco de imagem e objeto flutuante sem sombra de contato. Exigido micro-imperfeições reais de superfície, textura tátil autêntica, sombra de contato firme, contraste marcado e grão orgânico.';
+  return `[TRAVA ANTI-IA] Proibido render 3D/CGI plástico e objeto flutuante. Exigido micro-imperfeições reais de superfície, sombra de contato firme ${textureTailPt}`;
+}
+
+export function detectCombinationWarnings(state: PromptDirectorState): string[] {
+  const warnings: string[] = [];
+
+  if (state.mode === 'com-modelo' && state.format === 'ecommerce-still') {
+    warnings.push('E-commerce / Still combina melhor com o modo Still / Produto Isolado.');
+  }
+  if (state.lens === 'macro-detalhes' && (state.framing === 'corpo-inteiro' || state.framing === 'plano-aberto')) {
+    warnings.push('Macro 100mm conflita com Plano Aberto/Corpo Inteiro (adaptado no prompt para 100mm à distância).');
+  }
+  if (state.angleHorizontal === 'ponto-de-vista-pov' && state.framing === 'sobre-ombro') {
+    warnings.push('POV (1ª pessoa) e Sobre o Ombro (3ª pessoa) são perspectivas opostas.');
+  }
+  if (state.mode === 'com-modelo' && state.angleHorizontal === 'vista-costas' && state.framing === 'close-up') {
+    warnings.push('Close-up no rosto conflita com Vista de costas.');
+  }
+
+  return warnings;
 }
 
 export function buildPrompt(state: PromptDirectorState): string {
@@ -321,7 +702,9 @@ export function buildDirectionSummary(state: PromptDirectorState): string {
   const lighting = findOption(LIGHTING_OPTIONS, state.lighting);
   const lens = findOption(LENS_OPTIONS, state.lens);
   const cameraEffect = findOption(CAMERA_EFFECT_OPTIONS, state.cameraEffect);
-  const angle = findOption(ANGLE_OPTIONS, state.angle);
+  const angleVertical = findOption(ANGLE_VERTICAL_OPTIONS, state.angleVertical);
+  const angleHorizontal = findOption(ANGLE_HORIZONTAL_OPTIONS, state.angleHorizontal);
+  const angleRoll = findOption(ANGLE_ROLL_OPTIONS, state.angleRoll);
   const framing = findOption(FRAMING_OPTIONS, state.framing);
   const film = findOption(FILM_OPTIONS, state.film);
 
@@ -329,7 +712,13 @@ export function buildDirectionSummary(state: PromptDirectorState): string {
     lighting.shortLabel ?? lighting.label,
     lens.shortLabel ?? lens.label,
     cameraEffect.id !== 'natural' ? (cameraEffect.shortLabel ?? cameraEffect.label) : '',
-    angle.id !== 'nivel-olhos' ? (angle.shortLabel ?? angle.label) : '',
+    angleVertical.id !== 'nivel-olhos' ? (angleVertical.shortLabel ?? angleVertical.label) : '',
+    angleVertical.id !== 'vista-topo' && angleHorizontal.id !== 'frontal'
+      ? (angleHorizontal.shortLabel ?? angleHorizontal.label)
+      : '',
+    angleVertical.id !== 'vista-topo' && angleRoll.id !== 'reto'
+      ? (angleRoll.shortLabel ?? angleRoll.label)
+      : '',
     framing.id !== 'plano-medio' ? (framing.shortLabel ?? framing.label) : '',
     film.shortLabel ?? film.label,
   ].filter(Boolean);
