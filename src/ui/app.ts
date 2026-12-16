@@ -410,7 +410,7 @@ export class StudioEngineApp {
 
               <div class="selector-block">
                 <span class="field-label">Modo</span>
-                <div class="option-cards-grid option-cards-grid-2">
+                <div class="option-cards-grid">
                   ${this.renderOptionCardsHtml('mode', MODE_OPTIONS)}
                 </div>
               </div>
