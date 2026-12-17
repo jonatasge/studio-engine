@@ -121,7 +121,7 @@ export function usePromptDirector() {
       const current = prev[key] as string;
       const selected = isFieldSelected(prev, key);
 
-      if (value !== 'outro' && current === value && selected) {
+      if (current === value && selected) {
         const nextCustom = { ...prev.customValues };
         delete nextCustom[key];
         const cleared: PromptDirectorState = {

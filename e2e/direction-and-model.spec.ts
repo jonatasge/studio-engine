@@ -28,6 +28,11 @@ test.describe('Direção Fotográfica, Modelo & Regras Contextuais', () => {
     await expect(page.getByLabel('Preview do prompt gerado')).toContainText(
       'Lookbook minimalista de galeria'
     );
+
+    // Clicar em Outro novamente desativa
+    await outroCard.click();
+    await expect(outroCard).toHaveAttribute('aria-pressed', 'false');
+    await expect(customInput).toBeHidden();
   });
 
   test('abre modal de comparação dual-pane (Iluminação) e single-pane (Cenário)', async ({
