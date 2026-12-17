@@ -58,7 +58,7 @@ export function PreviewPanel({
 
   const wordCount = prompt.trim() ? prompt.trim().split(/\s+/).length : 0;
   const charCount = prompt.length;
-  const refsCount = state.references.length;
+  const refsCount = state.includeProduct ? state.references.length : 0;
 
   return (
     <aside

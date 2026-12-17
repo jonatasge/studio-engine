@@ -368,6 +368,10 @@ export const PROMPT_EN: PromptLocale = {
       buildLine: (description) => `Exact build: ${description}`,
       groundingLine: (grounding) => `Physical grounding: ${grounding}.`,
       modelPrefix: (parts) => `Model: ${parts}.`,
+      baseModelLine:
+        '[SUBJECT / BASE IMAGE] Clean model base photograph with no product inserted, featuring natural posture and unobstructed space for later compositing.',
+      baseStillLine:
+        '[SET / BASE IMAGE] Clean base environment with no product inserted, featuring an unobstructed surface and lighting ready for later compositing.',
     },
     direction: {
       headerWithParts: (parts) => `[DIRECTION] ${parts}.`,

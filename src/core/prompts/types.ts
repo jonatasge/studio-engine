@@ -102,6 +102,8 @@ export interface PromptLocale {
       buildLine: (description: string) => string;
       groundingLine: (grounding: string) => string;
       modelPrefix: (parts: string) => string;
+      baseModelLine: string;
+      baseStillLine: string;
     };
     direction: {
       headerWithParts: (parts: string) => string;

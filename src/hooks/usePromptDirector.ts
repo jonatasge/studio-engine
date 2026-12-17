@@ -56,6 +56,10 @@ export function usePromptDirector() {
     saveDraftState(state);
   }, [state]);
 
+  const setIncludeProduct = useCallback((includeProduct: boolean) => {
+    setState((prev) => ({ ...prev, includeProduct }));
+  }, []);
+
   const setBrandName = useCallback((brandName: string) => {
     setState((prev) => ({ ...prev, brandName }));
   }, []);
@@ -222,6 +226,7 @@ export function usePromptDirector() {
 
   return {
     state,
+    setIncludeProduct,
     setBrandName,
     setCategory,
     setProductDescription,

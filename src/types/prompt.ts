@@ -293,6 +293,7 @@ export interface DirectionPreset {
 }
 
 export interface PromptDirectorState {
+  includeProduct: boolean;
   brandName: string;
   category: ProductCategoryId;
   productDescription: string;

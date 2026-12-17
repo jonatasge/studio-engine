@@ -368,6 +368,10 @@ export const PROMPT_PT: PromptLocale = {
       buildLine: (description) => `Construção exata: ${description}`,
       groundingLine: (grounding) => `Integração física: ${grounding}.`,
       modelPrefix: (parts) => `Modelo: ${parts}.`,
+      baseModelLine:
+        '[SUJEITO / IMAGEM BASE] Fotografia base de modelo sem produto inserido, com postura natural e espaço desobstruído para composição posterior em edição.',
+      baseStillLine:
+        '[CENÁRIO / IMAGEM BASE] Cenário base limpo sem produto inserido, com superfície desobstruída e iluminação pronta para composição posterior em edição.',
     },
     direction: {
       headerWithParts: (parts) => `[DIREÇÃO] ${parts}.`,

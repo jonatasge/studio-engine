@@ -4,6 +4,7 @@ import { ChipGroup } from '../common/ChipGroup';
 
 interface ProductPanelProps {
   state: PromptDirectorState;
+  onToggleIncludeProduct: (enabled: boolean) => void;
   onBrandChange: (value: string) => void;
   onCategoryChange: (category: ProductCategoryId) => void;
   onDescriptionChange: (value: string) => void;
@@ -13,12 +14,15 @@ interface ProductPanelProps {
 
 export function ProductPanel({
   state,
+  onToggleIncludeProduct,
   onBrandChange,
   onCategoryChange,
   onDescriptionChange,
   onToggleReference,
   onToggleAntiAi,
 }: ProductPanelProps) {
+  const isBaseImageMode = !state.includeProduct;
+
   return (
     <article className="panel">
       <div className="panel-header">
@@ -28,7 +32,28 @@ export function ProductPanel({
         </div>
       </div>
 
-      <div className="field-group">
+      <div className="anti-ai-box">
+        <label className={`anti-ai-toggle${state.includeProduct ? ' is-active' : ''}`}>
+          <input
+            type="checkbox"
+            checked={state.includeProduct}
+            onChange={(e) => onToggleIncludeProduct(e.target.checked)}
+          />
+          <div>
+            <div className="anti-ai-title">
+              <span>Incluir Produto no Prompt</span>
+              <span className="anti-ai-tag">{state.includeProduct ? 'COM PRODUTO' : 'IMAGEM BASE'}</span>
+            </div>
+            <p className="anti-ai-desc">
+              Desative para gerar apenas uma imagem base da pessoa/cenário sem produto, ideal para
+              inserir o produto depois em um app de edição.
+            </p>
+          </div>
+        </label>
+      </div>
+
+      <div className={`product-fields-group${isBaseImageMode ? ' is-disabled' : ''}`}>
+        <div className="field-group">
         <div className="field-label-row">
           <label className="field-label" htmlFor="brand-input">
             Marca (Opcional)
@@ -118,6 +143,7 @@ export function ProductPanel({
             );
           })}
         </div>
+      </div>
       </div>
 
       <div className="anti-ai-box">

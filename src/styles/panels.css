@@ -457,6 +457,14 @@
   gap: 0.58rem;
 }
 
+.product-fields-group {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  transition: opacity 0.16s ease;
+}
+
+.product-fields-group.is-disabled,
 .selector-block.is-disabled,
 .panel.is-disabled .step4-fields {
   opacity: 0.42;

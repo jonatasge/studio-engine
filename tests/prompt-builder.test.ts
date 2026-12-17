@@ -335,4 +335,26 @@ describe('prompt-builder', () => {
       expect(ektarMatches.length).toBeLessThanOrEqual(1);
     }
   });
+
+  it('generates clean base image prompt without product fidelity lock when includeProduct is false', () => {
+    const baseModelPt = buildPrompt({
+      ...DEFAULT_STATE,
+      includeProduct: false,
+      mode: 'com-modelo',
+      language: 'pt',
+    });
+    expect(baseModelPt).not.toContain('[TRAVA DE FIDELIDADE');
+    expect(baseModelPt).not.toContain('[PRODUTO]');
+    expect(baseModelPt).toContain('[SUJEITO / IMAGEM BASE]');
+
+    const baseStillEn = buildPrompt({
+      ...DEFAULT_STATE,
+      includeProduct: false,
+      mode: 'still',
+      language: 'en',
+    });
+    expect(baseStillEn).not.toContain('[100% FIDELITY LOCK');
+    expect(baseStillEn).not.toContain('[SUBJECT]');
+    expect(baseStillEn).toContain('[SET / BASE IMAGE]');
+  });
 });

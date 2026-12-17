@@ -17,6 +17,7 @@ export function withOutroAndLivre<T extends string>(
 }
 
 export const DEFAULT_STATE: PromptDirectorState = {
+  includeProduct: true,
   brandName: '',
   category: 'outro',
   productDescription: '',

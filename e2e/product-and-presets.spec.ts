@@ -51,12 +51,28 @@ test.describe('Produto, Referências & Presets', () => {
 
   test('alterna Trava Anti-IA entre ATIVA e INATIVA', async ({ page }) => {
     const preview = page.getByLabel('Preview do prompt gerado');
-    await expect(page.locator('.anti-ai-tag')).toHaveText('ATIVA');
+    await expect(page.locator('.anti-ai-tag').last()).toHaveText('ATIVA');
     await expect(preview).toContainText('[TRAVA ANTI-IA]');
 
-    await page.locator('.anti-ai-toggle').click();
-    await expect(page.locator('.anti-ai-tag')).toHaveText('INATIVA');
+    await page.locator('.anti-ai-toggle').last().click();
+    await expect(page.locator('.anti-ai-tag').last()).toHaveText('INATIVA');
     await expect(preview).not.toContainText('[TRAVA ANTI-IA]');
+  });
+
+  test('alterna modo Imagem Base (sem produto) removendo trava de fidelidade e bloco de produto', async ({
+    page,
+  }) => {
+    const preview = page.getByLabel('Preview do prompt gerado');
+    await expect(preview).toContainText('[TRAVA DE FIDELIDADE 100%]');
+    await expect(preview).toContainText('[PRODUTO]');
+
+    await page.getByText('Incluir Produto no Prompt').click();
+    await expect(page.getByText('IMAGEM BASE', { exact: true })).toBeVisible();
+    await expect(page.locator('.product-fields-group')).toHaveClass(/is-disabled/);
+    await expect(preview).not.toContainText('[TRAVA DE FIDELIDADE 100%]');
+    await expect(preview).not.toContainText('[PRODUTO]');
+    await expect(preview).toContainText('[SUJEITO / IMAGEM BASE]');
+    await expect(page.getByText('0 referências travadas')).toBeVisible();
   });
 
   test('seleciona preset e usa modal de zoom com controles e Escape', async ({ page }) => {

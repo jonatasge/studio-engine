@@ -24,6 +24,7 @@ export function App() {
 
   const {
     state,
+    setIncludeProduct,
     setBrandName,
     setCategory,
     setProductDescription,
@@ -170,6 +171,7 @@ export function App() {
               element={
                 <ProductPanel
                   state={state}
+                  onToggleIncludeProduct={setIncludeProduct}
                   onBrandChange={setBrandName}
                   onCategoryChange={setCategory}
                   onDescriptionChange={setProductDescription}

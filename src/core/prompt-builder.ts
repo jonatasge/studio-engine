@@ -285,6 +285,12 @@ function buildFidelityLock(state: PromptDirectorState, locale: PromptLocale): st
 }
 
 function buildSubjectBlock(state: PromptDirectorState, locale: PromptLocale): string {
+  if (!state.includeProduct) {
+    return state.mode === 'still'
+      ? locale.templates.subject.baseStillLine
+      : locale.templates.subject.baseModelLine;
+  }
+
   const grounding = locale.categoryGrounding[state.category];
   const brand = cleanText(state.brandName);
   const description = cleanText(state.productDescription);
@@ -579,11 +585,14 @@ export function getOptionPromptText(
 
 export function buildPrompt(state: PromptDirectorState): string {
   const locale = getPromptLocale(state.language);
-  const sections = [
-    buildFidelityLock(state, locale),
-    buildSubjectBlock(state, locale),
-    buildDirectionBlock(state, locale),
-  ];
+  const sections: string[] = [];
+
+  if (state.includeProduct) {
+    sections.push(buildFidelityLock(state, locale));
+  }
+
+  sections.push(buildSubjectBlock(state, locale));
+  sections.push(buildDirectionBlock(state, locale));
 
   if (state.antiAiLock) {
     sections.push(buildAntiAiLock(state, locale));

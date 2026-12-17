@@ -135,6 +135,10 @@ export function sanitizeState(raw: unknown): PromptDirectorState {
     : [];
 
   return {
+    includeProduct:
+      typeof candidate.includeProduct === 'boolean'
+        ? candidate.includeProduct
+        : DEFAULT_STATE.includeProduct,
     brandName: typeof candidate.brandName === 'string' ? candidate.brandName : DEFAULT_STATE.brandName,
     category: isValidId(PRODUCT_CATEGORIES, candidate.category)
       ? candidate.category
