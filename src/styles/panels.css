@@ -491,8 +491,8 @@
 }
 
 .option-cards-grid {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 1rem;
 }
 
@@ -512,8 +512,8 @@
 
 .option-card {
   height: auto;
-  flex: 1 1 200px;
-  min-width: 200px;
+  width: 100%;
+  min-width: 0;
   text-align: left;
   background: rgba(10, 10, 10, 0.72);
   border: 1px solid var(--border);
