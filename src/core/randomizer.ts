@@ -205,8 +205,11 @@ export function randomizeModelAppearance(
     rng
   );
 
-  return {
+  const nextMode: ShootingModeId = current.mode === 'still' ? 'com-modelo' : current.mode;
+
+  const nextState: PromptDirectorState = {
     ...current,
+    mode: nextMode,
     modelSex,
     modelEthnicity,
     modelHairColor,
@@ -215,4 +218,10 @@ export function randomizeModelAppearance(
     modelOutfitStyle,
     modelPose,
   };
+
+  if (current.mode === 'still') {
+    nextState.activePreset = detectMatchingPreset(nextState);
+  }
+
+  return nextState;
 }

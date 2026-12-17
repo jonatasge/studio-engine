@@ -94,4 +94,10 @@ describe('randomizeBoldDirection', () => {
       expect(rolled.modelHairLength).toBe('curto');
     }
   });
+
+  it('switches mode from still to com-modelo when randomizing model appearance', () => {
+    const rolled = randomizeModelAppearance({ ...DEFAULT_STATE, mode: 'still' });
+    expect(rolled.mode).toBe('com-modelo');
+    expect(rolled.modelSex).not.toBe('outro');
+  });
 });

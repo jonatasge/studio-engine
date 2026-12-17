@@ -224,7 +224,12 @@ export function PreviewPanel({
           <button
             type="button"
             className="secondary-btn"
-            title="Sortear modelo"
+            disabled={state.references.includes('modelo-cenario')}
+            title={
+              state.references.includes('modelo-cenario')
+                ? 'Desativado porque "Ref. de Modelo / Cenário" está marcado'
+                : 'Sortear modelo'
+            }
             onClick={onRandomizeModel}
           >
             <span>🎲 Modelo</span>
