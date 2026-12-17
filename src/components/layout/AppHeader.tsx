@@ -47,7 +47,6 @@ export function AppHeader({ mobileMenuOpen, onToggleMobileMenu }: AppHeaderProps
             <h1 className="brand-title">
               STUDIO ENGINE <span className="brand-slash">//</span> PROMPT DIRECTOR
             </h1>
-            <p className="brand-subtitle">Fotografia Comercial, Editorial &amp; Cinematográfica</p>
           </div>
         </div>
       </div>

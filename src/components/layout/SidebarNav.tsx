@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { PICKER_FIELDS } from '../../core/catalog';
 import type { NavSectionId } from '../../core/catalog';
 import { isFieldSelected, isPickerFieldDisabled } from '../../hooks/usePromptDirector';
@@ -11,7 +12,149 @@ interface SidebarNavProps {
   onSelectNav: (id: NavSectionId) => void;
   onRandomizeDirection: () => void;
   onRandomizeModel: () => void;
-  onClearAll: () => void;
+}
+
+function renderNavIcon(id: NavSectionId): ReactNode {
+  let paths: ReactNode;
+  switch (id) {
+    case 'produto':
+      paths = (
+        <>
+          <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+          <path d="m3.3 7 8.7 5 8.7-5" />
+          <path d="M12 22V12" />
+        </>
+      );
+      break;
+    case 'presets':
+      paths = (
+        <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
+      );
+      break;
+    case 'historico':
+      paths = (
+        <>
+          <circle cx="12" cy="12" r="9" />
+          <polyline points="12 7 12 12 15.5 14" />
+        </>
+      );
+      break;
+    case 'format':
+      paths = <rect x="3" y="5" width="18" height="14" rx="2" />;
+      break;
+    case 'mode':
+      paths = (
+        <>
+          <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+          <circle cx="12" cy="13" r="3" />
+        </>
+      );
+      break;
+    case 'scenario':
+      paths = (
+        <>
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <circle cx="8.5" cy="8.5" r="1.5" />
+          <path d="m21 15-5-5L5 21" />
+        </>
+      );
+      break;
+    case 'lighting':
+      paths = (
+        <>
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2" />
+          <path d="M12 20v2" />
+          <path d="m4.93 4.93 1.41 1.41" />
+          <path d="m17.66 17.66 1.41 1.41" />
+          <path d="M2 12h2" />
+          <path d="M20 12h2" />
+          <path d="m6.34 17.66-1.41 1.41" />
+          <path d="m19.07 4.93-1.41 1.41" />
+        </>
+      );
+      break;
+    case 'lens':
+      paths = (
+        <>
+          <circle cx="12" cy="12" r="9" />
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 3v5" />
+          <path d="M12 16v5" />
+        </>
+      );
+      break;
+    case 'cameraEffect':
+      paths = (
+        <>
+          <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+          <circle cx="12" cy="12" r="3" />
+        </>
+      );
+      break;
+    case 'angleVertical':
+    case 'angleHorizontal':
+    case 'angleRoll':
+      paths = (
+        <>
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8" />
+          <path d="M12 12 3.3 7" />
+          <path d="M12 12l8.7-5" />
+          <path d="M12 12v10" />
+        </>
+      );
+      break;
+    case 'framing':
+      paths = (
+        <>
+          <path d="M4 8V4h4" />
+          <path d="M20 8V4h-4" />
+          <path d="M4 16v4h4" />
+          <path d="M20 16v4h-4" />
+        </>
+      );
+      break;
+    case 'film':
+      paths = (
+        <>
+          <rect x="2" y="4" width="20" height="16" rx="2" />
+          <path d="M7 4v16" />
+          <path d="M17 4v16" />
+        </>
+      );
+      break;
+    case 'attitude':
+      paths = <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />;
+      break;
+    case 'modelOutfitStyle':
+      paths = (
+        <path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z" />
+      );
+      break;
+    default:
+      paths = (
+        <>
+          <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </>
+      );
+      break;
+  }
+
+  return (
+    <svg
+      className="picker-field-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {paths}
+    </svg>
+  );
 }
 
 export function SidebarNav({
@@ -22,7 +165,6 @@ export function SidebarNav({
   onSelectNav,
   onRandomizeDirection,
   onRandomizeModel,
-  onClearAll,
 }: SidebarNavProps) {
   const directionFields = PICKER_FIELDS.filter((f) => f.section === 'direction');
   const modelFields = PICKER_FIELDS.filter((f) => f.section === 'model');
@@ -39,7 +181,10 @@ export function SidebarNav({
       className={`picker-field-btn${activeNav === id ? ' is-active' : ''}${muted ? ' is-muted' : ''}`}
       onClick={() => onSelectNav(id)}
     >
-      <span>{label}</span>
+      <span className="picker-field-label">
+        {renderNavIcon(id)}
+        <span>{label}</span>
+      </span>
       {selected ? <span className="picker-field-dot" title="Selecionado" /> : null}
     </button>
   );
@@ -65,14 +210,6 @@ export function SidebarNav({
           onClick={onRandomizeModel}
         >
           <span>🎲 Modelo</span>
-        </button>
-        <button
-          type="button"
-          className="secondary-btn flow-sidebar-clear"
-          title="Voltar todos os parâmetros para Outro"
-          onClick={onClearAll}
-        >
-          <span>Limpar Seleções</span>
         </button>
       </div>
 

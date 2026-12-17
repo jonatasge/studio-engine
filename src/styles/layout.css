@@ -9,7 +9,7 @@
 }
 
 .header-inner {
-  max-width: 1280px;
+  max-width: var(--container-max-width);
   margin: 0 auto;
   padding: 0.75rem 1.5rem;
   min-height: 64px;
@@ -59,13 +59,6 @@
   margin: 0 0.22rem;
 }
 
-.brand-subtitle {
-  margin: 0.15rem 0 0;
-  font-size: 0.7rem;
-  color: var(--text-muted);
-  letter-spacing: 0.03em;
-}
-
 #app {
   height: 100vh;
   display: flex;
@@ -78,12 +71,12 @@
   flex: 1 1 auto;
   min-height: 0;
   width: 100%;
-  max-width: 1640px;
+  max-width: var(--container-max-width);
   margin: 0 auto;
-  padding: 0 1.25rem 0 0;
+  padding: 0 0.75rem 0 0;
   display: grid;
   grid-template-columns: 248px minmax(0, 1fr) 410px;
-  gap: 0;
+  gap: 0.25rem;
   align-items: stretch;
   overflow: hidden;
 }
@@ -273,11 +266,12 @@
   font-size: 0.62rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--amber-lux);
   padding: 0.45rem 0.5rem 0.2rem;
 }
 
 .picker-field-btn {
+  width: 100%;
   appearance: none;
   border: 1px solid transparent;
   background: transparent;
@@ -291,6 +285,20 @@
   justify-content: space-between;
   gap: 0.45rem;
   cursor: pointer;
+}
+
+.picker-field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.picker-field-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  opacity: 0.8;
 }
 
 .picker-field-btn:hover {
@@ -459,8 +467,9 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .option-cards-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .option-card {
+    flex: 1 1 150px;
+    min-width: 150px;
   }
 }
 
@@ -476,10 +485,6 @@
 
   .presets-grid {
     grid-template-columns: 1fr;
-  }
-
-  .option-cards-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .option-compare-grid {

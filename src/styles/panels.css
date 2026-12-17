@@ -491,9 +491,9 @@
 }
 
 .option-cards-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
 }
 
 .custom-outro-wrap {
@@ -511,6 +511,9 @@
 }
 
 .option-card {
+  height: auto;
+  flex: 1 1 200px;
+  min-width: 200px;
   text-align: left;
   background: rgba(10, 10, 10, 0.72);
   border: 1px solid var(--border);

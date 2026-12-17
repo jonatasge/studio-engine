@@ -147,7 +147,6 @@ export function App() {
           onSelectNav={handleSelectNav}
           onRandomizeDirection={handleRandomizeDirection}
           onRandomizeModel={handleRandomizeModel}
-          onClearAll={resetAll}
         />
 
         <section

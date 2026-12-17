@@ -153,6 +153,15 @@ export function PreviewPanel({
             <h2 className="panel-title">Prompt Gerado</h2>
           </div>
           <div className="preview-toolbar">
+            <button
+              type="button"
+              className="secondary-btn"
+              style={{ padding: '0.3rem 0.6rem', fontSize: '0.72rem' }}
+              title="Voltar todos os parâmetros para Outro"
+              onClick={onResetAll}
+            >
+              <span>Limpar Seleções</span>
+            </button>
             <div className="lang-switch" role="group" aria-label="Idioma do prompt">
               <button
                 type="button"
