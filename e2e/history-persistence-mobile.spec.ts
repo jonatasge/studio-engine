@@ -49,7 +49,7 @@ test.describe('Preview, Histórico, Persistência & Mobile', () => {
     // Reutilizar restaura Marca Alpha
     await dialog.getByRole('button', { name: 'Reutilizar' }).click();
     await expect(dialog).toBeHidden();
-    await page.getByRole('link', { name: 'Preferências' }).click();
+    await page.getByRole('link', { name: 'Ajustes' }).click();
     await expect(page.locator('#brand-input')).toHaveValue('Marca Alpha');
 
     // Volta ao histórico e remove 1 item

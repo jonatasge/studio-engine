@@ -60,7 +60,7 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
     for (const field of PICKER_FIELDS) {
       await page.getByRole('link', { name: field.label, exact: true }).click();
       await expect(page).toHaveURL(new RegExp(`${getRouteForNav(field.key)}$`));
-      await expect(page.locator('.flow-center .panel-title')).toHaveText(field.label);
+      await expect(page.getByRole('heading', { name: field.label, exact: true })).toBeVisible();
       await expect(page.locator('.option-card').first()).toBeVisible();
     }
 
@@ -149,7 +149,7 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
     await page.getByRole('button', { name: 'Resetar', exact: true }).click();
     await expect(page.locator('.selected-mini-strip')).toContainText('Nenhum parâmetro fixado');
 
-    await page.getByRole('link', { name: 'Preferências' }).click();
+    await page.getByRole('link', { name: 'Ajustes' }).click();
     await expect(page.locator('#brand-input')).toHaveValue('');
 
     // Limite de 10 itens no histórico
@@ -169,7 +169,7 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
 
     const olderCard = page.locator('.history-item', { hasText: 'Brand 2' });
     await olderCard.getByRole('button', { name: 'Reutilizar' }).click();
-    await page.getByRole('link', { name: 'Preferências' }).click();
+    await page.getByRole('link', { name: 'Ajustes' }).click();
     await expect(page.locator('#brand-input')).toHaveValue('Brand 2');
 
     // Resiliência a localStorage corrompido
