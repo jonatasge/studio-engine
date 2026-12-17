@@ -249,12 +249,20 @@
   color: var(--amber-light);
 }
 
-/* Presets */
-.presets-grid {
+/* Shared Responsive Cards Grid (Presets & Option Cards) */
+.cards-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.7rem;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 1rem;
 }
+
+@media (max-width: 1020px) {
+  .cards-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+}
+
+/* Presets */
 
 .presets-grid:not(.is-expanded) .preset-card.is-collapsible {
   display: none;
@@ -302,6 +310,9 @@
 }
 
 .preset-card {
+  height: auto;
+  width: 100%;
+  min-width: 0;
   text-align: left;
   background: rgba(10, 10, 10, 0.72);
   border: 1px solid var(--border);
@@ -488,18 +499,6 @@
 .panel.is-disabled .step4-fields {
   opacity: 0.42;
   pointer-events: none;
-}
-
-.option-cards-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 1rem;
-}
-
-@media (max-width: 1020px) {
-  .option-cards-grid {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  }
 }
 
 .custom-outro-wrap {

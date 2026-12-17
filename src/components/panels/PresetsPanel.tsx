@@ -1,5 +1,6 @@
 import { DIRECTION_PRESETS, findPreset } from '../../core/catalog';
 import type { PresetId } from '../../types/prompt';
+import { CardGrid } from '../common/CardGrid';
 
 interface PresetsPanelProps {
   activePreset: PresetId | null;
@@ -26,7 +27,7 @@ export function PresetsPanel({
         </span>
       </div>
 
-      <div className="presets-grid is-expanded">
+      <CardGrid className="presets-grid is-expanded">
         {DIRECTION_PRESETS.map((preset) => {
           const isActive = activePreset === preset.id;
           return (
@@ -89,7 +90,7 @@ export function PresetsPanel({
             </div>
           );
         })}
-      </div>
+      </CardGrid>
     </article>
   );
 }

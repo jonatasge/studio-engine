@@ -1,4 +1,5 @@
 import type { CatalogOption } from '../../types/prompt';
+import { CardGrid } from './CardGrid';
 import { OptionCard } from './OptionCard';
 
 interface OptionGridProps {
@@ -17,7 +18,7 @@ export function OptionGrid({
   onZoom,
 }: OptionGridProps) {
   return (
-    <div className={`option-cards-grid${disabled ? ' is-disabled' : ''}`}>
+    <CardGrid disabled={disabled} className="option-cards-grid">
       {options.map((opt) => (
         <OptionCard
           key={opt.id}
@@ -27,6 +28,6 @@ export function OptionGrid({
           onZoom={onZoom}
         />
       ))}
-    </div>
+    </CardGrid>
   );
 }

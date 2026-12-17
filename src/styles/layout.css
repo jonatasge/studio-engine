@@ -463,10 +463,6 @@
   .header-inner {
     padding: 0.75rem 1rem;
   }
-
-  .presets-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 @media (max-width: 560px) {
@@ -477,10 +473,6 @@
   .panel-header {
     flex-direction: column;
     align-items: flex-start;
-  }
-
-  .presets-grid {
-    grid-template-columns: 1fr;
   }
 
   .option-compare-grid {
