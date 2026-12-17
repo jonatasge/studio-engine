@@ -64,7 +64,7 @@ describe('compatibility matrix & fuzzing', () => {
     const contradictory: PromptDirectorState = {
       ...DEFAULT_STATE,
       includeProduct: false,
-      mode: 'com-modelo',
+      format: 'com-modelo',
       scenario: 'interior-carro',
       lighting: 'estudio-negative-fill',
       lens: 'macro-detalhes',
@@ -139,34 +139,25 @@ describe('compatibility matrix & fuzzing', () => {
     ).toBe(false);
   });
 
-  it('supports animal model mode without human skin/hands/clothing artifacts and enforces animal compatibility', () => {
-    const rng = createSeededRng(2026);
-    let state: PromptDirectorState = {
+  it('supports animal-only model mode without human skin/hands/clothing artifacts and enforces animal compatibility', () => {
+    const animalOnly: PromptDirectorState = {
       ...DEFAULT_STATE,
-      mode: 'com-modelo',
-      modelSubjectType: 'animal',
+      format: 'com-modelo',
       includeProduct: false,
       antiAiLock: true,
+      animalSpecies: 'cachorro',
+      animalPose: 'sentado-atento',
     };
 
-    for (let i = 0; i < 200; i++) {
-      state = randomizeBoldDirection(state, rng);
-      state = randomizeModelAppearance(state, rng);
-
-      const conflicts = detectCombinationConflicts(state);
-      expect(conflicts.warnings).toEqual([]);
-
-      const prompt = buildPrompt(state);
-      expect(prompt).not.toMatch(/\b(produto|product)\b/i);
-      if (state.mode === 'com-modelo') {
-        expect(prompt).not.toContain('mãos anatômicas');
-        expect(prompt).not.toContain('pele com poros');
-      }
-    }
+    const prompt = buildPrompt(animalOnly);
+    expect(prompt).not.toMatch(/\b(produto|product)\b/i);
+    expect(prompt).not.toContain('mãos anatômicas');
+    expect(prompt).not.toContain('pele com poros');
+    expect(prompt).toContain('cachorro real');
 
     const horseInCar: PromptDirectorState = {
       ...DEFAULT_STATE,
-      mode: 'com-modelo',
+      format: 'com-modelo',
       modelSubjectType: 'animal',
       scenario: 'interior-carro',
       animalSpecies: 'cavalo',

@@ -97,9 +97,6 @@ export const PROMPT_PT: PromptLocale = {
         'Foto documental lifestyle capturada em uso real no ambiente, composição espontânea sem pose encenada',
       'ecommerce-still':
         'Packshot comercial técnico, fidelidade absoluta de cor, alinhamento limpo e leitura estrutural completa',
-      outro: '',
-    },
-    mode: {
       'com-modelo': 'Com modelo real em registro candid/editorial',
       still: 'Still isolado — apenas o produto em quadro, zero mãos, corpos ou figurantes',
       outro: '',
@@ -449,8 +446,6 @@ export const PROMPT_PT: PromptLocale = {
         'Foto de campanha publicitária impressa, composição gráfica decisiva e sujeito principal como ponto focal imediato',
       lookbook:
         'Foto de lookbook contemporâneo com leitura integral e desobstruída da silhueta, caimento e proporção',
-    },
-    mode: {
       still: 'Cena ou objeto isolado em quadro — zero mãos, corpos ou figurantes',
     },
     lighting: {

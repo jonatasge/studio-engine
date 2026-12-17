@@ -57,7 +57,7 @@ export function HistoryPanel({
         <div className={styles['history-panel__list']}>
           {history.length === 0 ? (
             <div className={styles['history-panel__empty']}>
-              Nenhum prompt salvo ainda. Clique em <strong>Copiar Prompt</strong> ou{' '}
+              Nenhum prompt salvo ainda. Clique em <strong>Copiar</strong> ou{' '}
               <strong>Salvar</strong> para guardar até {MAX_HISTORY_ITEMS} direções localmente.
             </div>
           ) : (

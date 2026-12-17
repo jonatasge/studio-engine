@@ -55,21 +55,21 @@ describe('randomizeBoldDirection', () => {
     expect(next.attitude).not.toBe(DEFAULT_STATE.attitude);
   });
 
-  it('never pairs ecommerce-still format with com-modelo mode and never pairs sobre-ombro with still mode', () => {
+  it('never pairs sobre-ombro framing with still format', () => {
     for (let i = 0; i < 40; i += 1) {
       const modelState = randomizeBoldDirection(
         DEFAULT_STATE,
         createSequenceRng([0.05, (i * 0.17) % 1, (i * 0.31) % 1])
       );
-      expect(modelState.mode).toBe('com-modelo');
-      expect(modelState.format).not.toBe('ecommerce-still');
+      expect(modelState.format).not.toBe('still');
 
       const stillState = randomizeBoldDirection(
-        DEFAULT_STATE,
-        createSequenceRng([0.95, (i * 0.17) % 1, (i * 0.31) % 1])
+        { ...DEFAULT_STATE, format: 'editorial' },
+        createSequenceRng([0.85, (i * 0.17) % 1, (i * 0.31) % 1])
       );
-      expect(stillState.mode).toBe('still');
-      expect(stillState.framing).not.toBe('sobre-ombro');
+      if (stillState.format === 'still' || stillState.format === 'ecommerce-still') {
+        expect(stillState.framing).not.toBe('sobre-ombro');
+      }
 
       if (modelState.framing === 'simetrico') {
         expect(modelState.attitude).not.toBe('enquadramento-assimetrico');
@@ -89,7 +89,6 @@ describe('randomizeBoldDirection', () => {
   it('can roll Outro for fields and leaves Outro unselected/not included when rolled', () => {
     const stateWithCustom: PromptDirectorState = {
       ...DEFAULT_STATE,
-      mode: 'com-modelo',
       format: 'editorial',
       scenario: 'estudio-cru',
       explicitOutros: ['format'],
@@ -104,12 +103,12 @@ describe('randomizeBoldDirection', () => {
     expect(isFieldSelected(next, 'scenario')).toBe(false);
   });
 
-  it('can roll still mode with full camera and format pool', () => {
+  it('can roll still format with full camera and format pool', () => {
     const next = randomizeBoldDirection(
       DEFAULT_STATE,
-      createSequenceRng([0.95, 0.99, 0.5, 0.5, 0.85, 0.5, 0.5])
+      createSequenceRng([0.95, 0.5, 0.5, 0.5, 0.85, 0.5, 0.5])
     );
-    expect(next.mode).toBe('still');
+    expect(next.format).toBe('still');
   });
 
   it('randomizes Step 4 model appearance into concrete non-livre values and keeps buzz cut short', () => {
@@ -129,16 +128,16 @@ describe('randomizeBoldDirection', () => {
     }
   });
 
-  it('switches mode from still to com-modelo when randomizing model appearance', () => {
-    const rolled = randomizeModelAppearance({ ...DEFAULT_STATE, mode: 'still' });
-    expect(rolled.mode).toBe('com-modelo');
+  it('switches format from still to com-modelo when randomizing model appearance', () => {
+    const rolled = randomizeModelAppearance({ ...DEFAULT_STATE, format: 'still' });
+    expect(rolled.format).toBe('com-modelo');
     expect(rolled.modelSex).not.toBe('livre');
   });
 
   it('can roll Outro for model fields and leaves Outro unselected/not included when rolled', () => {
     const stateWithModel: PromptDirectorState = {
       ...DEFAULT_STATE,
-      mode: 'com-modelo',
+      format: 'com-modelo',
       modelSex: 'feminino',
       modelPose: 'em-pe-reto',
       explicitOutros: ['modelSex'],

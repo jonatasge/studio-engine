@@ -4,8 +4,7 @@ import { SIDEBAR_PICKER_GROUPS } from '../../../core/catalog';
 import type { NavSectionId } from '../../../core/catalog';
 import { getRouteForNav } from '../../../core/routes';
 import { isFieldSelected, isPickerFieldDisabled } from '../../director/usePromptDirector';
-import { SegmentedSwitch } from '../../../shared/components/molecules/SegmentedSwitch/SegmentedSwitch';
-import type { ModelSubjectType, PromptDirectorState } from '../../../types/prompt';
+import type { PromptDirectorState } from '../../../types/prompt';
 import { cn } from '../../../shared/utils/cn';
 import styles from './SidebarNav.module.css';
 
@@ -14,7 +13,6 @@ interface SidebarNavProps {
   historyCount: number;
   mobileOpen: boolean;
   onNavigate?: () => void;
-  onModelSubjectTypeChange: (type: ModelSubjectType) => void;
 }
 
 function renderNavIcon(id: NavSectionId): ReactNode {
@@ -43,14 +41,6 @@ function renderNavIcon(id: NavSectionId): ReactNode {
       break;
     case 'format':
       paths = <rect x="3" y="5" width="18" height="14" rx="2" />;
-      break;
-    case 'mode':
-      paths = (
-        <>
-          <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
-          <circle cx="12" cy="13" r="3" />
-        </>
-      );
       break;
     case 'scenario':
       paths = (
@@ -160,16 +150,10 @@ function renderNavIcon(id: NavSectionId): ReactNode {
   );
 }
 
-export function SidebarNav({
-  state,
-  historyCount,
-  mobileOpen,
-  onNavigate,
-  onModelSubjectTypeChange,
-}: SidebarNavProps) {
+export function SidebarNav({ state, historyCount, mobileOpen, onNavigate }: SidebarNavProps) {
   const directionGroups = SIDEBAR_PICKER_GROUPS.filter((g) => g.section === 'direction');
-  const modelSection = state.modelSubjectType === 'animal' ? 'animal' : 'model';
-  const modelGroups = SIDEBAR_PICKER_GROUPS.filter((g) => g.section === modelSection);
+  const modelGroups = SIDEBAR_PICKER_GROUPS.filter((g) => g.section === 'model');
+  const animalGroups = SIDEBAR_PICKER_GROUPS.filter((g) => g.section === 'animal');
 
   const renderNavLink = (id: NavSectionId, label: string, selected = false, muted = false) => (
     <NavLink
@@ -218,18 +202,17 @@ export function SidebarNav({
         )}
 
         <div className={styles['sidebar-nav__group']}>Aparência do Modelo</div>
-        <SegmentedSwitch
-          fullWidth
-          className={styles['sidebar-nav__model-switch']}
-          ariaLabel="Tipo de modelo"
-          value={state.modelSubjectType}
-          onChange={onModelSubjectTypeChange}
-          options={[
-            { id: 'pessoa', label: 'Pessoa' },
-            { id: 'animal', label: 'Animal' },
-          ]}
-        />
         {modelGroups.map((g) =>
+          renderNavLink(
+            g.id,
+            g.label,
+            g.fieldKeys.some((k) => isFieldSelected(state, k)),
+            g.fieldKeys.every((k) => isPickerFieldDisabled(state, k))
+          )
+        )}
+
+        <div className={styles['sidebar-nav__group']}>Modelo Animal</div>
+        {animalGroups.map((g) =>
           renderNavLink(
             g.id,
             g.label,

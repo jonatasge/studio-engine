@@ -57,16 +57,23 @@ test.describe('Direção Fotográfica, Modelo & Regras Contextuais', () => {
   });
 
   test('modo Still desativa Atitude e campos de Modelo', async ({ page }) => {
-    await page.getByRole('link', { name: 'Modo', exact: true }).click();
+    await page.getByRole('link', { name: 'Formato', exact: true }).click();
     await page.getByTestId('option-card').filter({ hasText: 'Still / Produto Isolado' }).click();
 
     await expect(page.getByRole('link', { name: 'Atitude / Ação' })).toHaveAttribute(
       'data-muted',
       'true'
     );
-    await expect(page.getByRole('link', { name: 'Pose' })).toHaveAttribute('data-muted', 'true');
+    await expect(page.getByRole('link', { name: 'Pose', exact: true })).toHaveAttribute(
+      'data-muted',
+      'true'
+    );
+    await expect(page.getByRole('link', { name: 'Animal — Pose', exact: true })).toHaveAttribute(
+      'data-muted',
+      'true'
+    );
 
-    await page.getByRole('link', { name: 'Pose' }).click();
+    await page.getByRole('link', { name: 'Pose', exact: true }).click();
     await expect(page.getByText('Desativado no modo Still / Produto Isolado')).toBeVisible();
     await expect(page.getByTestId('option-cards-grid')).toHaveAttribute('aria-disabled', 'true');
   });
@@ -101,5 +108,18 @@ test.describe('Direção Fotográfica, Modelo & Regras Contextuais', () => {
     // Limpar remove seleções de direção e modelo
     await page.getByRole('button', { name: 'Limpar', exact: true }).click();
     await expect(page.getByTestId('selected-strip')).toContainText('Nenhum parâmetro fixado');
+  });
+
+  test('permite selecionar opções de Animal e Pessoa juntas na mesma cena', async ({ page }) => {
+    await page.getByRole('link', { name: 'Animal — Espécie', exact: true }).click();
+    await expect(page).toHaveURL(/\/animal-species$/);
+    await page.getByTestId('option-card').first().click();
+    await expect(page.getByTestId('selected-strip')).toContainText('Cachorro');
+
+    // Selecionar opção de Pessoa mantém o Animal selecionado e inclui ambos no prompt
+    await page.getByRole('link', { name: 'Perfil do Modelo', exact: true }).click();
+    await page.getByTestId('option-card').filter({ hasText: 'Feminino' }).click();
+    await expect(page.getByTestId('selected-strip')).toContainText('Feminino');
+    await expect(page.getByTestId('selected-strip')).toContainText('Cachorro');
   });
 });

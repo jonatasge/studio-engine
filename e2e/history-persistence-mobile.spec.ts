@@ -14,7 +14,7 @@ test.describe('Preview, Histórico, Persistência & Mobile', () => {
     await expect(page.getByLabel('Preview do prompt gerado')).toContainText('[ANTI-AI');
 
     // Copiar grava automaticamente no histórico
-    await page.getByRole('button', { name: 'Copiar Prompt' }).click();
+    await page.getByRole('button', { name: 'Copiar' }).click();
     await expect(page.getByRole('button', { name: 'Copiado!' })).toBeVisible();
     await expect(page.getByRole('link', { name: /Histórico \(1\)/ })).toBeVisible();
 

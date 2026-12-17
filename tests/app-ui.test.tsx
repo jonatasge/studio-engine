@@ -50,7 +50,7 @@ describe('Studio Engine React UI', () => {
 
   it('mutes model fields in sidebar when mode is set to Still', () => {
     renderApp();
-    fireEvent.click(screen.getByRole('link', { name: /^Modo$/i }));
+    fireEvent.click(screen.getByRole('link', { name: /^Formato$/i }));
     const stillCard = screen.getAllByRole('button', { name: /Still \/ Produto Isolado/i })[0]!;
     fireEvent.click(stillCard);
 

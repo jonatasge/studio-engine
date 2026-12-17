@@ -81,10 +81,6 @@
   flex-shrink: 0;
 }
 
-.sidebar-nav__model-switch {
-  margin: 0.25rem 0 0.5rem;
-}
-
 @media (max-width: 1020px) {
   .sidebar-nav {
     position: fixed;

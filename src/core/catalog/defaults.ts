@@ -34,7 +34,6 @@ export const DEFAULT_STATE: PromptDirectorState = {
   references: ['logo'],
   activePreset: null,
   format: 'outro',
-  mode: 'outro',
   scenario: 'outro',
   lighting: 'outro',
   lens: 'outro',

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import styles from './FieldSection.module.css';
+import { isStillFormat } from '../../../core/compatibility';
 import type { PickerFieldConfig } from '../../../core/catalog';
 import { Button } from '../../../shared/components/atoms/Button/Button';
 import { FieldGroup } from '../../../shared/components/molecules/FieldGroup/FieldGroup';
@@ -22,7 +23,7 @@ interface FieldSectionProps {
 
 function getFieldNote(config: PickerFieldConfig, state: PromptDirectorState): string {
   if (
-    state.mode === 'still' &&
+    isStillFormat(state.format) &&
     (config.key === 'attitude' || config.section === 'model' || config.section === 'animal')
   ) {
     return 'Desativado no modo Still / Produto Isolado';
@@ -32,12 +33,6 @@ function getFieldNote(config: PickerFieldConfig, state: PromptDirectorState): st
     (config.section === 'model' || config.section === 'animal')
   ) {
     return 'Desativado porque "Ref. de Modelo / Cenário" está marcado';
-  }
-  if (state.modelSubjectType === 'animal' && config.key.startsWith('model')) {
-    return 'Desativado no modo Modelo Animal';
-  }
-  if (state.modelSubjectType === 'pessoa' && config.key.startsWith('animal')) {
-    return 'Desativado no modo Modelo Pessoa';
   }
   if (
     state.angleVertical === 'vista-topo' &&

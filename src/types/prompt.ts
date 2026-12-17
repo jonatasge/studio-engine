@@ -26,6 +26,8 @@ export type FormatId =
   | 'lifestyle'
   | 'ecommerce-still'
   | 'cinema-film-still'
+  | 'com-modelo'
+  | 'still'
   | 'outro';
 
 export type ShootingModeId = 'com-modelo' | 'still' | 'outro';
@@ -227,7 +229,6 @@ export type AnimalPoseId =
 
 export type CustomFieldKey =
   | 'format'
-  | 'mode'
   | 'scenario'
   | 'lighting'
   | 'lens'
@@ -280,7 +281,6 @@ export interface DirectionPreset {
   imageUrl: string;
   values: {
     format: FormatId;
-    mode: ShootingModeId;
     scenario: ScenarioId;
     lighting: LightingId;
     lens: LensId;
@@ -302,7 +302,6 @@ export interface PromptDirectorState {
   references: ReferenceTypeId[];
   activePreset: PresetId | null;
   format: FormatId;
-  mode: ShootingModeId;
   scenario: ScenarioId;
   lighting: LightingId;
   lens: LensId;

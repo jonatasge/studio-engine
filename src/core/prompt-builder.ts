@@ -18,13 +18,12 @@ import {
   MODEL_OUTFIT_STYLE_OPTIONS,
   MODEL_POSE_OPTIONS,
   MODEL_SEX_OPTIONS,
-  MODE_OPTIONS,
   PRODUCT_CATEGORIES,
   SCENARIO_OPTIONS,
   findOption,
   findPreset,
 } from './catalog';
-import { evaluateStateConflicts } from './compatibility';
+import { evaluateStateConflicts, getEffectiveMode } from './compatibility';
 import { getPromptLocale } from './prompts';
 import type { PromptLocale } from './prompts';
 import type {
@@ -311,15 +310,46 @@ function buildFidelityLock(state: PromptDirectorState, locale: PromptLocale): st
   return locale.templates.fidelity.genericFull(refsPart);
 }
 
+function hasActiveHumanModel(state: PromptDirectorState): boolean {
+  return (
+    isFieldActive('modelSex', state.modelSex, state) ||
+    isFieldActive('modelEthnicity', state.modelEthnicity, state) ||
+    isFieldActive('modelHairColor', state.modelHairColor, state) ||
+    isFieldActive('modelHairCut', state.modelHairCut, state) ||
+    isFieldActive('modelHairLength', state.modelHairLength, state) ||
+    isFieldActive('modelOutfitStyle', state.modelOutfitStyle, state) ||
+    isFieldActive('modelPose', state.modelPose, state)
+  );
+}
+
+function hasActiveAnimalModel(state: PromptDirectorState): boolean {
+  return (
+    isFieldActive('animalSpecies', state.animalSpecies, state) ||
+    isFieldActive('animalPose', state.animalPose, state)
+  );
+}
+
+function isAnimalOnlySubject(state: PromptDirectorState): boolean {
+  const hasAnimal = hasActiveAnimalModel(state);
+  const hasHuman = hasActiveHumanModel(state);
+  if (hasAnimal && !hasHuman) return true;
+  if (!hasAnimal && !hasHuman) return state.modelSubjectType === 'animal';
+  return false;
+}
+
 function buildSubjectBlock(state: PromptDirectorState, locale: PromptLocale): string {
+  const effectiveMode = getEffectiveMode(state.format);
+  const hasSubject =
+    hasActiveHumanModel(state) || hasActiveAnimalModel(state) || state.format === 'com-modelo';
+
   if (!state.includeProduct) {
-    if (state.mode === 'com-modelo') {
-      return state.modelSubjectType === 'animal'
+    if (effectiveMode === 'still') {
+      return locale.templates.subject.baseStillLine;
+    }
+    if (hasSubject) {
+      return isAnimalOnlySubject(state)
         ? locale.templates.subject.baseAnimalLine
         : locale.templates.subject.baseModelLine;
-    }
-    if (state.mode === 'still') {
-      return locale.templates.subject.baseStillLine;
     }
     return locale.templates.subject.baseOpenLine;
   }
@@ -328,7 +358,8 @@ function buildSubjectBlock(state: PromptDirectorState, locale: PromptLocale): st
   const brand = cleanText(state.brandName);
   const description = cleanText(state.productDescription);
 
-  const groundingText = state.mode === 'com-modelo' ? grounding.withModel : grounding.still;
+  const groundingText =
+    effectiveMode !== 'still' && hasSubject ? grounding.withModel : grounding.still;
 
   const metaParts: string[] = [];
   if (brand) {
@@ -345,13 +376,13 @@ function buildSubjectBlock(state: PromptDirectorState, locale: PromptLocale): st
   return lines.join('\n');
 }
 
-function resolveModelAppearanceLine(
+function resolveModelAppearanceLines(
   state: PromptDirectorState,
   tracker: { hasEmptyOutro: boolean },
   locale: PromptLocale
-): string | null {
-  if (state.mode === 'still' || state.references.includes('modelo-cenario')) {
-    return null;
+): string[] {
+  if (getEffectiveMode(state.format) === 'still' || state.references.includes('modelo-cenario')) {
+    return [];
   }
 
   const pick = <T extends string>(
@@ -366,14 +397,7 @@ function resolveModelAppearanceLine(
     return dict[id] ?? '';
   };
 
-  if (state.modelSubjectType === 'animal') {
-    const animalParts = [
-      pick('animalSpecies', locale.options.animalSpecies, state.animalSpecies),
-      pick('animalPose', locale.options.animalPose, state.animalPose),
-    ].filter(Boolean);
-    if (animalParts.length === 0) return null;
-    return locale.templates.subject.animalPrefix(animalParts.join(', '));
-  }
+  const result: string[] = [];
 
   const hairParts = [
     pick('modelHairColor', locale.options.modelHairColor, state.modelHairColor),
@@ -381,7 +405,7 @@ function resolveModelAppearanceLine(
     pick('modelHairLength', locale.options.modelHairLength, state.modelHairLength),
   ].filter(Boolean);
 
-  const parts = [
+  const modelParts = [
     pick('modelSex', locale.options.modelSex, state.modelSex),
     pick('modelEthnicity', locale.options.modelEthnicity, state.modelEthnicity),
     hairParts.length > 0 ? hairParts.join(', ') : '',
@@ -389,17 +413,29 @@ function resolveModelAppearanceLine(
     pick('modelPose', locale.options.modelPose, state.modelPose),
   ].filter(Boolean);
 
-  if (parts.length === 0) return null;
-  return locale.templates.subject.modelPrefix(parts.join(', '));
+  if (modelParts.length > 0) {
+    result.push(locale.templates.subject.modelPrefix(modelParts.join(', ')));
+  }
+
+  const animalParts = [
+    pick('animalSpecies', locale.options.animalSpecies, state.animalSpecies),
+    pick('animalPose', locale.options.animalPose, state.animalPose),
+  ].filter(Boolean);
+
+  if (animalParts.length > 0) {
+    result.push(locale.templates.subject.animalPrefix(animalParts.join(', ')));
+  }
+
+  return result;
 }
 
 function buildDirectionBlock(state: PromptDirectorState, locale: PromptLocale): string {
   const isEn = state.language === 'en';
+  const effectiveMode = getEffectiveMode(state.format);
   const tracker = { hasEmptyOutro: false };
   const preset = findPreset(state.activePreset);
 
   const formatActive = isFieldActive('format', state.format, state);
-  const modeActive = isFieldActive('mode', state.mode, state);
   const scenarioActive = isFieldActive('scenario', state.scenario, state);
   const lightingActive = isFieldActive('lighting', state.lighting, state);
   const lensActive = isFieldActive('lens', state.lens, state);
@@ -416,23 +452,18 @@ function buildDirectionBlock(state: PromptDirectorState, locale: PromptLocale): 
     isFieldActive('angleRoll', state.angleRoll, state);
   const framingActive = isFieldActive('framing', state.framing, state);
   const filmActive = isFieldActive('film', state.film, state);
-  const attitudeActive = state.mode !== 'still' && isFieldActive('attitude', state.attitude, state);
+  const attitudeActive =
+    effectiveMode !== 'still' && isFieldActive('attitude', state.attitude, state);
 
   const formatText = formatActive
     ? resolveCustomOrFree(
         'format',
         state.format,
         state,
-        resolveFormatPrompt(state.format, state.mode, isEn, state.includeProduct),
+        resolveFormatPrompt(state.format, effectiveMode, isEn, state.includeProduct),
         tracker,
         locale
       )
-    : '';
-  const modeFallback =
-    (!state.includeProduct ? locale.noProductOverrides.mode[state.mode] : undefined) ??
-    locale.options.mode[state.mode];
-  const modeText = modeActive
-    ? resolveCustomOrFree('mode', state.mode, state, modeFallback, tracker, locale)
     : '';
   const scenarioText = scenarioActive
     ? resolveCustomOrFree(
@@ -473,7 +504,7 @@ function buildDirectionBlock(state: PromptDirectorState, locale: PromptLocale): 
         state,
         resolveCameraEffectPrompt(
           state.cameraEffect,
-          state.mode,
+          effectiveMode,
           isEn,
           state.scenario,
           state.lighting,
@@ -496,7 +527,7 @@ function buildDirectionBlock(state: PromptDirectorState, locale: PromptLocale): 
           state.angleVertical,
           'frontal',
           'reto',
-          state.mode,
+          effectiveMode,
           isEn,
           state.includeProduct
         )
@@ -513,7 +544,7 @@ function buildDirectionBlock(state: PromptDirectorState, locale: PromptLocale): 
         (!state.includeProduct
           ? locale.noProductOverrides.angleHorizontal[state.angleHorizontal]
           : undefined) ??
-        (state.mode === 'still'
+        (effectiveMode === 'still'
           ? locale.stillOverrides.angleHorizontal[state.angleHorizontal]
           : undefined);
       angleParts.push(hOverride ?? locale.options.angleHorizontal[state.angleHorizontal]);
@@ -535,7 +566,7 @@ function buildDirectionBlock(state: PromptDirectorState, locale: PromptLocale): 
         'framing',
         state.framing,
         state,
-        resolveFramingPrompt(state.framing, state.mode, isEn, state.includeProduct),
+        resolveFramingPrompt(state.framing, effectiveMode, isEn, state.includeProduct),
         tracker,
         locale
       )
@@ -566,13 +597,12 @@ function buildDirectionBlock(state: PromptDirectorState, locale: PromptLocale): 
         locale
       )
     : '';
-  const modelAppearanceLine = resolveModelAppearanceLine(state, tracker, locale);
+  const modelAppearanceLines = resolveModelAppearanceLines(state, tracker, locale);
 
   const lines: string[] = [];
-  const headerParts = [formatText, modeText].filter(Boolean);
   const d = locale.templates.direction;
 
-  lines.push(headerParts.length > 0 ? d.headerWithParts(headerParts.join('. ')) : d.headerOpen);
+  lines.push(formatText ? d.headerWithParts(formatText) : d.headerOpen);
   if (scenarioText) lines.push(d.scenarioLine(scenarioText));
   if (lightingText) lines.push(d.lightingLine(lightingText));
   if (lensText) {
@@ -583,7 +613,7 @@ function buildDirectionBlock(state: PromptDirectorState, locale: PromptLocale): 
   if (angleText) lines.push(d.angleLine(angleText));
   if (framingText) lines.push(d.framingLine(framingText));
   if (filmText) lines.push(d.filmLine(filmText));
-  if (modelAppearanceLine) lines.push(modelAppearanceLine);
+  lines.push(...modelAppearanceLines);
   if (attitudeText) lines.push(d.attitudeLine(attitudeText));
   if (state.outputAspectRatio !== 'livre') {
     lines.push(d.outputAspectRatioLine(locale.templates.aspectRatios[state.outputAspectRatio]));
@@ -599,14 +629,16 @@ function buildDirectionBlock(state: PromptDirectorState, locale: PromptLocale): 
 }
 
 function buildAntiAiLock(state: PromptDirectorState, locale: PromptLocale): string {
-  const isModel = state.mode === 'com-modelo';
+  const isModel =
+    getEffectiveMode(state.format) !== 'still' &&
+    (hasActiveHumanModel(state) || hasActiveAnimalModel(state) || state.format === 'com-modelo');
   const isCleanDigital = state.film === 'medio-formato-cru';
   const tail = isCleanDigital
     ? locale.templates.antiAi.digitalTail
     : locale.templates.antiAi.filmTail;
 
   if (isModel) {
-    return state.modelSubjectType === 'animal'
+    return isAnimalOnlySubject(state)
       ? locale.templates.antiAi.withAnimal(tail)
       : locale.templates.antiAi.withModel(tail);
   }
@@ -662,10 +694,6 @@ export function buildDirectionSummary(state: PromptDirectorState): string {
       const f = findOption(FORMAT_OPTIONS, state.format);
       parts.push(f.shortLabel ?? f.label);
     }
-    if (isFieldActive('mode', state.mode, state)) {
-      const m = findOption(MODE_OPTIONS, state.mode);
-      parts.push(m.shortLabel ?? m.label);
-    }
   }
 
   if (isFieldActive('scenario', state.scenario, state)) {
@@ -715,45 +743,43 @@ export function buildDirectionSummary(state: PromptDirectorState): string {
     const fm = findOption(FILM_OPTIONS, state.film);
     parts.push(fm.shortLabel ?? fm.label);
   }
-  if (state.mode !== 'still' && isFieldActive('attitude', state.attitude, state)) {
+  const effectiveMode = getEffectiveMode(state.format);
+  if (effectiveMode !== 'still' && isFieldActive('attitude', state.attitude, state)) {
     const at = findOption(ATTITUDE_OPTIONS, state.attitude);
     parts.push(at.shortLabel ?? at.label);
   }
 
-  if (state.mode !== 'still' && !state.references.includes('modelo-cenario')) {
-    if (state.modelSubjectType === 'animal') {
-      if (isFieldActive('animalSpecies', state.animalSpecies, state)) {
-        const s = findOption(ANIMAL_SPECIES_OPTIONS, state.animalSpecies);
-        parts.push(s.shortLabel ?? s.label);
-      }
-      if (isFieldActive('animalPose', state.animalPose, state)) {
-        const p = findOption(ANIMAL_POSE_OPTIONS, state.animalPose);
-        parts.push(p.shortLabel ?? p.label);
-      }
-    } else {
-      if (isFieldActive('modelSex', state.modelSex, state)) {
-        parts.push(findOption(MODEL_SEX_OPTIONS, state.modelSex).label);
-      }
-      if (isFieldActive('modelEthnicity', state.modelEthnicity, state)) {
-        parts.push(findOption(MODEL_ETHNICITY_OPTIONS, state.modelEthnicity).label);
-      }
-      if (isFieldActive('modelHairColor', state.modelHairColor, state)) {
-        parts.push(findOption(MODEL_HAIR_COLOR_OPTIONS, state.modelHairColor).label);
-      }
-      if (isFieldActive('modelHairCut', state.modelHairCut, state)) {
-        parts.push(findOption(MODEL_HAIR_CUT_OPTIONS, state.modelHairCut).label);
-      }
-      if (isFieldActive('modelHairLength', state.modelHairLength, state)) {
-        parts.push(findOption(MODEL_HAIR_LENGTH_OPTIONS, state.modelHairLength).label);
-      }
-      if (isFieldActive('modelOutfitStyle', state.modelOutfitStyle, state)) {
-        const o = findOption(MODEL_OUTFIT_STYLE_OPTIONS, state.modelOutfitStyle);
-        parts.push(o.shortLabel ?? o.label);
-      }
-      if (isFieldActive('modelPose', state.modelPose, state)) {
-        const p = findOption(MODEL_POSE_OPTIONS, state.modelPose);
-        parts.push(p.shortLabel ?? p.label);
-      }
+  if (effectiveMode !== 'still' && !state.references.includes('modelo-cenario')) {
+    if (isFieldActive('modelSex', state.modelSex, state)) {
+      parts.push(findOption(MODEL_SEX_OPTIONS, state.modelSex).label);
+    }
+    if (isFieldActive('modelEthnicity', state.modelEthnicity, state)) {
+      parts.push(findOption(MODEL_ETHNICITY_OPTIONS, state.modelEthnicity).label);
+    }
+    if (isFieldActive('modelHairColor', state.modelHairColor, state)) {
+      parts.push(findOption(MODEL_HAIR_COLOR_OPTIONS, state.modelHairColor).label);
+    }
+    if (isFieldActive('modelHairCut', state.modelHairCut, state)) {
+      parts.push(findOption(MODEL_HAIR_CUT_OPTIONS, state.modelHairCut).label);
+    }
+    if (isFieldActive('modelHairLength', state.modelHairLength, state)) {
+      parts.push(findOption(MODEL_HAIR_LENGTH_OPTIONS, state.modelHairLength).label);
+    }
+    if (isFieldActive('modelOutfitStyle', state.modelOutfitStyle, state)) {
+      const o = findOption(MODEL_OUTFIT_STYLE_OPTIONS, state.modelOutfitStyle);
+      parts.push(o.shortLabel ?? o.label);
+    }
+    if (isFieldActive('modelPose', state.modelPose, state)) {
+      const p = findOption(MODEL_POSE_OPTIONS, state.modelPose);
+      parts.push(p.shortLabel ?? p.label);
+    }
+    if (isFieldActive('animalSpecies', state.animalSpecies, state)) {
+      const s = findOption(ANIMAL_SPECIES_OPTIONS, state.animalSpecies);
+      parts.push(s.shortLabel ?? s.label);
+    }
+    if (isFieldActive('animalPose', state.animalPose, state)) {
+      const p = findOption(ANIMAL_POSE_OPTIONS, state.animalPose);
+      parts.push(p.shortLabel ?? p.label);
     }
   }
 

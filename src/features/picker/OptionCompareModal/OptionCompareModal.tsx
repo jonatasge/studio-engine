@@ -2,6 +2,7 @@ import { useCallback, useEffect } from 'react';
 import { Button } from '../../../shared/components/atoms/Button/Button';
 import { cn } from '../../../shared/utils/cn';
 import styles from './OptionCompareModal.module.css';
+import { getEffectiveMode } from '../../../core/compatibility';
 import { ALL_PICKER_FIELDS, OPTION_PLACEHOLDER_IMAGE } from '../../../core/catalog';
 import {
   getOptionPromptText,
@@ -39,18 +40,19 @@ function getOptionDescription(
   state: PromptDirectorState
 ): string {
   const isEn = state.language === 'en';
+  const effectiveMode = getEffectiveMode(state.format);
   if (value === 'outro') {
     return 'Opção personalizada: digite seu valor no campo abaixo do seletor ou deixe vazio para a IA propor alternativas fora do padrão.';
   }
   if (key === 'format') {
-    return resolveFormatPrompt(value as FormatId, state.mode, isEn);
+    return resolveFormatPrompt(value as FormatId, effectiveMode, isEn);
   }
   if (key === 'angleVertical') {
     return resolveAnglePrompt(
       value as AngleVerticalId,
       state.angleHorizontal,
       state.angleRoll,
-      state.mode,
+      effectiveMode,
       isEn
     );
   }
@@ -59,7 +61,7 @@ function getOptionDescription(
       state.angleVertical,
       value as AngleHorizontalId,
       state.angleRoll,
-      state.mode,
+      effectiveMode,
       isEn
     );
   }
@@ -68,17 +70,17 @@ function getOptionDescription(
       state.angleVertical,
       state.angleHorizontal,
       value as AngleRollId,
-      state.mode,
+      effectiveMode,
       isEn
     );
   }
   if (key === 'framing') {
-    return resolveFramingPrompt(value as FramingCompositionId, state.mode, isEn);
+    return resolveFramingPrompt(value as FramingCompositionId, effectiveMode, isEn);
   }
   if (key === 'cameraEffect') {
     return resolveCameraEffectPrompt(
       value as CameraEffectId,
-      state.mode,
+      effectiveMode,
       isEn,
       state.scenario,
       state.lighting

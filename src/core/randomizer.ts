@@ -1,15 +1,16 @@
 import {
+  getEffectiveMode,
   isAngleVerticalAllowed,
   isAnimalPoseAllowed,
   isAnimalSpeciesAllowed,
   isAttitudeAllowed,
   isCameraEffectAllowed,
-  isFormatAllowed,
   isFramingAllowed,
   isHairLengthAllowed,
   isLightingAllowed,
   isModelPoseAllowed,
   isOutfitStyleAllowed,
+  isStillFormat,
 } from './compatibility';
 import {
   ANGLE_HORIZONTAL_OPTIONS,
@@ -58,9 +59,7 @@ import type {
   ModelSexId,
   PromptDirectorState,
   ScenarioId,
-  ShootingModeId,
 } from '../types/prompt';
-import { MODE_OPTIONS } from './catalog';
 
 export type RandomFn = () => number;
 
@@ -115,12 +114,8 @@ export function randomizeBoldDirection(
   current: PromptDirectorState,
   rng: RandomFn = Math.random
 ): PromptDirectorState {
-  const nextMode: ShootingModeId = pickDifferent(MODE_OPTIONS, current.mode, rng);
-
-  const allowedFormats: readonly FormatId[] = FORMAT_OPTIONS.filter(
-    (f) => isSelectableId(f.id) && isFormatAllowed(f.id, nextMode)
-  ).map((f) => f.id);
-  const nextFormat: FormatId = pickFromIds(allowedFormats, current.format, rng);
+  const nextFormat: FormatId = pickDifferent(FORMAT_OPTIONS, current.format, rng);
+  const nextMode = getEffectiveMode(nextFormat);
 
   const nextScenario: ScenarioId = pickDifferent(SCENARIO_OPTIONS, current.scenario, rng);
 
@@ -200,13 +195,13 @@ export function randomizeBoldDirection(
   let nextAnimalSpecies = current.animalSpecies;
   let nextAnimalPose = current.animalPose;
 
-  if (nextMode === 'com-modelo' && current.modelSubjectType === 'animal') {
+  if (nextMode === 'com-modelo') {
     if (
       isConcreteId(current.animalSpecies) &&
       !isAnimalSpeciesAllowed(current.animalSpecies, nextScenario)
     ) {
       const allowedSpecies: readonly AnimalSpeciesId[] = ANIMAL_SPECIES_OPTIONS.filter(
-        (s) => isConcreteId(s.id) && isAnimalSpeciesAllowed(s.id, nextScenario)
+        (s) => isSelectableId(s.id) && isAnimalSpeciesAllowed(s.id, nextScenario)
       ).map((s) => s.id);
       nextAnimalSpecies = pickFromIds(allowedSpecies, current.animalSpecies, rng);
     }
@@ -220,7 +215,7 @@ export function randomizeBoldDirection(
     ) {
       const allowedAnimalPoses: readonly AnimalPoseId[] = ANIMAL_POSE_OPTIONS.filter(
         (p) =>
-          isConcreteId(p.id) &&
+          isSelectableId(p.id) &&
           isAnimalPoseAllowed(p.id, {
             scenario: nextScenario,
             cameraEffect: nextCameraEffect,
@@ -229,28 +224,27 @@ export function randomizeBoldDirection(
       ).map((p) => p.id);
       nextAnimalPose = pickFromIds(allowedAnimalPoses, current.animalPose, rng);
     }
-  } else if (
-    nextMode === 'com-modelo' &&
-    isConcreteId(current.modelPose) &&
-    !isModelPoseAllowed(current.modelPose, {
-      scenario: nextScenario,
-      angleHorizontal: nextAngleHorizontal,
-    })
-  ) {
-    const allowedPoses: readonly ModelPoseId[] = MODEL_POSE_OPTIONS.filter(
-      (p) =>
-        isConcreteId(p.id) &&
-        isModelPoseAllowed(p.id, {
-          scenario: nextScenario,
-          angleHorizontal: nextAngleHorizontal,
-        })
-    ).map((p) => p.id);
-    nextModelPose = pickFromIds(allowedPoses, current.modelPose, rng);
+    if (
+      isConcreteId(current.modelPose) &&
+      !isModelPoseAllowed(current.modelPose, {
+        scenario: nextScenario,
+        angleHorizontal: nextAngleHorizontal,
+      })
+    ) {
+      const allowedPoses: readonly ModelPoseId[] = MODEL_POSE_OPTIONS.filter(
+        (p) =>
+          isSelectableId(p.id) &&
+          isModelPoseAllowed(p.id, {
+            scenario: nextScenario,
+            angleHorizontal: nextAngleHorizontal,
+          })
+      ).map((p) => p.id);
+      nextModelPose = pickFromIds(allowedPoses, current.modelPose, rng);
+    }
   }
 
   const directionCleared = clearRolledCustomFields(current, [
     'format',
-    'mode',
     'scenario',
     'lighting',
     'lens',
@@ -266,7 +260,6 @@ export function randomizeBoldDirection(
   const nextState: PromptDirectorState = {
     ...current,
     ...directionCleared,
-    mode: nextMode,
     format: nextFormat,
     scenario: nextScenario,
     lighting: nextLighting,
@@ -292,15 +285,8 @@ export function randomizeModelAppearance(
   current: PromptDirectorState,
   rng: RandomFn = Math.random
 ): PromptDirectorState {
-  const nextMode: ShootingModeId = current.mode === 'still' ? 'com-modelo' : current.mode;
-
-  let nextFormat = current.format;
-  if (!isFormatAllowed(nextFormat, nextMode)) {
-    const allowedFormats: readonly FormatId[] = FORMAT_OPTIONS.filter(
-      (f) => isSelectableId(f.id) && isFormatAllowed(f.id, nextMode)
-    ).map((f) => f.id);
-    nextFormat = pickFromIds(allowedFormats, current.format, rng);
-  }
+  const nextFormat: FormatId = isStillFormat(current.format) ? 'com-modelo' : current.format;
+  const nextMode = getEffectiveMode(nextFormat);
 
   let nextFraming = current.framing;
   if (
@@ -352,111 +338,97 @@ export function randomizeModelAppearance(
     nextAttitude = pickFromIds(allowedAttitudes, current.attitude, rng);
   }
 
-  let nextState: PromptDirectorState;
+  const allowedSpecies: readonly AnimalSpeciesId[] = ANIMAL_SPECIES_OPTIONS.filter(
+    (s) => isSelectableId(s.id) && isAnimalSpeciesAllowed(s.id, current.scenario)
+  ).map((s) => s.id);
+  const animalSpecies: AnimalSpeciesId = pickFromIds(allowedSpecies, current.animalSpecies, rng);
 
-  if (current.modelSubjectType === 'animal') {
-    const allowedSpecies: readonly AnimalSpeciesId[] = ANIMAL_SPECIES_OPTIONS.filter(
-      (s) => isSelectableId(s.id) && isAnimalSpeciesAllowed(s.id, current.scenario)
-    ).map((s) => s.id);
-    const animalSpecies: AnimalSpeciesId = pickFromIds(allowedSpecies, current.animalSpecies, rng);
+  const allowedAnimalPoses: readonly AnimalPoseId[] = ANIMAL_POSE_OPTIONS.filter(
+    (p) =>
+      isSelectableId(p.id) &&
+      isAnimalPoseAllowed(p.id, {
+        scenario: current.scenario,
+        cameraEffect: current.cameraEffect,
+        includeProduct: current.includeProduct,
+      })
+  ).map((p) => p.id);
+  const animalPose: AnimalPoseId = pickFromIds(allowedAnimalPoses, current.animalPose, rng);
 
-    const allowedAnimalPoses: readonly AnimalPoseId[] = ANIMAL_POSE_OPTIONS.filter(
-      (p) =>
-        isSelectableId(p.id) &&
-        isAnimalPoseAllowed(p.id, {
-          scenario: current.scenario,
-          cameraEffect: current.cameraEffect,
-          includeProduct: current.includeProduct,
-        })
-    ).map((p) => p.id);
-    const animalPose: AnimalPoseId = pickFromIds(allowedAnimalPoses, current.animalPose, rng);
+  const modelSex: ModelSexId = pickDifferent(MODEL_SEX_OPTIONS, current.modelSex, rng);
+  const modelEthnicity: ModelEthnicityId = pickDifferent(
+    MODEL_ETHNICITY_OPTIONS,
+    current.modelEthnicity,
+    rng
+  );
+  const modelHairColor: ModelHairColorId = pickDifferent(
+    MODEL_HAIR_COLOR_OPTIONS,
+    current.modelHairColor,
+    rng
+  );
+  const modelHairCut: ModelHairCutId = pickDifferent(
+    MODEL_HAIR_CUT_OPTIONS,
+    current.modelHairCut,
+    rng
+  );
 
-    const cleared = clearRolledCustomFields(current, ['animalSpecies', 'animalPose']);
+  const allowedHairLengths: readonly ModelHairLengthId[] = MODEL_HAIR_LENGTH_OPTIONS.filter(
+    (l) => isSelectableId(l.id) && isHairLengthAllowed(l.id, modelHairCut)
+  ).map((l) => l.id);
+  const modelHairLength: ModelHairLengthId = pickFromIds(
+    allowedHairLengths,
+    current.modelHairLength,
+    rng
+  );
 
-    nextState = {
-      ...current,
-      ...cleared,
-      mode: nextMode,
-      format: nextFormat,
-      framing: nextFraming,
-      attitude: nextAttitude,
-      animalSpecies,
-      animalPose,
-    };
-  } else {
-    const modelSex: ModelSexId = pickDifferent(MODEL_SEX_OPTIONS, current.modelSex, rng);
-    const modelEthnicity: ModelEthnicityId = pickDifferent(
-      MODEL_ETHNICITY_OPTIONS,
-      current.modelEthnicity,
-      rng
-    );
-    const modelHairColor: ModelHairColorId = pickDifferent(
-      MODEL_HAIR_COLOR_OPTIONS,
-      current.modelHairColor,
-      rng
-    );
-    const modelHairCut: ModelHairCutId = pickDifferent(
-      MODEL_HAIR_CUT_OPTIONS,
-      current.modelHairCut,
-      rng
-    );
+  const allowedOutfits: readonly ModelOutfitStyleId[] = MODEL_OUTFIT_STYLE_OPTIONS.filter(
+    (o) => isSelectableId(o.id) && isOutfitStyleAllowed(o.id, modelSex)
+  ).map((o) => o.id);
+  const modelOutfitStyle: ModelOutfitStyleId = pickFromIds(
+    allowedOutfits,
+    current.modelOutfitStyle,
+    rng
+  );
 
-    const allowedHairLengths: readonly ModelHairLengthId[] = MODEL_HAIR_LENGTH_OPTIONS.filter(
-      (l) => isSelectableId(l.id) && isHairLengthAllowed(l.id, modelHairCut)
-    ).map((l) => l.id);
-    const modelHairLength: ModelHairLengthId = pickFromIds(
-      allowedHairLengths,
-      current.modelHairLength,
-      rng
-    );
+  const allowedPoses: readonly ModelPoseId[] = MODEL_POSE_OPTIONS.filter(
+    (p) =>
+      isSelectableId(p.id) &&
+      isModelPoseAllowed(p.id, {
+        scenario: current.scenario,
+        angleHorizontal: current.angleHorizontal,
+      })
+  ).map((p) => p.id);
+  const modelPose: ModelPoseId = pickFromIds(allowedPoses, current.modelPose, rng);
 
-    const allowedOutfits: readonly ModelOutfitStyleId[] = MODEL_OUTFIT_STYLE_OPTIONS.filter(
-      (o) => isSelectableId(o.id) && isOutfitStyleAllowed(o.id, modelSex)
-    ).map((o) => o.id);
-    const modelOutfitStyle: ModelOutfitStyleId = pickFromIds(
-      allowedOutfits,
-      current.modelOutfitStyle,
-      rng
-    );
+  const cleared = clearRolledCustomFields(current, [
+    'modelSex',
+    'modelEthnicity',
+    'modelHairColor',
+    'modelHairCut',
+    'modelHairLength',
+    'modelOutfitStyle',
+    'modelPose',
+    'animalSpecies',
+    'animalPose',
+  ]);
 
-    const allowedPoses: readonly ModelPoseId[] = MODEL_POSE_OPTIONS.filter(
-      (p) =>
-        isSelectableId(p.id) &&
-        isModelPoseAllowed(p.id, {
-          scenario: current.scenario,
-          angleHorizontal: current.angleHorizontal,
-        })
-    ).map((p) => p.id);
-    const modelPose: ModelPoseId = pickFromIds(allowedPoses, current.modelPose, rng);
+  const nextState: PromptDirectorState = {
+    ...current,
+    ...cleared,
+    format: nextFormat,
+    framing: nextFraming,
+    attitude: nextAttitude,
+    modelSex,
+    modelEthnicity,
+    modelHairColor,
+    modelHairCut,
+    modelHairLength,
+    modelOutfitStyle,
+    modelPose,
+    animalSpecies,
+    animalPose,
+  };
 
-    const cleared = clearRolledCustomFields(current, [
-      'modelSex',
-      'modelEthnicity',
-      'modelHairColor',
-      'modelHairCut',
-      'modelHairLength',
-      'modelOutfitStyle',
-      'modelPose',
-    ]);
-
-    nextState = {
-      ...current,
-      ...cleared,
-      mode: nextMode,
-      format: nextFormat,
-      framing: nextFraming,
-      attitude: nextAttitude,
-      modelSex,
-      modelEthnicity,
-      modelHairColor,
-      modelHairCut,
-      modelHairLength,
-      modelOutfitStyle,
-      modelPose,
-    };
-  }
-
-  if (current.mode === 'still') {
+  if (isStillFormat(current.format)) {
     nextState.activePreset = detectMatchingPreset(nextState);
   }
 

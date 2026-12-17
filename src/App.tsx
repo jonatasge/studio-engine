@@ -33,7 +33,6 @@ export function App() {
     setProductDescription,
     toggleReference,
     setLanguage,
-    setModelSubjectType,
     setAntiAiLock,
     setOutputAspectRatio,
     resetGeneralSettings,
@@ -168,7 +167,6 @@ export function App() {
             historyCount={history.length}
             mobileOpen={mobileMenuOpen}
             onNavigate={() => setMobileMenuOpen(false)}
-            onModelSubjectTypeChange={setModelSubjectType}
           />
         }
         aside={

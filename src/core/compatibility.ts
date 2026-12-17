@@ -130,6 +130,16 @@ function isFreeOrCustom(value: string): boolean {
   return value === 'livre' || value === 'outro';
 }
 
+export function isStillFormat(format: FormatId): boolean {
+  return format === 'still' || format === 'ecommerce-still';
+}
+
+export function getEffectiveMode(format: FormatId): ShootingModeId {
+  if (isStillFormat(format)) return 'still';
+  if (format === 'com-modelo') return 'com-modelo';
+  return 'outro';
+}
+
 export function isFormatAllowed(format: FormatId, mode: ShootingModeId): boolean {
   if (isFreeOrCustom(format)) return true;
   if (mode === 'com-modelo' && format === 'ecommerce-still') return false;
@@ -332,20 +342,12 @@ export function evaluateStateConflicts(state: PromptDirectorState): ConflictRepo
   const warnings: string[] = [];
   const conflictingFields = new Set<CustomFieldKey>();
   const isEn = state.language === 'en';
+  const effectiveMode = getEffectiveMode(state.format);
 
   const addConflict = (pt: string, en: string, ...fields: CustomFieldKey[]) => {
     warnings.push(isEn ? en : pt);
     for (const f of fields) conflictingFields.add(f);
   };
-
-  if (state.mode === 'com-modelo' && state.format === 'ecommerce-still') {
-    addConflict(
-      'E-commerce / Still combina melhor com o modo Still / Produto Isolado.',
-      'E-commerce / Still works best with Still / Isolated Product mode.',
-      'mode',
-      'format'
-    );
-  }
 
   if (!isLightingAllowed(state.lighting, state.scenario)) {
     addConflict(
@@ -433,7 +435,7 @@ export function evaluateStateConflicts(state: PromptDirectorState): ConflictRepo
   }
 
   if (
-    state.mode === 'com-modelo' &&
+    effectiveMode === 'com-modelo' &&
     state.angleHorizontal === 'vista-costas' &&
     state.framing === 'close-up'
   ) {
@@ -445,7 +447,7 @@ export function evaluateStateConflicts(state: PromptDirectorState): ConflictRepo
     );
   }
 
-  if (state.mode !== 'still') {
+  if (effectiveMode !== 'still') {
     if (!state.includeProduct && state.attitude === 'interagindo-produto') {
       addConflict(
         'A atitude "Interagindo com o produto" exige que "Incluir produto" esteja ativo.',
@@ -490,52 +492,49 @@ export function evaluateStateConflicts(state: PromptDirectorState): ConflictRepo
     }
   }
 
-  if (state.mode !== 'still') {
-    if (state.modelSubjectType === 'animal') {
-      if (!isAnimalSpeciesAllowed(state.animalSpecies, state.scenario)) {
-        addConflict(
-          'Espécie de grande porte (cavalo) é incompatível com espaço confinado (carro/elevador).',
-          'Large animal species (horse) is incompatible with confined spaces (car/elevator).',
-          'animalSpecies',
-          'scenario'
-        );
-      }
-      if (
-        !isAnimalPoseAllowed(state.animalPose, {
-          scenario: state.scenario,
-          cameraEffect: state.cameraEffect,
-          includeProduct: state.includeProduct,
-        })
-      ) {
-        addConflict(
-          'A pose do animal conflita com o cenário, longa exposição ou ausência de produto.',
-          'The animal pose conflicts with the scenario, long exposure, or disabled product.',
-          'animalPose',
-          'scenario'
-        );
-      }
-    } else {
-      if (!isHairLengthAllowed(state.modelHairLength, state.modelHairCut)) {
-        addConflict(
-          'Comprimento de cabelo incompatível com o corte selecionado (ex: coque preso exige cabelo médio ou longo).',
-          'Hair length is incompatible with the selected haircut (e.g. tied bun requires medium or long hair).',
-          'modelHairCut',
-          'modelHairLength'
-        );
-      }
-      if (
-        !isModelPoseAllowed(state.modelPose, {
-          scenario: state.scenario,
-          angleHorizontal: state.angleHorizontal,
-        })
-      ) {
-        addConflict(
-          'A pose selecionada é incompatível com o cenário ou ângulo atual (ex: cadeira/escada dentro do carro).',
-          'The selected pose is incompatible with the current scenario or camera angle.',
-          'modelPose',
-          'scenario'
-        );
-      }
+  if (effectiveMode !== 'still') {
+    if (!isAnimalSpeciesAllowed(state.animalSpecies, state.scenario)) {
+      addConflict(
+        'Espécie de grande porte (cavalo) é incompatível com espaço confinado (carro/elevador).',
+        'Large animal species (horse) is incompatible with confined spaces (car/elevator).',
+        'animalSpecies',
+        'scenario'
+      );
+    }
+    if (
+      !isAnimalPoseAllowed(state.animalPose, {
+        scenario: state.scenario,
+        cameraEffect: state.cameraEffect,
+        includeProduct: state.includeProduct,
+      })
+    ) {
+      addConflict(
+        'A pose do animal conflita com o cenário, longa exposição ou ausência de produto.',
+        'The animal pose conflicts with the scenario, long exposure, or disabled product.',
+        'animalPose',
+        'scenario'
+      );
+    }
+    if (!isHairLengthAllowed(state.modelHairLength, state.modelHairCut)) {
+      addConflict(
+        'Comprimento de cabelo incompatível com o corte selecionado (ex: coque preso exige cabelo médio ou longo).',
+        'Hair length is incompatible with the selected haircut (e.g. tied bun requires medium or long hair).',
+        'modelHairCut',
+        'modelHairLength'
+      );
+    }
+    if (
+      !isModelPoseAllowed(state.modelPose, {
+        scenario: state.scenario,
+        angleHorizontal: state.angleHorizontal,
+      })
+    ) {
+      addConflict(
+        'A pose selecionada é incompatível com o cenário ou ângulo atual (ex: cadeira/escada dentro do carro).',
+        'The selected pose is incompatible with the current scenario or camera angle.',
+        'modelPose',
+        'scenario'
+      );
     }
   }
 

@@ -10,7 +10,6 @@ import {
   FRAMING_OPTIONS,
   LENS_OPTIONS,
   LIGHTING_OPTIONS,
-  MODE_OPTIONS,
   SCENARIO_OPTIONS,
 } from './direction-options';
 import {
@@ -45,7 +44,6 @@ export interface PickerFieldConfig {
 
 export const PICKER_FIELDS: readonly PickerFieldConfig[] = [
   { key: 'format', label: 'Formato', section: 'direction', options: FORMAT_OPTIONS },
-  { key: 'mode', label: 'Modo', section: 'direction', options: MODE_OPTIONS },
   { key: 'scenario', label: 'Cenário', section: 'direction', options: SCENARIO_OPTIONS },
   { key: 'lighting', label: 'Iluminação', section: 'direction', options: LIGHTING_OPTIONS },
   { key: 'lens', label: 'Lente', section: 'direction', options: LENS_OPTIONS },
@@ -127,7 +125,6 @@ export const ALL_PICKER_FIELDS: readonly PickerFieldConfig[] = [
 
 export const SIDEBAR_PICKER_GROUPS: readonly PickerNavGroup[] = [
   { id: 'format', label: 'Formato', section: 'direction', fieldKeys: ['format'] },
-  { id: 'mode', label: 'Modo', section: 'direction', fieldKeys: ['mode'] },
   { id: 'scenario', label: 'Cenário', section: 'direction', fieldKeys: ['scenario'] },
   { id: 'lighting', label: 'Iluminação', section: 'direction', fieldKeys: ['lighting'] },
   { id: 'lens', label: 'Lente', section: 'direction', fieldKeys: ['lens'] },

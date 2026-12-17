@@ -5,6 +5,7 @@ import {
   detectMatchingPreset,
   findPreset,
 } from '../../core/catalog';
+import { isStillFormat } from '../../core/compatibility';
 import { randomizeBoldDirection, randomizeModelAppearance } from '../../core/randomizer';
 import { loadDraftState, saveDraftState } from '../../services/storage';
 import type {
@@ -21,16 +22,10 @@ import type {
 
 export function isPickerFieldDisabled(state: PromptDirectorState, key: CustomFieldKey): boolean {
   const isModelKey = key.startsWith('model') || key.startsWith('animal');
-  if (state.mode === 'still' && (key === 'attitude' || isModelKey)) {
+  if (isStillFormat(state.format) && (key === 'attitude' || isModelKey)) {
     return true;
   }
   if (state.references.includes('modelo-cenario') && isModelKey) {
-    return true;
-  }
-  if (state.modelSubjectType === 'animal' && key.startsWith('model')) {
-    return true;
-  }
-  if (state.modelSubjectType === 'pessoa' && key.startsWith('animal')) {
     return true;
   }
   if (state.angleVertical === 'vista-topo' && (key === 'angleHorizontal' || key === 'angleRoll')) {
@@ -92,7 +87,7 @@ export function usePromptDirector() {
     setState((prev) => ({
       ...prev,
       modelSubjectType,
-      mode: prev.mode === 'still' ? 'com-modelo' : prev.mode,
+      format: isStillFormat(prev.format) ? 'com-modelo' : prev.format,
     }));
   }, []);
 
@@ -164,7 +159,7 @@ export function usePromptDirector() {
           customValues: nextCustom,
           explicitOutros: prev.explicitOutros.filter((k) => k !== key),
         };
-        if (!key.startsWith('model')) {
+        if (!key.startsWith('model') && !key.startsWith('animal')) {
           cleared.activePreset = detectMatchingPreset(cleared);
         }
         return cleared;
@@ -188,7 +183,7 @@ export function usePromptDirector() {
         customValues: nextCustom,
         explicitOutros: nextExplicit,
       };
-      if (!key.startsWith('model')) {
+      if (!key.startsWith('model') && !key.startsWith('animal')) {
         next.activePreset = detectMatchingPreset(next);
       }
       return next;
@@ -223,7 +218,6 @@ export function usePromptDirector() {
       ...prev,
       activePreset: preset.id,
       format: preset.values.format,
-      mode: preset.values.mode,
       scenario: preset.values.scenario,
       lighting: preset.values.lighting,
       lens: preset.values.lens,

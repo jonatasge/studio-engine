@@ -15,7 +15,7 @@ interface CopyButtonProps {
 export function CopyButton({
   copied,
   onClick,
-  label = 'Copiar Prompt',
+  label = 'Copiar',
   copiedLabel = 'Copiado!',
   size = 'md',
   className,

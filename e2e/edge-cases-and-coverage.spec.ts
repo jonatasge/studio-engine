@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { PICKER_FIELDS, SIDEBAR_PICKER_GROUPS } from '../src/core/catalog';
+import { ALL_PICKER_FIELDS, SIDEBAR_PICKER_GROUPS } from '../src/core/catalog';
 import { getRouteForNav } from '../src/core/routes';
 
 test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobile', () => {
@@ -34,15 +34,18 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
   });
 
   test('exibe alerta de conflito e marca mini-chips com is-conflict', async ({ page }) => {
-    await page.getByRole('link', { name: 'Formato', exact: true }).click();
-    await page.getByTestId('option-card').filter({ hasText: 'E-commerce / Still' }).click();
+    await page.getByRole('link', { name: 'Plano & Composição', exact: true }).click();
+    await page.getByTestId('option-card').filter({ hasText: 'Composição Simétrica' }).click();
 
-    await page.getByRole('link', { name: 'Modo', exact: true }).click();
-    await page.getByTestId('option-card').filter({ hasText: 'Com Modelo' }).click();
+    await page.getByRole('link', { name: 'Atitude / Ação', exact: true }).click();
+    await page
+      .getByTestId('option-card')
+      .filter({ hasText: 'Enquadramento cortado / assimétrico' })
+      .click();
 
     const warnings = page.getByTestId('combination-warnings');
     await expect(warnings).toBeVisible();
-    await expect(warnings).toContainText('E-commerce / Still combina melhor com o modo Still');
+    await expect(warnings).toContainText('Composição Simétrica');
     await expect(
       page.locator('[data-testid="mini-option-card"][data-conflict="true"]')
     ).toHaveCount(2);
@@ -67,12 +70,11 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
       }
     });
 
-    const visibleGroups = SIDEBAR_PICKER_GROUPS.filter((g) => g.section !== 'animal');
-    for (const group of visibleGroups) {
+    for (const group of SIDEBAR_PICKER_GROUPS) {
       await page.getByRole('link', { name: group.label, exact: true }).click();
       await expect(page).toHaveURL(new RegExp(`${getRouteForNav(group.id)}$`));
       for (const key of group.fieldKeys) {
-        const field = PICKER_FIELDS.find((f) => f.key === key)!;
+        const field = ALL_PICKER_FIELDS.find((f) => f.key === key)!;
         await expect(page.getByRole('heading', { name: field.label, exact: true })).toBeVisible();
       }
       await expect(page.getByTestId('option-card').first()).toBeVisible();
