@@ -317,29 +317,32 @@
   filter: brightness(1.06);
 }
 
-.preset-zoom-btn {
+.preset-zoom-btn,
+.option-zoom-btn {
   position: absolute;
-  right: 0.45rem;
-  bottom: 0.45rem;
-  width: 28px;
-  height: 28px;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  width: 34px;
+  height: 34px;
   border-radius: 9999px;
   border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(10, 10, 10, 0.72);
+  background: rgba(10, 10, 10, 0.76);
   backdrop-filter: blur(6px);
   color: var(--text);
   display: grid;
   place-items: center;
-  opacity: 0.82;
+  opacity: 0.85;
   transition: opacity 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.14s ease;
 }
 
-.preset-zoom-btn svg {
-  width: 13px;
-  height: 13px;
+.preset-zoom-btn svg,
+.option-zoom-btn svg {
+  width: 16px;
+  height: 16px;
 }
 
-.preset-thumb-wrap:hover .preset-zoom-btn {
+.preset-thumb-wrap:hover .preset-zoom-btn,
+.option-thumb-wrap:hover .option-zoom-btn {
   opacity: 1;
   border-color: rgba(212, 175, 55, 0.75);
   color: var(--amber-light);
@@ -520,35 +523,6 @@
 .option-thumb-wrap:hover .option-thumb {
   transform: scale(1.04);
   filter: brightness(1.06);
-}
-
-.option-zoom-btn {
-  position: absolute;
-  right: 0.36rem;
-  bottom: 0.36rem;
-  width: 24px;
-  height: 24px;
-  border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(10, 10, 10, 0.74);
-  backdrop-filter: blur(6px);
-  color: var(--text);
-  display: grid;
-  place-items: center;
-  opacity: 0.8;
-  transition: opacity 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.14s ease;
-}
-
-.option-zoom-btn svg {
-  width: 11px;
-  height: 11px;
-}
-
-.option-thumb-wrap:hover .option-zoom-btn {
-  opacity: 1;
-  border-color: rgba(212, 175, 55, 0.75);
-  color: var(--amber-light);
-  transform: scale(1.06);
 }
 
 .option-body {
