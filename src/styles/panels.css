@@ -484,9 +484,9 @@
 .custom-outro-wrap {
   margin-top: 1.35rem;
   padding: 1.1rem 1.2rem;
-  border-radius: 12px;
-  border: 1px solid rgba(212, 175, 55, 0.45);
-  background: rgba(212, 175, 55, 0.06);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
@@ -500,8 +500,6 @@
   width: 100%;
   font-size: 0.86rem;
   padding: 0.72rem 0.9rem;
-  border-color: rgba(212, 175, 55, 0.35);
-  background: rgba(10, 10, 10, 0.88);
 }
 
 .option-card {
