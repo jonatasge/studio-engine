@@ -88,26 +88,27 @@ test.describe('Direção Fotográfica, Modelo & Regras Contextuais', () => {
   test('randomizers sorteiam direção e modelo e mini-strip permite navegar e remover', async ({
     page,
   }) => {
+    const strip = page.getByTestId('selected-strip');
     await page.getByRole('button', { name: '🎲 Direção' }).click();
-    await expect(page.getByTestId('mini-option-card').first()).toBeVisible();
+    await expect(strip.getByTestId('mini-option-card').first()).toBeVisible();
 
     await page.getByRole('button', { name: /Modelo$/ }).click();
-    const initialCount = await page.getByTestId('mini-option-card').count();
+    const initialCount = await strip.getByTestId('mini-option-card').count();
     expect(initialCount).toBeGreaterThan(3);
 
     // Clicar no mini-card navega para o parâmetro
-    const firstCard = page.getByTestId('mini-option-card').first();
+    const firstCard = strip.getByTestId('mini-option-card').first();
     await firstCard.click();
     await expect(page.getByTestId('option-cards-grid')).toBeVisible();
 
     // Remover mini-card pelo botão ×
-    await page.getByTestId('mini-option-card').first().getByRole('button').click();
-    const afterRemoveCount = await page.getByTestId('mini-option-card').count();
+    await strip.getByTestId('mini-option-card').first().getByRole('button').click();
+    const afterRemoveCount = await strip.getByTestId('mini-option-card').count();
     expect(afterRemoveCount).toBe(initialCount - 1);
 
     // Limpar remove seleções de direção e modelo
-    await page.getByRole('button', { name: 'Limpar', exact: true }).click();
-    await expect(page.getByTestId('selected-strip')).toContainText('Nenhum parâmetro fixado');
+    await strip.getByRole('button', { name: 'Limpar tudo', exact: true }).click();
+    await expect(strip).toContainText('Nenhum parâmetro fixado');
   });
 
   test('permite selecionar opções de Animal e Pessoa juntas na mesma cena', async ({ page }) => {

@@ -81,6 +81,16 @@
   flex-shrink: 0;
 }
 
+.sidebar-nav__randomize-bar {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
 @media (max-width: 1020px) {
   .sidebar-nav {
     position: fixed;

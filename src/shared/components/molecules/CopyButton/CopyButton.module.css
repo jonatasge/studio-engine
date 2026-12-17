@@ -74,9 +74,3 @@
   min-height: 40px;
   padding: 0.48rem 0.95rem;
 }
-
-@media (max-width: 560px) {
-  .copy-btn {
-    flex-basis: 100%;
-  }
-}

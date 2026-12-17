@@ -83,10 +83,39 @@ test.describe('Preview, Histórico, Persistência & Mobile', () => {
     await expect(page.getByTestId('flow-sidebar')).toHaveAttribute('data-open', 'false');
     await expect(page.getByText('Direções Prontas de Campanha')).toBeVisible();
 
-    // Expande e recolhe bottom sheet
-    await page.getByRole('button', { name: /Expandir/ }).click();
+    // Dock externo fica oculto no mobile; parâmetros selecionados ficam sempre visíveis no topo do bottom sheet (mesmo fechado)
+    await expect(page.getByTestId('selected-strip')).toBeHidden();
+    await expect(page.getByTestId('mobile-selected-strip')).toBeVisible();
+
+    // Expande bottom sheet tocando na barra de puxar e verifica backdrop esmaecido
+    const handle = page.getByTestId('sheet-handle-bar');
+    await handle.click();
     await expect(page.getByTestId('flow-output')).toHaveAttribute('data-expanded', 'true');
-    await page.getByRole('button', { name: /Recolher/ }).click();
+    await expect(page.getByTestId('sheet-backdrop')).toBeVisible();
+    await expect(page.getByTestId('mobile-selected-strip')).toBeVisible();
+
+    // Clicar no backdrop fecha o bottom sheet
+    await page.getByTestId('sheet-backdrop').click({ position: { x: 20, y: 20 } });
+    await expect(page.getByTestId('flow-output')).toHaveAttribute('data-expanded', 'false');
+
+    // Arrastar handle para cima abre e arrastar para baixo fecha
+    const box = await handle.boundingBox();
+    expect(box).not.toBeNull();
+    const startX = box!.x + 40;
+    const startY = box!.y + box!.height / 2;
+    await page.mouse.move(startX, startY);
+    await page.mouse.down();
+    await page.mouse.move(startX, startY - 90, { steps: 5 });
+    await page.mouse.up();
+    await expect(page.getByTestId('flow-output')).toHaveAttribute('data-expanded', 'true');
+
+    const openBox = await handle.boundingBox();
+    expect(openBox).not.toBeNull();
+    const openY = openBox!.y + openBox!.height / 2;
+    await page.mouse.move(startX, openY);
+    await page.mouse.down();
+    await page.mouse.move(startX, openY + 90, { steps: 5 });
+    await page.mouse.up();
     await expect(page.getByTestId('flow-output')).toHaveAttribute('data-expanded', 'false');
   });
 });

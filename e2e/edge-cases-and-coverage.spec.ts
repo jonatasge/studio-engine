@@ -46,12 +46,13 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
     const warnings = page.getByTestId('combination-warnings');
     await expect(warnings).toBeVisible();
     await expect(warnings).toContainText('Composição Simétrica');
+    const strip = page.getByTestId('selected-strip');
     await expect(
-      page.locator('[data-testid="mini-option-card"][data-conflict="true"]')
+      strip.locator('[data-testid="mini-option-card"][data-conflict="true"]')
     ).toHaveCount(2);
 
     // Remover um dos parâmetros conflitantes limpa o aviso
-    await page
+    await strip
       .locator('[data-testid="mini-option-card"][data-conflict="true"]')
       .first()
       .getByRole('button')
@@ -161,8 +162,12 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
     await page.getByRole('link', { name: 'Formato', exact: true }).click();
     await page.getByTestId('option-card').filter({ hasText: 'Editorial' }).first().click();
 
-    await expect(page.getByTestId('prompt-stats')).toContainText(/\d+ palavras · \d+ caracteres/);
-    await page.getByRole('button', { name: 'Limpar', exact: true }).click();
+    await expect(page.getByTestId('prompt-stats')).toContainText(/\d+ palavras?/);
+    await expect(page.getByTestId('prompt-stats')).toContainText(/\d+ caracteres?/);
+    await page
+      .getByTestId('selected-strip')
+      .getByRole('button', { name: 'Limpar tudo', exact: true })
+      .click();
     await expect(page.getByTestId('selected-strip')).toContainText('Nenhum parâmetro fixado');
 
     await page.getByRole('link', { name: 'Ajustes' }).click();
@@ -278,9 +283,10 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
     await page.getByTestId('mobile-drawer-backdrop').click({ position: { x: 350, y: 300 } });
     await expect(page.getByTestId('flow-sidebar')).toHaveAttribute('data-open', 'false');
 
-    // Copiar pelo botão do header do bottom sheet
+    // Expandir bottom sheet pelo handle e copiar pelo botão Copiar
+    await page.getByTestId('sheet-handle-bar').click();
     const sheetCopyBtn = page
-      .getByTestId('sheet-handle-actions')
+      .getByTestId('flow-output')
       .getByRole('button', { name: /Copiar|Copiado!/i });
     await sheetCopyBtn.click();
     await expect(sheetCopyBtn).toHaveText('Copiado!');

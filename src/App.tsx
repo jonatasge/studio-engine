@@ -167,6 +167,8 @@ export function App() {
             historyCount={history.length}
             mobileOpen={mobileMenuOpen}
             onNavigate={() => setMobileMenuOpen(false)}
+            onRandomizeDirection={handleRandomizeDirection}
+            onRandomizeModel={handleRandomizeModel}
           />
         }
         aside={
@@ -175,13 +177,13 @@ export function App() {
             copied={isCopied('main')}
             flash={flashPreview}
             mobileExpanded={mobileSheetExpanded}
-            onToggleMobileExpanded={() => setMobileSheetExpanded((prev) => !prev)}
+            onSetMobileExpanded={setMobileSheetExpanded}
             onChangeLanguage={setLanguage}
             onCopyPrompt={handleCopyMainPrompt}
             onSaveHistory={handleSaveHistory}
             onClearSelections={clearSelections}
-            onRandomizeDirection={handleRandomizeDirection}
-            onRandomizeModel={handleRandomizeModel}
+            onJumpToParam={handleSelectNav}
+            onRemoveParam={clearParam}
           />
         }
       >
@@ -260,7 +262,12 @@ export function App() {
         </Routes>
       </FlowWorkspace>
 
-      <SelectedParamsBar state={state} onJumpToParam={handleSelectNav} onRemoveParam={clearParam} />
+      <SelectedParamsBar
+        state={state}
+        onJumpToParam={handleSelectNav}
+        onRemoveParam={clearParam}
+        onClearAll={clearSelections}
+      />
 
       <HistoryDetailModal
         entry={activeHistoryEntry}
