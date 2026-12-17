@@ -1,4 +1,5 @@
 import type { PickerFieldConfig } from '../../../core/catalog';
+import { Panel } from '../../../shared/components/Panel/Panel';
 import type { CustomFieldKey, PromptDirectorState } from '../../../types/prompt';
 import { FieldSection } from '../FieldSection/FieldSection';
 
@@ -24,7 +25,7 @@ export function FieldPickerPanel({
   const items = configs ?? (config ? [config] : []);
 
   return (
-    <article className="panel">
+    <Panel>
       {items.map((item) => (
         <FieldSection
           key={item.key}
@@ -36,6 +37,6 @@ export function FieldPickerPanel({
           onZoomOption={onZoomOption}
         />
       ))}
-    </article>
+    </Panel>
   );
 }

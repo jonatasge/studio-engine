@@ -1,5 +1,8 @@
 import { MAX_HISTORY_ITEMS } from '../../../services/storage';
 import type { HistoryEntry } from '../../../types/prompt';
+import { Panel } from '../../../shared/components/Panel/Panel';
+import { PanelHeader } from '../../../shared/components/PanelHeader/PanelHeader';
+import { PanelSection } from '../../../shared/components/PanelSection/PanelSection';
 import { TrashIcon } from '../../../shared/components/TrashIcon/TrashIcon';
 import './HistoryPanel.css';
 
@@ -34,134 +37,136 @@ export function HistoryPanel({
   onClearAll,
 }: HistoryPanelProps) {
   return (
-    <article className="panel history-panel">
-      <div className="panel-header">
-        <div>
-          <span className="panel-kicker">Histórico</span>
-          <h2 className="panel-title">Últimos {MAX_HISTORY_ITEMS} Prompts</h2>
-        </div>
-        {history.length > 0 ? (
-          <button type="button" className="secondary-btn" onClick={onClearAll}>
-            <TrashIcon />
-            <span>Limpar tudo</span>
-          </button>
-        ) : null}
-      </div>
+    <Panel className="history-panel">
+      <PanelSection>
+        <PanelHeader
+          kicker="Histórico"
+          title={`Últimos ${MAX_HISTORY_ITEMS} Prompts`}
+          action={
+            history.length > 0 ? (
+              <button type="button" className="secondary-btn" onClick={onClearAll}>
+                <TrashIcon />
+                <span>Limpar tudo</span>
+              </button>
+            ) : null
+          }
+        />
 
-      <div className="history-list">
-        {history.length === 0 ? (
-          <div className="history-empty">
-            Nenhum prompt salvo ainda. Clique em <strong>Copiar Prompt</strong> ou{' '}
-            <strong>Salvar</strong> para guardar até {MAX_HISTORY_ITEMS} direções localmente.
-          </div>
-        ) : (
-          history.map((entry) => {
-            const copied = isCopied(`history:${entry.id}`);
-            return (
-              <div
-                key={entry.id}
-                className="history-item"
-                role="button"
-                tabIndex={0}
-                title="Clique para visualizar o prompt completo"
-                onClick={() => onOpenEntry(entry)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    onOpenEntry(entry);
-                  }
-                }}
-              >
-                <div className="history-item-top">
-                  <div className="history-item-meta">
-                    <span className="history-brand">{entry.brandLabel}</span>
-                    <span className="history-cat">{entry.categoryLabel}</span>
+        <div className="history-list">
+          {history.length === 0 ? (
+            <div className="history-empty">
+              Nenhum prompt salvo ainda. Clique em <strong>Copiar Prompt</strong> ou{' '}
+              <strong>Salvar</strong> para guardar até {MAX_HISTORY_ITEMS} direções localmente.
+            </div>
+          ) : (
+            history.map((entry) => {
+              const copied = isCopied(`history:${entry.id}`);
+              return (
+                <div
+                  key={entry.id}
+                  className="history-item"
+                  role="button"
+                  tabIndex={0}
+                  title="Clique para visualizar o prompt completo"
+                  onClick={() => onOpenEntry(entry)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      onOpenEntry(entry);
+                    }
+                  }}
+                >
+                  <div className="history-item-top">
+                    <div className="history-item-meta">
+                      <span className="history-brand">{entry.brandLabel}</span>
+                      <span className="history-cat">{entry.categoryLabel}</span>
+                    </div>
+                    <span className="history-time">{formatTimestamp(entry.createdAt)}</span>
                   </div>
-                  <span className="history-time">{formatTimestamp(entry.createdAt)}</span>
+                  <div className="history-summary">{entry.summary}</div>
+                  <div className="history-snippet">{entry.prompt}</div>
+                  <div className="history-actions">
+                    <button
+                      type="button"
+                      className="history-btn is-primary"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onLoadEntry(entry);
+                      }}
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                        <path d="M3 3v5h5" />
+                      </svg>
+                      <span>Reutilizar</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="history-btn"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onCopyEntry(entry);
+                      }}
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        {copied ? (
+                          <polyline points="20 6 9 17 4 12" />
+                        ) : (
+                          <>
+                            <rect x="9" y="9" width="13" height="13" rx="2" />
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                          </>
+                        )}
+                      </svg>
+                      <span>{copied ? 'Copiado!' : 'Copiar'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="history-btn is-danger"
+                      aria-label="Remover do histórico"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onDeleteEntry(entry.id);
+                      }}
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                      </svg>
+                      <span>Remover</span>
+                    </button>
+                  </div>
                 </div>
-                <div className="history-summary">{entry.summary}</div>
-                <div className="history-snippet">{entry.prompt}</div>
-                <div className="history-actions">
-                  <button
-                    type="button"
-                    className="history-btn is-primary"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      onLoadEntry(entry);
-                    }}
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-                      <path d="M3 3v5h5" />
-                    </svg>
-                    <span>Reutilizar</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="history-btn"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      onCopyEntry(entry);
-                    }}
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      {copied ? (
-                        <polyline points="20 6 9 17 4 12" />
-                      ) : (
-                        <>
-                          <rect x="9" y="9" width="13" height="13" rx="2" />
-                          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                        </>
-                      )}
-                    </svg>
-                    <span>{copied ? 'Copiado!' : 'Copiar'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="history-btn is-danger"
-                    aria-label="Remover do histórico"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      onDeleteEntry(entry.id);
-                    }}
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <polyline points="3 6 5 6 21 6" />
-                      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                      <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
-                    </svg>
-                    <span>Remover</span>
-                  </button>
-                </div>
-              </div>
-            );
-          })
-        )}
-      </div>
-    </article>
+              );
+            })
+          )}
+        </div>
+      </PanelSection>
+    </Panel>
   );
 }

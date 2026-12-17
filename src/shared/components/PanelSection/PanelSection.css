@@ -1,0 +1,9 @@
+.panel-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.panel-section + .panel-section {
+  margin-top: 3.75rem;
+}

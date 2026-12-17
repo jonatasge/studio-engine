@@ -1,0 +1,28 @@
+.text-area {
+  width: 100%;
+  min-height: 104px;
+  resize: vertical;
+  line-height: 1.55;
+  background: rgba(10, 10, 10, 0.75);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  font-size: 0.87rem;
+  padding: 0.68rem 0.85rem;
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease;
+}
+
+.text-area::placeholder {
+  color: var(--text-dim);
+}
+
+.text-area:hover {
+  border-color: var(--border-hover);
+}
+
+.text-area:focus {
+  border-color: rgba(212, 175, 55, 0.75);
+  outline: none;
+}

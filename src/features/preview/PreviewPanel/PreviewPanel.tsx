@@ -4,6 +4,7 @@ import { buildPrompt, detectCombinationConflicts } from '../../../core/prompt-bu
 import { isFieldSelected } from '../../director/usePromptDirector';
 import type { CustomFieldKey, PromptDirectorState, PromptLanguage } from '../../../types/prompt';
 import { CopyButton } from '../../../shared/components/CopyButton/CopyButton';
+import { PanelHeader } from '../../../shared/components/PanelHeader/PanelHeader';
 import { SaveIcon } from '../../../shared/components/SaveIcon/SaveIcon';
 import { TrashIcon } from '../../../shared/components/TrashIcon/TrashIcon';
 import './PreviewPanel.css';
@@ -151,32 +152,32 @@ export function PreviewPanel({
       </div>
 
       <div className="flow-output-body">
-        <div className="panel-header is-flush">
-          <div>
-            <span className="panel-kicker">Saída em Tempo Real</span>
-            <h2 className="panel-title">Prompt Gerado</h2>
-          </div>
-          <div className="preview-toolbar">
-            <div className="lang-switch" role="group" aria-label="Idioma do prompt">
-              <button
-                type="button"
-                className={`lang-btn${state.language === 'pt' ? ' is-active' : ''}`}
-                aria-pressed={state.language === 'pt'}
-                onClick={() => onChangeLanguage('pt')}
-              >
-                PT
-              </button>
-              <button
-                type="button"
-                className={`lang-btn${state.language === 'en' ? ' is-active' : ''}`}
-                aria-pressed={state.language === 'en'}
-                onClick={() => onChangeLanguage('en')}
-              >
-                EN
-              </button>
+        <PanelHeader
+          kicker="Saída em Tempo Real"
+          title="Prompt Gerado"
+          action={
+            <div className="preview-toolbar">
+              <div className="lang-switch" role="group" aria-label="Idioma do prompt">
+                <button
+                  type="button"
+                  className={`lang-btn${state.language === 'pt' ? ' is-active' : ''}`}
+                  aria-pressed={state.language === 'pt'}
+                  onClick={() => onChangeLanguage('pt')}
+                >
+                  PT
+                </button>
+                <button
+                  type="button"
+                  className={`lang-btn${state.language === 'en' ? ' is-active' : ''}`}
+                  aria-pressed={state.language === 'en'}
+                  onClick={() => onChangeLanguage('en')}
+                >
+                  EN
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
+          }
+        />
 
         {warnings.length > 0 ? (
           <div className="combination-warnings">

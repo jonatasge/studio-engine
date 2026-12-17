@@ -1,7 +1,11 @@
 import { useEffect, useRef } from 'react';
 import './FieldSection.css';
 import type { PickerFieldConfig } from '../../../core/catalog';
+import { FieldGroup } from '../../../shared/components/FieldGroup/FieldGroup';
+import { Input } from '../../../shared/components/Input/Input';
 import { OptionGrid } from '../../../shared/components/OptionGrid/OptionGrid';
+import { PanelHeader } from '../../../shared/components/PanelHeader/PanelHeader';
+import { PanelSection } from '../../../shared/components/PanelSection/PanelSection';
 import { TrashIcon } from '../../../shared/components/TrashIcon/TrashIcon';
 import type { CustomFieldKey, PromptDirectorState } from '../../../types/prompt';
 import { isFieldSelected, isPickerFieldDisabled } from '../../director/usePromptDirector';
@@ -66,29 +70,29 @@ export function FieldSection({
   }, [showCustom, config.key]);
 
   return (
-    <section className="panel-section">
-      <div className="panel-header">
-        <div>
-          <span className="panel-kicker">
-            {config.section === 'model' || config.section === 'animal'
-              ? 'Aparência do Modelo'
-              : 'Direção Fotográfica'}
-          </span>
-          <h2 className="panel-title">{config.label}</h2>
-          {note ? <span className="still-note">{note}</span> : null}
-        </div>
-        {selected ? (
-          <button
-            type="button"
-            className="secondary-btn"
-            title="Deixar este campo para a IA (Outro)"
-            onClick={() => onClearField(config.key)}
-          >
-            <TrashIcon />
-            <span>Limpar campo</span>
-          </button>
-        ) : null}
-      </div>
+    <PanelSection>
+      <PanelHeader
+        kicker={
+          config.section === 'model' || config.section === 'animal'
+            ? 'Aparência do Modelo'
+            : 'Direção Fotográfica'
+        }
+        title={config.label}
+        subtitle={note || undefined}
+        action={
+          selected ? (
+            <button
+              type="button"
+              className="secondary-btn"
+              title="Deixar este campo para a IA (Outro)"
+              onClick={() => onClearField(config.key)}
+            >
+              <TrashIcon />
+              <span>Limpar campo</span>
+            </button>
+          ) : null
+        }
+      />
 
       <OptionGrid
         options={config.options}
@@ -99,24 +103,22 @@ export function FieldSection({
       />
 
       {showCustom ? (
-        <div className="custom-outro-wrap">
-          <div className="field-label-row">
-            <label className="field-label" htmlFor={inputId}>
-              Opção Personalizada — {config.label}
-            </label>
-            <span className="field-hint">Opcional · vazio = IA propõe</span>
-          </div>
-          <input
+        <FieldGroup
+          className="custom-outro-wrap"
+          label={`Opção Personalizada — ${config.label}`}
+          htmlFor={inputId}
+          hint="Opcional · vazio = IA propõe"
+        >
+          <Input
             id={inputId}
             ref={customInputRef}
-            type="text"
-            className="text-input custom-outro-input"
+            className="custom-outro-input"
             placeholder="Descreva sua opção personalizada (ou deixe vazio para a IA propor opções)..."
             value={state.customValues[config.key] ?? ''}
             onChange={(e) => onCustomChange(config.key, e.target.value)}
           />
-        </div>
+        </FieldGroup>
       ) : null}
-    </section>
+    </PanelSection>
   );
 }

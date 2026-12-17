@@ -1,0 +1,12 @@
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.35rem 1.4rem;
+}
+
+@media (max-width: 560px) {
+  .panel {
+    padding: 1rem;
+  }
+}

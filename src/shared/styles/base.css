@@ -50,121 +50,6 @@
   backdrop-filter: blur(3px);
 }
 
-/* Panel Surfaces */
-.panel {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 1.35rem 1.4rem;
-}
-
-.panel-section {
-  display: flex;
-  flex-direction: column;
-  gap: 1.1rem;
-}
-
-.panel-section + .panel-section {
-  margin-top: 3.75rem;
-}
-
-.panel-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 1.1rem;
-  padding-bottom: 0.85rem;
-  border-bottom: 1px solid var(--border);
-}
-
-.panel-kicker {
-  display: block;
-  font-size: 0.64rem;
-  font-weight: 600;
-  letter-spacing: 0.19em;
-  text-transform: uppercase;
-  color: var(--amber-lux);
-  margin-bottom: 0.22rem;
-}
-
-.panel-title {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  color: #ffffff;
-}
-
-/* Form Controls */
-.field-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  margin-bottom: 1.05rem;
-}
-
-.field-group:last-child {
-  margin-bottom: 0;
-}
-
-.field-label-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.field-label {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 500;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-}
-
-.field-hint {
-  font-size: 0.72rem;
-  color: var(--text-muted);
-}
-
-.text-input,
-.text-area {
-  width: 100%;
-  background: rgba(10, 10, 10, 0.75);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  color: var(--text);
-  font-size: 0.87rem;
-  padding: 0.68rem 0.85rem;
-  transition:
-    border-color 0.16s ease,
-    background-color 0.16s ease;
-}
-
-.text-input::placeholder,
-.text-area::placeholder {
-  color: var(--text-dim);
-}
-
-.text-input:hover,
-.text-area:hover {
-  border-color: var(--border-hover);
-}
-
-.text-input:focus,
-.text-area:focus {
-  border-color: rgba(212, 175, 55, 0.75);
-  outline: none;
-}
-
-.text-area {
-  min-height: 104px;
-  resize: vertical;
-  line-height: 1.55;
-}
-
 /* Shared Buttons & Pill Switches */
 .inline-link-btn {
   display: inline-flex;
@@ -275,15 +160,6 @@
 }
 
 @media (max-width: 560px) {
-  .panel {
-    padding: 1rem;
-  }
-
-  .panel-header {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
   .secondary-btn {
     flex: 1 1 0;
   }

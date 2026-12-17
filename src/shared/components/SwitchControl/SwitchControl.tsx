@@ -1,3 +1,5 @@
+import './SwitchControl.css';
+
 interface SwitchControlProps {
   checked: boolean;
   label: string;

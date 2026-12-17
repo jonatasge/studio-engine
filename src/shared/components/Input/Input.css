@@ -1,0 +1,25 @@
+.text-input {
+  width: 100%;
+  background: rgba(10, 10, 10, 0.75);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  font-size: 0.87rem;
+  padding: 0.68rem 0.85rem;
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease;
+}
+
+.text-input::placeholder {
+  color: var(--text-dim);
+}
+
+.text-input:hover {
+  border-color: var(--border-hover);
+}
+
+.text-input:focus {
+  border-color: rgba(212, 175, 55, 0.75);
+  outline: none;
+}
