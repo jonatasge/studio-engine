@@ -178,7 +178,7 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
       window.localStorage.setItem('studio-engine:history:v1', 'not-an-array');
     });
     await page.reload();
-    await expect(page.getByText('Especificações do Produto')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Especificações', exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Histórico (0)' })).toBeVisible();
   });
 
@@ -207,7 +207,7 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
     // Rota desconhecida redireciona para /produto
     await page.goto('/rota-inexistente');
     await expect(page).toHaveURL(/\/produto$/);
-    await expect(page.getByText('Especificações do Produto')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Especificações', exact: true })).toBeVisible();
   });
 
   test('navega entre previews (anterior/próximo e setas do teclado) nos modais de opção e preset', async ({

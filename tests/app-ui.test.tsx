@@ -33,7 +33,7 @@ describe('Studio Engine React UI', () => {
   it('renders the 3-column workspace with Product & References active by default', () => {
     renderApp();
     expect(screen.getByText(/STUDIO ENGINE/i)).toBeTruthy();
-    expect(screen.getByText(/Especificações do Produto/i)).toBeTruthy();
+    expect(screen.getByText(/^Especificações$/i)).toBeTruthy();
     expect(screen.getByLabelText(/Preview do prompt gerado/i)).toBeTruthy();
   });
 

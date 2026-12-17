@@ -29,8 +29,8 @@ export function ProductPanel({
       <section className="panel-section">
         <div className="panel-header">
           <div>
-            <span className="panel-kicker">Preferências &amp; Personalização</span>
-            <h2 className="panel-title">Diretrizes de Realismo</h2>
+            <span className="panel-kicker">Ajustes</span>
+            <h2 className="panel-title">Configurações Gerais</h2>
           </div>
         </div>
 
@@ -55,8 +55,8 @@ export function ProductPanel({
 
       <div className="panel-header">
         <div>
-          <span className="panel-kicker">Produto &amp; Marca</span>
-          <h2 className="panel-title">Especificações do Produto</h2>
+          <span className="panel-kicker">Marca &amp; Produto</span>
+          <h2 className="panel-title">Especificações</h2>
         </div>
       </div>
 
