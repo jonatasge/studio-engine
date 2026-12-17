@@ -1,7 +1,16 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { App } from '../src/App';
+
+function renderApp(initialEntries = ['/']) {
+  return render(
+    <MemoryRouter initialEntries={initialEntries}>
+      <App />
+    </MemoryRouter>
+  );
+}
 
 describe('Studio Engine React UI', () => {
   beforeEach(() => {
@@ -22,15 +31,15 @@ describe('Studio Engine React UI', () => {
   });
 
   it('renders the 3-column workspace with Product & References active by default', () => {
-    render(<App />);
+    renderApp();
     expect(screen.getByText(/STUDIO ENGINE/i)).toBeTruthy();
     expect(screen.getByText(/Trava Estrutural de Fidelidade 100%/i)).toBeTruthy();
     expect(screen.getByLabelText(/Preview do prompt gerado/i)).toBeTruthy();
   });
 
   it('applies a direction preset and updates the generated prompt', () => {
-    render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Presets de Direção/i }));
+    renderApp();
+    fireEvent.click(screen.getByRole('link', { name: /Presets de Direção/i }));
     const presetCard = screen.getAllByRole('button', { name: /Cinema 35mm/i })[0]!;
     fireEvent.click(presetCard);
 
@@ -40,17 +49,17 @@ describe('Studio Engine React UI', () => {
   });
 
   it('mutes model fields in sidebar when mode is set to Still', () => {
-    render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /^Modo$/i }));
+    renderApp();
+    fireEvent.click(screen.getByRole('link', { name: /^Modo$/i }));
     const stillCard = screen.getAllByRole('button', { name: /Still \/ Produto Isolado/i })[0]!;
     fireEvent.click(stillCard);
 
-    const modelPoseBtn = screen.getByRole('button', { name: /^Pose$/i });
-    expect(modelPoseBtn.className).toContain('is-muted');
+    const modelPoseLink = screen.getByRole('link', { name: /^Pose$/i });
+    expect(modelPoseLink.className).toContain('is-muted');
   });
 
   it('switches prompt language between PT and EN', () => {
-    render(<App />);
+    renderApp();
     const preview = screen.getByLabelText(/Preview do prompt gerado/i);
     const ptText = preview.textContent ?? '';
     fireEvent.click(screen.getByRole('button', { name: 'EN' }));
@@ -60,9 +69,9 @@ describe('Studio Engine React UI', () => {
   });
 
   it('saves prompt to local history and displays it in History panel', () => {
-    render(<App />);
+    renderApp();
     fireEvent.click(screen.getByRole('button', { name: /^Salvar$/i }));
-    const historyNav = screen.getByRole('button', { name: /Histórico \(1\)/i });
+    const historyNav = screen.getByRole('link', { name: /Histórico \(1\)/i });
     expect(historyNav).toBeTruthy();
 
     fireEvent.click(historyNav);
@@ -70,8 +79,7 @@ describe('Studio Engine React UI', () => {
   });
 
   it('opens and closes preset zoom modal on Escape', () => {
-    render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Presets de Direção/i }));
+    renderApp(['/presets']);
     fireEvent.click(screen.getByRole('button', { name: /Ampliar imagem de Cinema 35mm/i }));
 
     expect(screen.getByRole('dialog')).toBeTruthy();

@@ -1,15 +1,16 @@
 import type { ReactNode } from 'react';
+import { NavLink } from 'react-router-dom';
 import { PICKER_FIELDS } from '../../core/catalog';
 import type { NavSectionId } from '../../core/catalog';
+import { getRouteForNav } from '../../core/routes';
 import { isFieldSelected, isPickerFieldDisabled } from '../../hooks/usePromptDirector';
 import type { PromptDirectorState } from '../../types/prompt';
 
 interface SidebarNavProps {
-  activeNav: NavSectionId;
   state: PromptDirectorState;
   historyCount: number;
   mobileOpen: boolean;
-  onSelectNav: (id: NavSectionId) => void;
+  onNavigate?: () => void;
   onRandomizeDirection: () => void;
   onRandomizeModel: () => void;
 }
@@ -158,35 +159,36 @@ function renderNavIcon(id: NavSectionId): ReactNode {
 }
 
 export function SidebarNav({
-  activeNav,
   state,
   historyCount,
   mobileOpen,
-  onSelectNav,
+  onNavigate,
   onRandomizeDirection,
   onRandomizeModel,
 }: SidebarNavProps) {
   const directionFields = PICKER_FIELDS.filter((f) => f.section === 'direction');
   const modelFields = PICKER_FIELDS.filter((f) => f.section === 'model');
 
-  const renderNavBtn = (
+  const renderNavLink = (
     id: NavSectionId,
     label: string,
     selected = false,
     muted = false
   ) => (
-    <button
+    <NavLink
       key={id}
-      type="button"
-      className={`picker-field-btn${activeNav === id ? ' is-active' : ''}${muted ? ' is-muted' : ''}`}
-      onClick={() => onSelectNav(id)}
+      to={getRouteForNav(id)}
+      className={({ isActive }) =>
+        `picker-field-btn${isActive ? ' is-active' : ''}${muted ? ' is-muted' : ''}`
+      }
+      onClick={onNavigate}
     >
       <span className="picker-field-label">
         {renderNavIcon(id)}
         <span>{label}</span>
       </span>
       {selected ? <span className="picker-field-dot" title="Selecionado" /> : null}
-    </button>
+    </NavLink>
   );
 
   return (
@@ -215,13 +217,13 @@ export function SidebarNav({
 
       <nav>
         <div className="picker-sidebar-group">Início</div>
-        {renderNavBtn('produto', 'Produto & Referências', state.productDescription.trim().length > 0)}
-        {renderNavBtn('presets', 'Presets de Direção', state.activePreset !== null)}
-        {renderNavBtn('historico', `Histórico (${historyCount})`, false)}
+        {renderNavLink('produto', 'Produto & Referências', state.productDescription.trim().length > 0)}
+        {renderNavLink('presets', 'Presets de Direção', state.activePreset !== null)}
+        {renderNavLink('historico', `Histórico (${historyCount})`, false)}
 
         <div className="picker-sidebar-group">Direção Fotográfica</div>
         {directionFields.map((f) =>
-          renderNavBtn(
+          renderNavLink(
             f.key,
             f.label,
             isFieldSelected(state, f.key),
@@ -231,7 +233,7 @@ export function SidebarNav({
 
         <div className="picker-sidebar-group">Aparência do Modelo</div>
         {modelFields.map((f) =>
-          renderNavBtn(
+          renderNavLink(
             f.key,
             f.label,
             isFieldSelected(state, f.key),

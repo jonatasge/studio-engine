@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { PICKER_FIELDS } from './core/catalog';
 import type { NavSectionId } from './core/catalog';
+import { NAV_ROUTES, getRouteForNav } from './core/routes';
 import { useClipboard } from './hooks/useClipboard';
 import { useHistory } from './hooks/useHistory';
 import { usePromptDirector } from './hooks/usePromptDirector';
@@ -17,6 +19,9 @@ import { OptionCompareModal } from './components/modals/OptionCompareModal';
 import { PresetZoomModal } from './components/modals/PresetZoomModal';
 
 export function App() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const {
     state,
     setBrandName,
@@ -38,7 +43,6 @@ export function App() {
   const { history, recordEntry, removeEntry, clearAll: clearHistoryAll } = useHistory();
   const { isCopied, copy } = useClipboard();
 
-  const [activeNav, setActiveNav] = useState<NavSectionId>('produto');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSheetExpanded, setMobileSheetExpanded] = useState(false);
   const [flashPreview, setFlashPreview] = useState(false);
@@ -61,6 +65,13 @@ export function App() {
     };
   }, []);
 
+  useEffect(() => {
+    setMobileMenuOpen(false);
+    if (centerRef.current) {
+      centerRef.current.scrollTop = 0;
+    }
+  }, [location.pathname]);
+
   const triggerFlash = useCallback(() => {
     setFlashPreview(true);
     if (flashTimerRef.current !== null) {
@@ -72,13 +83,13 @@ export function App() {
     }, 360);
   }, []);
 
-  const handleSelectNav = useCallback((id: NavSectionId) => {
-    setActiveNav(id);
-    setMobileMenuOpen(false);
-    if (centerRef.current) {
-      centerRef.current.scrollTop = 0;
-    }
-  }, []);
+  const handleSelectNav = useCallback(
+    (id: NavSectionId) => {
+      navigate(getRouteForNav(id));
+      setMobileMenuOpen(false);
+    },
+    [navigate]
+  );
 
   const handleCopyMainPrompt = useCallback(
     async (prompt: string) => {
@@ -121,7 +132,6 @@ export function App() {
     triggerFlash();
   }, [randomizeModel, triggerFlash]);
 
-  const activeFieldConfig = PICKER_FIELDS.find((f) => f.key === activeNav) ?? null;
   const activeHistoryEntry = historyModalId
     ? history.find((e) => e.id === historyModalId) ?? null
     : null;
@@ -140,11 +150,10 @@ export function App() {
 
       <main className="flow-workspace">
         <SidebarNav
-          activeNav={activeNav}
           state={state}
           historyCount={history.length}
           mobileOpen={mobileMenuOpen}
-          onSelectNav={handleSelectNav}
+          onNavigate={() => setMobileMenuOpen(false)}
           onRandomizeDirection={handleRandomizeDirection}
           onRandomizeModel={handleRandomizeModel}
         />
@@ -154,41 +163,63 @@ export function App() {
           className="flow-center"
           aria-label="Opções do item selecionado"
         >
-          {activeNav === 'produto' ? (
-            <ProductPanel
-              state={state}
-              onBrandChange={setBrandName}
-              onCategoryChange={setCategory}
-              onDescriptionChange={setProductDescription}
-              onToggleReference={toggleReference}
-              onToggleAntiAi={setAntiAiLock}
+          <Routes>
+            <Route path="/" element={<Navigate to={NAV_ROUTES.produto} replace />} />
+            <Route
+              path={NAV_ROUTES.produto}
+              element={
+                <ProductPanel
+                  state={state}
+                  onBrandChange={setBrandName}
+                  onCategoryChange={setCategory}
+                  onDescriptionChange={setProductDescription}
+                  onToggleReference={toggleReference}
+                  onToggleAntiAi={setAntiAiLock}
+                />
+              }
             />
-          ) : activeNav === 'presets' ? (
-            <PresetsPanel
-              activePreset={state.activePreset}
-              onSelectPreset={handleApplyPreset}
-              onZoomPreset={(id) => setPresetModalId(id)}
+            <Route
+              path={NAV_ROUTES.presets}
+              element={
+                <PresetsPanel
+                  activePreset={state.activePreset}
+                  onSelectPreset={handleApplyPreset}
+                  onZoomPreset={(id) => setPresetModalId(id)}
+                />
+              }
             />
-          ) : activeNav === 'historico' ? (
-            <HistoryPanel
-              history={history}
-              isCopied={isCopied}
-              onOpenEntry={(entry) => setHistoryModalId(entry.id)}
-              onLoadEntry={handleLoadHistoryEntry}
-              onCopyEntry={(entry) => copy(entry.prompt, `history:${entry.id}`)}
-              onDeleteEntry={removeEntry}
-              onClearAll={clearHistoryAll}
+            <Route
+              path={NAV_ROUTES.historico}
+              element={
+                <HistoryPanel
+                  history={history}
+                  isCopied={isCopied}
+                  onOpenEntry={(entry) => setHistoryModalId(entry.id)}
+                  onLoadEntry={handleLoadHistoryEntry}
+                  onCopyEntry={(entry) => copy(entry.prompt, `history:${entry.id}`)}
+                  onDeleteEntry={removeEntry}
+                  onClearAll={clearHistoryAll}
+                />
+              }
             />
-          ) : activeFieldConfig ? (
-            <FieldPickerPanel
-              config={activeFieldConfig}
-              state={state}
-              onSelectOption={selectOption}
-              onClearField={clearParam}
-              onCustomChange={setCustomValue}
-              onZoomOption={(key, value) => setOptionModal({ key, value })}
-            />
-          ) : null}
+            {PICKER_FIELDS.map((field) => (
+              <Route
+                key={field.key}
+                path={NAV_ROUTES[field.key]}
+                element={
+                  <FieldPickerPanel
+                    config={field}
+                    state={state}
+                    onSelectOption={selectOption}
+                    onClearField={clearParam}
+                    onCustomChange={setCustomValue}
+                    onZoomOption={(key, value) => setOptionModal({ key, value })}
+                  />
+                }
+              />
+            ))}
+            <Route path="*" element={<Navigate to={NAV_ROUTES.produto} replace />} />
+          </Routes>
         </section>
 
         <PreviewPanel

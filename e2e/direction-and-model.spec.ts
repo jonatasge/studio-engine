@@ -8,7 +8,8 @@ test.describe('Direção Fotográfica, Modelo & Regras Contextuais', () => {
   });
 
   test('seleciona opção, limpa campo e usa opção Outro personalizada', async ({ page }) => {
-    await page.getByRole('button', { name: 'Formato', exact: true }).click();
+    await page.getByRole('link', { name: 'Formato', exact: true }).click();
+    await expect(page).toHaveURL(/\/formato$/);
     const editorialCard = page.locator('.option-card', { hasText: 'Editorial' }).first();
     await editorialCard.click();
     await expect(editorialCard).toHaveAttribute('aria-pressed', 'true');
@@ -33,7 +34,7 @@ test.describe('Direção Fotográfica, Modelo & Regras Contextuais', () => {
     page,
   }) => {
     // Dual-pane em Iluminação
-    await page.getByRole('button', { name: 'Iluminação', exact: true }).click();
+    await page.getByRole('link', { name: 'Iluminação', exact: true }).click();
     await page.locator('.option-zoom-btn').first().click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
@@ -42,7 +43,7 @@ test.describe('Direção Fotográfica, Modelo & Regras Contextuais', () => {
     await expect(dialog).toBeHidden();
 
     // Single-pane em Cenário
-    await page.getByRole('button', { name: 'Cenário', exact: true }).click();
+    await page.getByRole('link', { name: 'Cenário', exact: true }).click();
     await page.locator('.option-zoom-btn').first().click();
     await expect(dialog).toBeVisible();
     await expect(dialog.getByText('Base Original')).toBeHidden();
@@ -51,25 +52,25 @@ test.describe('Direção Fotográfica, Modelo & Regras Contextuais', () => {
   });
 
   test('modo Still desativa Atitude e campos de Modelo', async ({ page }) => {
-    await page.getByRole('button', { name: 'Modo', exact: true }).click();
+    await page.getByRole('link', { name: 'Modo', exact: true }).click();
     await page.locator('.option-card', { hasText: 'Still / Produto Isolado' }).click();
 
-    await expect(page.getByRole('button', { name: 'Atitude / Ação' })).toHaveClass(/is-muted/);
-    await expect(page.getByRole('button', { name: 'Pose' })).toHaveClass(/is-muted/);
+    await expect(page.getByRole('link', { name: 'Atitude / Ação' })).toHaveClass(/is-muted/);
+    await expect(page.getByRole('link', { name: 'Pose' })).toHaveClass(/is-muted/);
 
-    await page.getByRole('button', { name: 'Pose' }).click();
+    await page.getByRole('link', { name: 'Pose' }).click();
     await expect(page.getByText('Desativado no modo Still / Produto Isolado')).toBeVisible();
     await expect(page.locator('.option-cards-grid')).toHaveClass(/is-disabled/);
   });
 
   test('Vista de Topo (90°) desativa Ângulo — Posição e Rotação', async ({ page }) => {
-    await page.getByRole('button', { name: 'Ângulo — Vertical' }).click();
+    await page.getByRole('link', { name: 'Ângulo — Vertical' }).click();
     await page.locator('.option-card', { hasText: 'Vista de Topo' }).click();
 
-    await expect(page.getByRole('button', { name: 'Ângulo — Posição' })).toHaveClass(/is-muted/);
-    await expect(page.getByRole('button', { name: 'Ângulo — Rotação' })).toHaveClass(/is-muted/);
+    await expect(page.getByRole('link', { name: 'Ângulo — Posição' })).toHaveClass(/is-muted/);
+    await expect(page.getByRole('link', { name: 'Ângulo — Rotação' })).toHaveClass(/is-muted/);
 
-    await page.getByRole('button', { name: 'Ângulo — Posição' }).click();
+    await page.getByRole('link', { name: 'Ângulo — Posição' }).click();
     await expect(page.getByText('Ignorado em Vista de Topo (90°)')).toBeVisible();
   });
 

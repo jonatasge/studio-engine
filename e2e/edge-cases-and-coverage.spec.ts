@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { PICKER_FIELDS } from '../src/core/catalog';
+import { getRouteForNav } from '../src/core/routes';
 
 test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobile', () => {
   test.beforeEach(async ({ page, context }) => {
@@ -16,12 +17,12 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
 
     const modelFields = PICKER_FIELDS.filter((f) => f.section === 'model');
     for (const field of modelFields) {
-      await expect(page.getByRole('button', { name: field.label, exact: true })).toHaveClass(
+      await expect(page.getByRole('link', { name: field.label, exact: true })).toHaveClass(
         /is-muted/
       );
     }
 
-    await page.getByRole('button', { name: 'Modelo — Sexo', exact: true }).click();
+    await page.getByRole('link', { name: 'Modelo — Sexo', exact: true }).click();
     await expect(
       page.getByText('Desativado porque "Ref. de Modelo / Cenário" está marcado')
     ).toBeVisible();
@@ -29,10 +30,10 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
   });
 
   test('exibe alerta de conflito e marca mini-chips com is-conflict', async ({ page }) => {
-    await page.getByRole('button', { name: 'Formato', exact: true }).click();
+    await page.getByRole('link', { name: 'Formato', exact: true }).click();
     await page.locator('.option-card', { hasText: 'E-commerce / Still' }).click();
 
-    await page.getByRole('button', { name: 'Modo', exact: true }).click();
+    await page.getByRole('link', { name: 'Modo', exact: true }).click();
     await page.locator('.option-card', { hasText: 'Com Modelo' }).click();
 
     const warnings = page.locator('.combination-warnings');
@@ -57,7 +58,8 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
     });
 
     for (const field of PICKER_FIELDS) {
-      await page.getByRole('button', { name: field.label, exact: true }).click();
+      await page.getByRole('link', { name: field.label, exact: true }).click();
+      await expect(page).toHaveURL(new RegExp(`${getRouteForNav(field.key)}$`));
       await expect(page.locator('.flow-center .panel-title')).toHaveText(field.label);
       await expect(page.locator('.option-card').first()).toBeVisible();
     }
@@ -69,7 +71,7 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
     page,
   }) => {
     // Teclado Enter em OptionCard e toggle off ao clicar novamente
-    await page.getByRole('button', { name: 'Formato', exact: true }).click();
+    await page.getByRole('link', { name: 'Formato', exact: true }).click();
     const campanhaCard = page.locator('.option-card', { hasText: 'Campanha' }).first();
     await campanhaCard.focus();
     await page.keyboard.press('Enter');
@@ -81,7 +83,7 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
     await expect(page.locator('.selected-mini-strip')).toContainText('Nenhum parâmetro fixado');
 
     // Teclado Space em PresetCard + fechar PresetZoomModal clicando no backdrop
-    await page.getByRole('button', { name: /Presets de Direção/i }).click();
+    await page.getByRole('link', { name: /Presets de Direção/i }).click();
     const presetCard = page.locator('.preset-card').first();
     await presetCard.focus();
     await page.keyboard.press(' ');
@@ -97,7 +99,7 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
   test('zoom avançado no ZoomableSurface: clique 200%, wheel, drag/pan e botão reset 100%', async ({
     page,
   }) => {
-    await page.getByRole('button', { name: /Presets de Direção/i }).click();
+    await page.getByRole('link', { name: /Presets de Direção/i }).click();
     await page.locator('.preset-zoom-btn').first().click();
 
     const dialog = page.getByRole('dialog');
@@ -140,14 +142,14 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
   }) => {
     // Contadores e Resetar
     await page.locator('#brand-input').fill('Studio Test');
-    await page.getByRole('button', { name: 'Formato', exact: true }).click();
+    await page.getByRole('link', { name: 'Formato', exact: true }).click();
     await page.locator('.option-card', { hasText: 'Editorial' }).first().click();
 
     await expect(page.locator('.prompt-stats')).toContainText(/\d+ palavras · \d+ caracteres/);
     await page.getByRole('button', { name: 'Resetar', exact: true }).click();
     await expect(page.locator('.selected-mini-strip')).toContainText('Nenhum parâmetro fixado');
 
-    await page.getByRole('button', { name: 'Produto & Referências' }).click();
+    await page.getByRole('link', { name: 'Produto & Referências' }).click();
     await expect(page.locator('#brand-input')).toHaveValue('');
 
     // Limite de 10 itens no histórico
@@ -155,9 +157,9 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
       await page.locator('#brand-input').fill(`Brand ${i}`);
       await page.getByRole('button', { name: 'Salvar', exact: true }).click();
     }
-    const historyBtn = page.getByRole('button', { name: /Histórico \(10\)/ });
-    await expect(historyBtn).toBeVisible();
-    await historyBtn.click();
+    const historyLink = page.getByRole('link', { name: /Histórico \(10\)/ });
+    await expect(historyLink).toBeVisible();
+    await historyLink.click();
     await expect(page.locator('.history-item')).toHaveCount(10);
 
     // Ações diretas no card do histórico (Copiar e Reutilizar sem abrir modal)
@@ -167,7 +169,7 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
 
     const olderCard = page.locator('.history-item', { hasText: 'Brand 2' });
     await olderCard.getByRole('button', { name: 'Reutilizar' }).click();
-    await page.getByRole('button', { name: 'Produto & Referências' }).click();
+    await page.getByRole('link', { name: 'Produto & Referências' }).click();
     await expect(page.locator('#brand-input')).toHaveValue('Brand 2');
 
     // Resiliência a localStorage corrompido
@@ -177,7 +179,35 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
     });
     await page.reload();
     await expect(page.getByText('Trava Estrutural de Fidelidade 100%')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Histórico (0)' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Histórico (0)' })).toBeVisible();
+  });
+
+  test('roteamento: acesso direto por URL, histórico do navegador (voltar/avançar) e fallback', async ({
+    page,
+  }) => {
+    // Acesso direto por URL
+    await page.goto('/iluminacao');
+    await expect(page.locator('.flow-center .panel-title')).toHaveText('Iluminação');
+    await expect(page.getByRole('link', { name: 'Iluminação', exact: true })).toHaveClass(
+      /is-active/
+    );
+
+    // Navegação pelo menu e voltar/avançar do navegador
+    await page.getByRole('link', { name: 'Presets de Direção' }).click();
+    await expect(page).toHaveURL(/\/presets$/);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/iluminacao$/);
+    await expect(page.locator('.flow-center .panel-title')).toHaveText('Iluminação');
+
+    await page.goForward();
+    await expect(page).toHaveURL(/\/presets$/);
+    await expect(page.getByText('Direções Prontas de Campanha')).toBeVisible();
+
+    // Rota desconhecida redireciona para /produto
+    await page.goto('/rota-inexistente');
+    await expect(page).toHaveURL(/\/produto$/);
+    await expect(page.getByText('Trava Estrutural de Fidelidade 100%')).toBeVisible();
   });
 
   test('mobile: fechar drawer pelo backdrop e copiar pelo botão do bottom sheet', async ({

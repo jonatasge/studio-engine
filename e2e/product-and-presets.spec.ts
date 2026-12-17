@@ -51,7 +51,8 @@ test.describe('Produto, Referências & Presets', () => {
   });
 
   test('seleciona preset e usa modal de zoom com controles e Escape', async ({ page }) => {
-    await page.getByRole('button', { name: /Presets de Direção/i }).click();
+    await page.getByRole('link', { name: /Presets de Direção/i }).click();
+    await expect(page).toHaveURL(/\/presets$/);
     await expect(page.getByText('Direções Prontas de Campanha')).toBeVisible();
 
     // Abre modal de zoom do preset
