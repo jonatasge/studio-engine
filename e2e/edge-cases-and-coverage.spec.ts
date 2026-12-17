@@ -140,17 +140,17 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
   test('botão Resetar, contadores, ações diretas no histórico, limite de 10 itens e localStorage corrompido', async ({
     page,
   }) => {
-    // Contadores e Resetar
+    // Contadores e Limpar (preserva Ajustes)
     await page.locator('#brand-input').fill('Studio Test');
     await page.getByRole('link', { name: 'Formato', exact: true }).click();
     await page.locator('.option-card', { hasText: 'Editorial' }).first().click();
 
     await expect(page.locator('.prompt-stats')).toContainText(/\d+ palavras · \d+ caracteres/);
-    await page.getByRole('button', { name: 'Resetar', exact: true }).click();
+    await page.getByRole('button', { name: 'Limpar', exact: true }).click();
     await expect(page.locator('.selected-mini-strip')).toContainText('Nenhum parâmetro fixado');
 
     await page.getByRole('link', { name: 'Ajustes' }).click();
-    await expect(page.locator('#brand-input')).toHaveValue('');
+    await expect(page.locator('#brand-input')).toHaveValue('Studio Test');
 
     // Limite de 10 itens no histórico
     for (let i = 1; i <= 11; i++) {

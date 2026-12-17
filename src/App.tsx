@@ -38,7 +38,7 @@ export function App() {
     randomizeDirection,
     randomizeModel,
     loadState,
-    resetAll,
+    clearSelections,
   } = usePromptDirector();
 
   const { history, recordEntry, removeEntry, clearAll: clearHistoryAll } = useHistory();
@@ -233,7 +233,7 @@ export function App() {
           onChangeLanguage={setLanguage}
           onCopyPrompt={handleCopyMainPrompt}
           onSaveHistory={handleSaveHistory}
-          onResetAll={resetAll}
+          onClearSelections={clearSelections}
           onRandomizeDirection={handleRandomizeDirection}
           onRandomizeModel={handleRandomizeModel}
         />

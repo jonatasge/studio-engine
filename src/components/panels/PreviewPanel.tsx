@@ -17,7 +17,7 @@ interface PreviewPanelProps {
   onChangeLanguage: (lang: PromptLanguage) => void;
   onCopyPrompt: (prompt: string) => void;
   onSaveHistory: () => void;
-  onResetAll: () => void;
+  onClearSelections: () => void;
   onRandomizeDirection: () => void;
   onRandomizeModel: () => void;
 }
@@ -46,7 +46,7 @@ export function PreviewPanel({
   onChangeLanguage,
   onCopyPrompt,
   onSaveHistory,
-  onResetAll,
+  onClearSelections,
   onRandomizeDirection,
   onRandomizeModel,
 }: PreviewPanelProps) {
@@ -235,11 +235,11 @@ export function PreviewPanel({
           <button
             type="button"
             className="secondary-btn"
-            title="Resetar tudo"
-            onClick={onResetAll}
+            title="Limpar parâmetros de direção e modelo"
+            onClick={onClearSelections}
           >
             <TrashIcon />
-            <span>Resetar</span>
+            <span>Limpar</span>
           </button>
           <button
             type="button"

@@ -215,6 +215,22 @@ export function usePromptDirector() {
     setState({ ...nextState });
   }, []);
 
+  const clearSelections = useCallback(() => {
+    setState((prev) => ({
+      ...DEFAULT_STATE,
+      includeProduct: prev.includeProduct,
+      brandName: prev.brandName,
+      category: prev.category,
+      productDescription: prev.productDescription,
+      references: [...prev.references],
+      antiAiLock: prev.antiAiLock,
+      language: prev.language,
+      targetModel: prev.targetModel,
+      customValues: {},
+      explicitOutros: [],
+    }));
+  }, []);
+
   const resetAll = useCallback(() => {
     setState({
       ...DEFAULT_STATE,
@@ -241,6 +257,7 @@ export function usePromptDirector() {
     randomizeDirection,
     randomizeModel,
     loadState,
+    clearSelections,
     resetAll,
   };
 }
