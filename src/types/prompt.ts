@@ -85,11 +85,7 @@ export type AngleVerticalId =
   | 'outro';
 
 export type AngleHorizontalId =
-  | 'frontal'
-  | 'angulo-lateral'
-  | 'vista-costas'
-  | 'ponto-de-vista-pov'
-  | 'outro';
+  'frontal' | 'angulo-lateral' | 'vista-costas' | 'ponto-de-vista-pov' | 'outro';
 
 export type AngleRollId = 'reto' | 'angulo-holandes' | 'outro';
 
@@ -123,22 +119,10 @@ export type AttitudeId =
 export type ModelSexId = 'livre' | 'feminino' | 'masculino' | 'androgino' | 'outro';
 
 export type ModelEthnicityId =
-  | 'livre'
-  | 'branca'
-  | 'negra'
-  | 'parda-latina'
-  | 'asiatica'
-  | 'indigena-mista'
-  | 'outro';
+  'livre' | 'branca' | 'negra' | 'parda-latina' | 'asiatica' | 'indigena-mista' | 'outro';
 
 export type ModelHairColorId =
-  | 'livre'
-  | 'preto'
-  | 'castanho'
-  | 'loiro'
-  | 'ruivo'
-  | 'grisalho-platinado'
-  | 'outro';
+  'livre' | 'preto' | 'castanho' | 'loiro' | 'ruivo' | 'grisalho-platinado' | 'outro';
 
 export type ModelHairCutId =
   | 'livre'
@@ -229,14 +213,7 @@ export type ModelPoseId =
 
 export type ModelSubjectType = 'pessoa' | 'animal';
 
-export type AnimalSpeciesId =
-  | 'livre'
-  | 'cachorro'
-  | 'gato'
-  | 'cavalo'
-  | 'ave'
-  | 'coelho'
-  | 'outro';
+export type AnimalSpeciesId = 'livre' | 'cachorro' | 'gato' | 'cavalo' | 'ave' | 'coelho' | 'outro';
 
 export type AnimalPoseId =
   | 'livre'

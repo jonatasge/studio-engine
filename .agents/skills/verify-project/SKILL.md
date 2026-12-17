@@ -11,21 +11,25 @@ description: >-
 Execute os comandos abaixo a partir da raiz do projeto (`/Users/jonatas/git/studio-engine`):
 
 1. **Checagem de tipos:**
+
    ```bash
    npm run typecheck
    ```
 
 2. **Testes unitários e de fuzzing (Vitest):**
+
    ```bash
    npm test
    ```
 
 3. **Build de produção:**
+
    ```bash
    npm run build
    ```
 
 4. **Testes de interface E2E (Playwright):**
+
    ```bash
    npm run test:e2e
    ```

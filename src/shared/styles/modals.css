@@ -59,7 +59,9 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  transition: border-color 0.15s ease, color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .modal-close-btn svg {
@@ -97,7 +99,9 @@
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .modal-nav-btn svg {
@@ -253,7 +257,9 @@
   line-height: 1;
   padding: 0.42rem 0.58rem;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .zoom-btn:hover:not(:disabled) {

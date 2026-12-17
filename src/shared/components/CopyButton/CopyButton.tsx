@@ -14,11 +14,7 @@ export function CopyButton({
   className = 'copy-btn',
 }: CopyButtonProps) {
   return (
-    <button
-      type="button"
-      className={`${className}${copied ? ' is-copied' : ''}`}
-      onClick={onClick}
-    >
+    <button type="button" className={`${className}${copied ? ' is-copied' : ''}`} onClick={onClick}>
       <svg
         viewBox="0 0 24 24"
         fill="none"

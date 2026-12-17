@@ -46,7 +46,7 @@ jobs:
         env:
           # Relative base path './' works on both
           # https://<user>.github.io/<repo>/ and custom domains.
-          VITE_BASE_PATH: "./"
+          VITE_BASE_PATH: './'
         run: npm run build
 
       - name: Upload static artifact to GitHub Pages

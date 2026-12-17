@@ -7,41 +7,49 @@
 ## Parte 1 — Novas Iluminações (Anexar `public/base.jpeg`)
 
 ### `public/options/lighting/rembrandt.jpg`
+
 ```text
 Iluminação Rembrandt clássica a 45° no homem da foto anexa, com fundo escuro: um lado do rosto bem iluminado e no lado da sombra um triângulo nítido de luz abaixo do olho. Proporção 1:1.
 ```
 
 ### `public/options/lighting/butterfly.jpg`
+
 ```text
 Iluminação Butterfly / Paramount frontal alta diretamente acima da câmera no homem da foto anexa, criando uma pequena sombra simétrica logo abaixo do nariz e realçando as maçãs do rosto, fundo cinza escuro. Proporção 1:1.
 ```
 
 ### `public/options/lighting/loop.jpg`
+
 ```text
 Iluminação Loop a 35° ligeiramente acima dos olhos no homem da foto anexa, formando uma sombra curta e suave ao lado do nariz com modelagem natural, fundo neutro escuro. Proporção 1:1.
 ```
 
 ### `public/options/lighting/clamshell.jpg`
+
 ```text
 Iluminação Clamshell (duas luzes frontais: uma acima e um rebatedor branco logo abaixo fora de quadro) no homem da foto anexa, deixando o rosto uniforme, luminoso e praticamente sem sombras sob os olhos e queixo. Proporção 1:1.
 ```
 
 ### `public/options/lighting/luz-suave-difusa.jpg`
+
 ```text
 Luz grande e muito suave altamente difusa (softbox amplo) no homem da foto anexa no escritório, com sombras bem macias e transição tonal contínua sem nenhum recorte duro. Proporção 1:1.
 ```
 
 ### `public/options/lighting/low-key.jpg`
+
 ```text
 Fotografia Low-Key no homem da foto anexa: fundo e ambiente mergulhados em breu quase total, com apenas um feixe estreito de luz recortando parte do rosto e do blazer. Proporção 1:1.
 ```
 
 ### `public/options/lighting/high-key.jpg`
+
 ```text
 Fotografia High-Key no homem da foto anexa: fundo branco estourado muito luminoso, exposição alta limpa e sombras mínimas abertas. Proporção 1:1.
 ```
 
 ### `public/options/lighting/luz-cruzada-dual.jpg`
+
 ```text
 Iluminação cruzada cinematográfica no homem da foto anexa sobre fundo escuro: luz quente âmbar vindo da esquerda e recorte azul/ciano frio vindo da direita. Proporção 1:1.
 ```

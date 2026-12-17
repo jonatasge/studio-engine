@@ -24,7 +24,10 @@ describe('randomizeBoldDirection', () => {
       language: 'pt',
     };
 
-    const next = randomizeBoldDirection(input, createSequenceRng([0.1, 0.4, 0.7, 0.2, 0.9, 0.3, 0.6]));
+    const next = randomizeBoldDirection(
+      input,
+      createSequenceRng([0.1, 0.4, 0.7, 0.2, 0.9, 0.3, 0.6])
+    );
 
     expect(next.brandName).toBe(input.brandName);
     expect(next.category).toBe(input.category);
@@ -35,7 +38,10 @@ describe('randomizeBoldDirection', () => {
   });
 
   it('changes scenario, lighting, lens, cameraEffect, angle axes, framing, film, format, and attitude away from the immediately previous roll', () => {
-    const next = randomizeBoldDirection(DEFAULT_STATE, createSequenceRng([0.2, 0.3, 0.5, 0.6, 0.4, 0.35, 0.45, 0.7, 0.8, 0.1, 0.25]));
+    const next = randomizeBoldDirection(
+      DEFAULT_STATE,
+      createSequenceRng([0.2, 0.3, 0.5, 0.6, 0.4, 0.35, 0.45, 0.7, 0.8, 0.1, 0.25])
+    );
 
     expect(next.format).not.toBe(DEFAULT_STATE.format);
     expect(next.scenario).not.toBe(DEFAULT_STATE.scenario);
@@ -50,11 +56,17 @@ describe('randomizeBoldDirection', () => {
 
   it('never pairs ecommerce-still format with com-modelo mode and never pairs sobre-ombro with still mode', () => {
     for (let i = 0; i < 40; i += 1) {
-      const modelState = randomizeBoldDirection(DEFAULT_STATE, createSequenceRng([0.05, (i * 0.17) % 1, (i * 0.31) % 1]));
+      const modelState = randomizeBoldDirection(
+        DEFAULT_STATE,
+        createSequenceRng([0.05, (i * 0.17) % 1, (i * 0.31) % 1])
+      );
       expect(modelState.mode).toBe('com-modelo');
       expect(modelState.format).not.toBe('ecommerce-still');
 
-      const stillState = randomizeBoldDirection(DEFAULT_STATE, createSequenceRng([0.95, (i * 0.17) % 1, (i * 0.31) % 1]));
+      const stillState = randomizeBoldDirection(
+        DEFAULT_STATE,
+        createSequenceRng([0.95, (i * 0.17) % 1, (i * 0.31) % 1])
+      );
       expect(stillState.mode).toBe('still');
       expect(stillState.framing).not.toBe('sobre-ombro');
 
@@ -76,12 +88,18 @@ describe('randomizeBoldDirection', () => {
   });
 
   it('can roll still mode with full camera and format pool', () => {
-    const next = randomizeBoldDirection(DEFAULT_STATE, createSequenceRng([0.95, 0.99, 0.5, 0.5, 0.85, 0.5, 0.5]));
+    const next = randomizeBoldDirection(
+      DEFAULT_STATE,
+      createSequenceRng([0.95, 0.99, 0.5, 0.5, 0.85, 0.5, 0.5])
+    );
     expect(next.mode).toBe('still');
   });
 
   it('randomizes Step 4 model appearance into concrete non-livre values and keeps buzz cut short', () => {
-    const rolled = randomizeModelAppearance(DEFAULT_STATE, createSequenceRng([0.1, 0.2, 0.3, 0.75, 0.5, 0.4]));
+    const rolled = randomizeModelAppearance(
+      DEFAULT_STATE,
+      createSequenceRng([0.1, 0.2, 0.3, 0.75, 0.5, 0.4])
+    );
     expect(rolled.modelSex).not.toBe('livre');
     expect(rolled.modelEthnicity).not.toBe('livre');
     expect(rolled.modelHairColor).not.toBe('livre');

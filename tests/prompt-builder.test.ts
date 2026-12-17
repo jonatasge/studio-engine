@@ -24,7 +24,8 @@ describe('prompt-builder', () => {
       brandName: 'KRONOS LAB',
       category: 'relogios-joias',
       mode: 'com-modelo',
-      productDescription: 'Caixa octogonal irregular em titânio escovado com dial preto fosco e logo gravado às 12h.',
+      productDescription:
+        'Caixa octogonal irregular em titânio escovado com dial preto fosco e logo gravado às 12h.',
       references: ['frente', 'macro-detalhe', 'logo'],
     };
 
@@ -77,7 +78,9 @@ describe('prompt-builder', () => {
       activePreset: null,
     });
 
-    expect(wetAsphaltNoon).toContain('Asfalto urbano escuro recém-molhado sob brilho solar intenso');
+    expect(wetAsphaltNoon).toContain(
+      'Asfalto urbano escuro recém-molhado sob brilho solar intenso'
+    );
     expect(wetAsphaltNoon).not.toContain('à noite');
   });
 
@@ -89,7 +92,9 @@ describe('prompt-builder', () => {
     });
 
     expect(promptEn.startsWith('[100% FIDELITY LOCK')).toBe(true);
-    expect(promptEn).toContain('Discard the reference background, lighting, and staging completely');
+    expect(promptEn).toContain(
+      'Discard the reference background, lighting, and staging completely'
+    );
     expect(promptEn).toContain('Brand: ATELIER RAW');
     expect(promptEn).toContain('[ANTI-AI LOCK]');
   });
@@ -139,7 +144,9 @@ describe('prompt-builder', () => {
     expect(birdEyeModel).toContain('Plano & Composição: Plano geral de corpo inteiro');
 
     expect(birdEyeStill).toContain('flat lay');
-    expect(birdEyeStill).toContain('Plano & Composição: Plano geral amplo exibindo o produto inteiro');
+    expect(birdEyeStill).toContain(
+      'Plano & Composição: Plano geral amplo exibindo o produto inteiro'
+    );
   });
 
   it('adapts cinema-film-still format between com-modelo (film still) and still (film insert shot)', () => {
@@ -271,7 +278,9 @@ describe('prompt-builder', () => {
       explicitOutros: ['lighting'],
       activePreset: null,
     });
-    expect(emptyOutroGeneric).toContain('escolha criativa não-convencional fora do padrão tradicional');
+    expect(emptyOutroGeneric).toContain(
+      'escolha criativa não-convencional fora do padrão tradicional'
+    );
     expect(emptyOutroGeneric).not.toContain('pergunte minha escolha');
   });
 
@@ -298,7 +307,9 @@ describe('prompt-builder', () => {
 
     const withAppearance = buildPrompt(customModelState);
     expect(withAppearance).toContain('Modelo: modelo feminina, etnia negra');
-    expect(withAppearance).toContain('cabelo preto, cachos/crespo volumoso natural, comprimento médio');
+    expect(withAppearance).toContain(
+      'cabelo preto, cachos/crespo volumoso natural, comprimento médio'
+    );
     expect(withAppearance).toContain('vestindo alfaiataria minimalista');
     expect(withAppearance).toContain('encostado lateralmente ou de costas na parede');
 

@@ -306,32 +306,33 @@ export const ANGLE_VERTICAL_OPTIONS: readonly CatalogOption<AngleVerticalId>[] =
     imageUrl: './options/angle/vista-topo.jpg',
   },
 ]);
-export const ANGLE_HORIZONTAL_OPTIONS: readonly CatalogOption<AngleHorizontalId>[] = withOutroAndLivre([
-  {
-    id: 'frontal',
-    label: 'Frontal (padrão)',
-    shortLabel: 'Frontal',
-    imageUrl: './options/angle/nivel-olhos.jpg',
-  },
-  {
-    id: 'angulo-lateral',
-    label: 'Ângulo lateral / Perfil (90°)',
-    shortLabel: 'Lateral / Perfil',
-    imageUrl: './options/angle/angulo-lateral.jpg',
-  },
-  {
-    id: 'vista-costas',
-    label: 'Vista de costas (180°)',
-    shortLabel: 'Vista de costas',
-    imageUrl: './options/angle/vista-costas.jpg',
-  },
-  {
-    id: 'ponto-de-vista-pov',
-    label: 'Ponto de vista (POV)',
-    shortLabel: 'POV (1ª pessoa)',
-    imageUrl: './options/angle/ponto-de-vista-pov.jpg',
-  },
-]);
+export const ANGLE_HORIZONTAL_OPTIONS: readonly CatalogOption<AngleHorizontalId>[] =
+  withOutroAndLivre([
+    {
+      id: 'frontal',
+      label: 'Frontal (padrão)',
+      shortLabel: 'Frontal',
+      imageUrl: './options/angle/nivel-olhos.jpg',
+    },
+    {
+      id: 'angulo-lateral',
+      label: 'Ângulo lateral / Perfil (90°)',
+      shortLabel: 'Lateral / Perfil',
+      imageUrl: './options/angle/angulo-lateral.jpg',
+    },
+    {
+      id: 'vista-costas',
+      label: 'Vista de costas (180°)',
+      shortLabel: 'Vista de costas',
+      imageUrl: './options/angle/vista-costas.jpg',
+    },
+    {
+      id: 'ponto-de-vista-pov',
+      label: 'Ponto de vista (POV)',
+      shortLabel: 'POV (1ª pessoa)',
+      imageUrl: './options/angle/ponto-de-vista-pov.jpg',
+    },
+  ]);
 export const ANGLE_ROLL_OPTIONS: readonly CatalogOption<AngleRollId>[] = withOutroAndLivre([
   {
     id: 'reto',

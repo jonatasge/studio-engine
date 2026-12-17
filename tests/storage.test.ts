@@ -133,16 +133,8 @@ describe('storage service', () => {
 
   it('deletes individual entries and clears history', () => {
     const storage = createMemoryStorage();
-    let history = recordPromptInHistory(
-      { ...DEFAULT_STATE, brandName: 'A' },
-      [],
-      storage
-    );
-    history = recordPromptInHistory(
-      { ...DEFAULT_STATE, brandName: 'B' },
-      history,
-      storage
-    );
+    let history = recordPromptInHistory({ ...DEFAULT_STATE, brandName: 'A' }, [], storage);
+    history = recordPromptInHistory({ ...DEFAULT_STATE, brandName: 'B' }, history, storage);
 
     expect(history).toHaveLength(2);
     history = deleteHistoryEntry(history[0]!.id, history, storage);

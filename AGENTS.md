@@ -10,6 +10,8 @@ Aplicação React + TypeScript para construção, sorteio coerente e histórico 
 - **Comandos principais** (executar na raiz do repositório):
   - `npm run dev` — servidor de desenvolvimento
   - `npm run typecheck` — checagem de tipos (`tsc --noEmit`)
+  - `npm run lint` — verificação ESLint (`eslint .`)
+  - `npm run format` — formatação Prettier (`prettier --write .`)
   - `npm test` — testes unitários e de fuzzing (`vitest run`)
   - `npm run build` — `tsc --noEmit && vite build`
   - `npm run test:e2e` — testes de interface Playwright (`playwright test`)
@@ -46,16 +48,19 @@ Aplicação React + TypeScript para construção, sorteio coerente e histórico 
 ## 3. Padrões & Convenções Obrigatórias
 
 ### Separação de Camadas
+
 - **`src/core/` é 100% puro:** nunca importe React, hooks, `window`, `document` ou APIs de DOM dentro de `src/core/`.
 - **Textos de prompt centralizados:** nunca escreva textos de prompt PT/EN dentro de componentes ou diretamente em `prompt-builder.ts`. Toda string de saída deve viver em `src/core/prompts/pt.ts` e `src/core/prompts/en.ts` respeitando a interface `PromptLocale`.
 - **Sem vazamento de "produto":** se uma descrição em `options` mencionar `"produto"` / `"product"`, adicione a versão agnóstica correspondente em `noProductOverrides` (PT e EN).
 
 ### Compatibilidade & Randomização
+
 - Nunca duplique regras de conflito entre `randomizer.ts` e `prompt-builder.ts`. Toda restrição física/óptica/de modelo deve ser definida em `src/core/compatibility.ts`.
 - O randomizer deve sempre produzir estados com `detectCombinationConflicts(state).warnings.length === 0` (garantido por fuzzing em `tests/compatibility.test.ts`).
 
 ### UI, Componentização & CSS
-- **Reutilize componentes comuns & 1 componente por arquivo:** use `ChipGroup`, `SwitchControl`, `OptionGrid`, `TrashIcon` e `SaveIcon` em `src/shared/components/`. Mantenha estritamente **1 componente React por arquivo `.tsx`**.
+
+- **Reutilize componentes comuns & 1 componente por pasta/arquivo:** use `ChipGroup`, `SwitchControl`, `OptionGrid`, `TrashIcon` e `SaveIcon` em `src/shared/components/`. Mantenha estritamente **1 componente React por arquivo `.tsx`**, cada um dentro de sua própria pasta (`NomeDoComponente/NomeDoComponente.tsx` e `NomeDoComponente.css` quando houver estilos próprios).
 - **Sem estilos inline:** nunca use `style={{ ... }}` em JSX/TSX; todo estilo deve viver em arquivos `.css` (colocalizados na pasta da feature ou em `src/shared/styles/`).
 - **Seções padronizadas:** em páginas com múltiplos blocos, use `<section className="panel-section">` de forma uniforme.
 - **Painéis multi-campo:** `FieldPickerPanel` suporta múltiplos `configs` na mesma rota (usado em `/angle`, `/model-profile` e `/hair`).
@@ -64,13 +69,17 @@ Aplicação React + TypeScript para construção, sorteio coerente e histórico 
 - **Rotas:** todas as rotas principais ficam em inglês (`/settings`, `/presets`, `/history`, `/angle`, `/hair`, etc.). Se alterar ou agrupar rotas, mantenha entradas em `LEGACY_ROUTE_REDIRECTS`.
 
 ### Testes & Verificação
+
 Antes de considerar qualquer tarefa concluída (e antes de commitar):
-1. `npm run typecheck` deve passar sem erros.
-2. `npm test` deve passar 100% (`tests/compatibility.test.ts` valida 1.000+ rolagens aleatórias sem conflitos e sem vazamento de "produto").
-3. `npm run build` deve gerar o bundle sem erros.
-4. Para mudanças de UI, rotas ou fluxos interativos, `npm run test:e2e` deve passar 100% e ser atualizado caso novos rótulos/rotas sejam introduzidos.
+
+1. Rode Prettier e ESLint nos arquivos alterados (ou `npm run format:check` e `npm run lint`).
+2. `npm run typecheck` deve passar sem erros.
+3. `npm test` deve passar 100% (`tests/compatibility.test.ts` valida 1.000+ rolagens aleatórias sem conflitos e sem vazamento de "produto").
+4. `npm run build` deve gerar o bundle sem erros.
+5. Para mudanças de UI, rotas ou fluxos interativos, `npm run test:e2e` deve passar 100% e ser atualizado caso novos rótulos/rotas sejam introduzidos.
 
 ### Git
+
 - **Mensagens de commit:** utilize Conventional Commits sempre em **inglês** no formato `<type>: <descrição curta em inglês>` (ex.: `feat: add output aspect ratio selector`, `fix: preserve Outro selection when input is cleared`, `refactor: group angle and hair routes`, `docs: update AGENTS.md`).
 - **Nomes de branches:** sempre em **inglês**, utilizando o padrão `<type>/<english-kebab-case-slug>` (ex.: `feat/animal-model-mode`, `fix/outro-clear-bug`, `refactor/grouped-navigation`, `chore/cleanup-obsolete-docs`).
 - Nunca commite se `typecheck`, `test` ou `build` estiverem falhando.

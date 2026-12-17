@@ -28,64 +28,66 @@ export const MODEL_SEX_OPTIONS: readonly CatalogOption<ModelSexId>[] = withOutro
     imageUrl: './options/model/sex/androgino.jpg',
   },
 ]);
-export const MODEL_ETHNICITY_OPTIONS: readonly CatalogOption<ModelEthnicityId>[] = withOutroAndLivre([
-  {
-    id: 'branca',
-    label: 'Branca / Caucasiana',
-    shortLabel: 'Branca',
-    imageUrl: './options/model/ethnicity/branca.jpg',
-  },
-  {
-    id: 'negra',
-    label: 'Negra',
-    imageUrl: './options/model/ethnicity/negra.jpg',
-  },
-  {
-    id: 'parda-latina',
-    label: 'Parda / Latina',
-    shortLabel: 'Parda / Latina',
-    imageUrl: './options/model/ethnicity/parda-latina.jpg',
-  },
-  {
-    id: 'asiatica',
-    label: 'Asiática',
-    imageUrl: './options/model/ethnicity/asiatica.jpg',
-  },
-  {
-    id: 'indigena-mista',
-    label: 'Indígena / Sul-Asiática',
-    shortLabel: 'Indígena / Mista',
-    imageUrl: './options/model/ethnicity/indigena-mista.jpg',
-  },
-]);
-export const MODEL_HAIR_COLOR_OPTIONS: readonly CatalogOption<ModelHairColorId>[] = withOutroAndLivre([
-  {
-    id: 'preto',
-    label: 'Preto',
-    imageUrl: './options/model/hair-color/preto.jpg',
-  },
-  {
-    id: 'castanho',
-    label: 'Castanho',
-    imageUrl: './options/model/hair-color/castanho.jpg',
-  },
-  {
-    id: 'loiro',
-    label: 'Loiro',
-    imageUrl: './options/model/hair-color/loiro.jpg',
-  },
-  {
-    id: 'ruivo',
-    label: 'Ruivo',
-    imageUrl: './options/model/hair-color/ruivo.jpg',
-  },
-  {
-    id: 'grisalho-platinado',
-    label: 'Grisalho / Platinado',
-    shortLabel: 'Grisalho / Plat.',
-    imageUrl: './options/model/hair-color/grisalho-platinado.jpg',
-  },
-]);
+export const MODEL_ETHNICITY_OPTIONS: readonly CatalogOption<ModelEthnicityId>[] =
+  withOutroAndLivre([
+    {
+      id: 'branca',
+      label: 'Branca / Caucasiana',
+      shortLabel: 'Branca',
+      imageUrl: './options/model/ethnicity/branca.jpg',
+    },
+    {
+      id: 'negra',
+      label: 'Negra',
+      imageUrl: './options/model/ethnicity/negra.jpg',
+    },
+    {
+      id: 'parda-latina',
+      label: 'Parda / Latina',
+      shortLabel: 'Parda / Latina',
+      imageUrl: './options/model/ethnicity/parda-latina.jpg',
+    },
+    {
+      id: 'asiatica',
+      label: 'Asiática',
+      imageUrl: './options/model/ethnicity/asiatica.jpg',
+    },
+    {
+      id: 'indigena-mista',
+      label: 'Indígena / Sul-Asiática',
+      shortLabel: 'Indígena / Mista',
+      imageUrl: './options/model/ethnicity/indigena-mista.jpg',
+    },
+  ]);
+export const MODEL_HAIR_COLOR_OPTIONS: readonly CatalogOption<ModelHairColorId>[] =
+  withOutroAndLivre([
+    {
+      id: 'preto',
+      label: 'Preto',
+      imageUrl: './options/model/hair-color/preto.jpg',
+    },
+    {
+      id: 'castanho',
+      label: 'Castanho',
+      imageUrl: './options/model/hair-color/castanho.jpg',
+    },
+    {
+      id: 'loiro',
+      label: 'Loiro',
+      imageUrl: './options/model/hair-color/loiro.jpg',
+    },
+    {
+      id: 'ruivo',
+      label: 'Ruivo',
+      imageUrl: './options/model/hair-color/ruivo.jpg',
+    },
+    {
+      id: 'grisalho-platinado',
+      label: 'Grisalho / Platinado',
+      shortLabel: 'Grisalho / Plat.',
+      imageUrl: './options/model/hair-color/grisalho-platinado.jpg',
+    },
+  ]);
 export const MODEL_HAIR_CUT_OPTIONS: readonly CatalogOption<ModelHairCutId>[] = withOutroAndLivre([
   {
     id: 'liso-reto',
@@ -116,185 +118,187 @@ export const MODEL_HAIR_CUT_OPTIONS: readonly CatalogOption<ModelHairCutId>[] = 
     imageUrl: './options/model/hair-cut/preso-coque.jpg',
   },
 ]);
-export const MODEL_HAIR_LENGTH_OPTIONS: readonly CatalogOption<ModelHairLengthId>[] = withOutroAndLivre([
-  {
-    id: 'curto',
-    label: 'Curto',
-    imageUrl: './options/model/hair-length/curto.jpg',
-  },
-  {
-    id: 'medio',
-    label: 'Médio (Ombros)',
-    shortLabel: 'Médio',
-    imageUrl: './options/model/hair-length/medio.jpg',
-  },
-  {
-    id: 'longo',
-    label: 'Longo',
-    imageUrl: './options/model/hair-length/longo.jpg',
-  },
-]);
-export const MODEL_OUTFIT_STYLE_OPTIONS: readonly CatalogOption<ModelOutfitStyleId>[] = withOutroAndLivre([
-  {
-    id: 'alfaiataria-minimal',
-    label: 'Alfaiataria Minimalista',
-    shortLabel: 'Alfaiataria Min.',
-    imageUrl: './options/model/outfit/alfaiataria-minimal.jpg',
-  },
-  {
-    id: 'alfaiataria-noturna',
-    label: 'Alfaiataria Noturna',
-    shortLabel: 'Alfaiataria Not.',
-    imageUrl: './options/model/outfit/alfaiataria-noturna.jpg',
-  },
-  {
-    id: 'workwear-casual-escritorio',
-    label: 'Workwear / Escritório',
-    shortLabel: 'Escritório',
-    imageUrl: './options/model/outfit/workwear-casual-escritorio.jpg',
-  },
-  {
-    id: 'minimalismo-chic-old-money',
-    label: 'Minimalismo Chic / Old Money',
-    shortLabel: 'Old Money',
-    imageUrl: './options/model/outfit/minimalismo-chic-old-money.jpg',
-  },
-  {
-    id: 'casual-elevado-clean',
-    label: 'Casual Elevado / Clean',
-    shortLabel: 'Casual Clean',
-    imageUrl: './options/model/outfit/casual-elevado-clean.jpg',
-  },
-  {
-    id: 'casual-limpo',
-    label: 'Casual Limpo',
-    imageUrl: './options/model/outfit/casual-limpo.jpg',
-  },
-  {
-    id: 'monocromatico-texturizado',
-    label: 'Monocromático Texturizado',
-    shortLabel: 'Monocromático',
-    imageUrl: './options/model/outfit/monocromatico-texturizado.jpg',
-  },
-  {
-    id: 'denim-total',
-    label: 'Denim Total',
-    imageUrl: './options/model/outfit/denim-total.jpg',
-  },
-  {
-    id: 'anos-90-retro',
-    label: 'Anos 90 / Retrô',
-    shortLabel: 'Anos 90',
-    imageUrl: './options/model/outfit/anos-90-retro.jpg',
-  },
-  {
-    id: 'streetwear-urbano',
-    label: 'Streetwear Urbano',
-    shortLabel: 'Streetwear',
-    imageUrl: './options/model/outfit/streetwear-urbano.jpg',
-  },
-  {
-    id: 'casual-urbano-street',
-    label: 'Casual Urbano Street',
-    shortLabel: 'Urbano Street',
-    imageUrl: './options/model/outfit/casual-urbano-street.jpg',
-  },
-  {
-    id: 'urbano-despojado',
-    label: 'Urbano Despojado',
-    shortLabel: 'Despojado',
-    imageUrl: './options/model/outfit/urbano-despojado.jpg',
-  },
-  {
-    id: 'editorial-vanguarda',
-    label: 'Editorial / Vanguarda',
-    shortLabel: 'Editorial',
-    imageUrl: './options/model/outfit/editorial-vanguarda.jpg',
-  },
-  {
-    id: 'sport-chic',
-    label: 'Sport Chic',
-    imageUrl: './options/model/outfit/sport-chic.jpg',
-  },
-  {
-    id: 'athleisure-moderno',
-    label: 'Athleisure Moderno',
-    shortLabel: 'Athleisure',
-    imageUrl: './options/model/outfit/athleisure-moderno.jpg',
-  },
-  {
-    id: 'esportivo-tecnico',
-    label: 'Esportivo / Fitness',
-    shortLabel: 'Esportivo',
-    imageUrl: './options/model/outfit/esportivo-tecnico.jpg',
-  },
-  {
-    id: 'tenis-padel',
-    label: 'Tênis / Padel Club',
-    shortLabel: 'Tênis / Padel',
-    imageUrl: './options/model/outfit/tenis-padel.jpg',
-  },
-  {
-    id: 'vestido-de-verao',
-    label: 'Vestido Midi de Verão',
-    shortLabel: 'Vestido Midi Verão',
-    imageUrl: './options/model/outfit/vestido-midi-de-verao.jpg',
-  },
-  {
-    id: 'vestido-curto-de-verao',
-    label: 'Vestido Curto de Verão',
-    shortLabel: 'Vestido Curto Verão',
-    imageUrl: './options/model/outfit/vestido-curto-de-verao.jpg',
-  },
-  {
-    id: 'vestido-curto-backless-fit-flare',
-    label: 'Vestido Curto Fit & Flare',
-    shortLabel: 'Fit & Flare',
-    imageUrl: './options/model/outfit/vestido-curto-backless-fit-flare.jpg',
-  },
-  {
-    id: 'vestido-curto-backless-fit-flare-babados-plissados',
-    label: 'Vestido Curto Plissado',
-    shortLabel: 'Curto Plissado',
-    imageUrl: './options/model/outfit/vestido-curto-backless-fit-flare-babados-plissados.jpg',
-  },
-  {
-    id: 'vestido-mid-camponesa-ombro-a-ombro-manga-bufante',
-    label: 'Vestido Midi Camponesa',
-    shortLabel: 'Camponesa Midi',
-    imageUrl: './options/model/outfit/vestido-mid-camponesa-ombro-a-ombro-manga-bufante.jpg',
-  },
-  {
-    id: 'vestido-longo-basque-waist',
-    label: 'Vestido Longo Basque Waist',
-    shortLabel: 'Longo Basque',
-    imageUrl: './options/model/outfit/vestido-longo-basque-waist.jpg',
-  },
-  {
-    id: 'moda-praia',
-    label: 'Moda Praia / Resort',
-    shortLabel: 'Moda Praia',
-    imageUrl: './options/model/outfit/moda-praia.jpg',
-  },
-  {
-    id: 'resort-verao-tropical',
-    label: 'Resort / Verão Tropical',
-    shortLabel: 'Resort Tropical',
-    imageUrl: './options/model/outfit/resort-verao-tropical.jpg',
-  },
-  {
-    id: 'cocktail-festa-diurna',
-    label: 'Vestido Midi Cocktail',
-    shortLabel: 'Cocktail',
-    imageUrl: './options/model/outfit/vestido-midi-cocktail-festa-diurna.jpg',
-  },
-  {
-    id: 'roupa-de-gala',
-    label: 'Vestido / Roupa de Gala',
-    shortLabel: 'Gala',
-    imageUrl: './options/model/outfit/vestido-roupa-de-gala.jpg',
-  },
-]);
+export const MODEL_HAIR_LENGTH_OPTIONS: readonly CatalogOption<ModelHairLengthId>[] =
+  withOutroAndLivre([
+    {
+      id: 'curto',
+      label: 'Curto',
+      imageUrl: './options/model/hair-length/curto.jpg',
+    },
+    {
+      id: 'medio',
+      label: 'Médio (Ombros)',
+      shortLabel: 'Médio',
+      imageUrl: './options/model/hair-length/medio.jpg',
+    },
+    {
+      id: 'longo',
+      label: 'Longo',
+      imageUrl: './options/model/hair-length/longo.jpg',
+    },
+  ]);
+export const MODEL_OUTFIT_STYLE_OPTIONS: readonly CatalogOption<ModelOutfitStyleId>[] =
+  withOutroAndLivre([
+    {
+      id: 'alfaiataria-minimal',
+      label: 'Alfaiataria Minimalista',
+      shortLabel: 'Alfaiataria Min.',
+      imageUrl: './options/model/outfit/alfaiataria-minimal.jpg',
+    },
+    {
+      id: 'alfaiataria-noturna',
+      label: 'Alfaiataria Noturna',
+      shortLabel: 'Alfaiataria Not.',
+      imageUrl: './options/model/outfit/alfaiataria-noturna.jpg',
+    },
+    {
+      id: 'workwear-casual-escritorio',
+      label: 'Workwear / Escritório',
+      shortLabel: 'Escritório',
+      imageUrl: './options/model/outfit/workwear-casual-escritorio.jpg',
+    },
+    {
+      id: 'minimalismo-chic-old-money',
+      label: 'Minimalismo Chic / Old Money',
+      shortLabel: 'Old Money',
+      imageUrl: './options/model/outfit/minimalismo-chic-old-money.jpg',
+    },
+    {
+      id: 'casual-elevado-clean',
+      label: 'Casual Elevado / Clean',
+      shortLabel: 'Casual Clean',
+      imageUrl: './options/model/outfit/casual-elevado-clean.jpg',
+    },
+    {
+      id: 'casual-limpo',
+      label: 'Casual Limpo',
+      imageUrl: './options/model/outfit/casual-limpo.jpg',
+    },
+    {
+      id: 'monocromatico-texturizado',
+      label: 'Monocromático Texturizado',
+      shortLabel: 'Monocromático',
+      imageUrl: './options/model/outfit/monocromatico-texturizado.jpg',
+    },
+    {
+      id: 'denim-total',
+      label: 'Denim Total',
+      imageUrl: './options/model/outfit/denim-total.jpg',
+    },
+    {
+      id: 'anos-90-retro',
+      label: 'Anos 90 / Retrô',
+      shortLabel: 'Anos 90',
+      imageUrl: './options/model/outfit/anos-90-retro.jpg',
+    },
+    {
+      id: 'streetwear-urbano',
+      label: 'Streetwear Urbano',
+      shortLabel: 'Streetwear',
+      imageUrl: './options/model/outfit/streetwear-urbano.jpg',
+    },
+    {
+      id: 'casual-urbano-street',
+      label: 'Casual Urbano Street',
+      shortLabel: 'Urbano Street',
+      imageUrl: './options/model/outfit/casual-urbano-street.jpg',
+    },
+    {
+      id: 'urbano-despojado',
+      label: 'Urbano Despojado',
+      shortLabel: 'Despojado',
+      imageUrl: './options/model/outfit/urbano-despojado.jpg',
+    },
+    {
+      id: 'editorial-vanguarda',
+      label: 'Editorial / Vanguarda',
+      shortLabel: 'Editorial',
+      imageUrl: './options/model/outfit/editorial-vanguarda.jpg',
+    },
+    {
+      id: 'sport-chic',
+      label: 'Sport Chic',
+      imageUrl: './options/model/outfit/sport-chic.jpg',
+    },
+    {
+      id: 'athleisure-moderno',
+      label: 'Athleisure Moderno',
+      shortLabel: 'Athleisure',
+      imageUrl: './options/model/outfit/athleisure-moderno.jpg',
+    },
+    {
+      id: 'esportivo-tecnico',
+      label: 'Esportivo / Fitness',
+      shortLabel: 'Esportivo',
+      imageUrl: './options/model/outfit/esportivo-tecnico.jpg',
+    },
+    {
+      id: 'tenis-padel',
+      label: 'Tênis / Padel Club',
+      shortLabel: 'Tênis / Padel',
+      imageUrl: './options/model/outfit/tenis-padel.jpg',
+    },
+    {
+      id: 'vestido-de-verao',
+      label: 'Vestido Midi de Verão',
+      shortLabel: 'Vestido Midi Verão',
+      imageUrl: './options/model/outfit/vestido-midi-de-verao.jpg',
+    },
+    {
+      id: 'vestido-curto-de-verao',
+      label: 'Vestido Curto de Verão',
+      shortLabel: 'Vestido Curto Verão',
+      imageUrl: './options/model/outfit/vestido-curto-de-verao.jpg',
+    },
+    {
+      id: 'vestido-curto-backless-fit-flare',
+      label: 'Vestido Curto Fit & Flare',
+      shortLabel: 'Fit & Flare',
+      imageUrl: './options/model/outfit/vestido-curto-backless-fit-flare.jpg',
+    },
+    {
+      id: 'vestido-curto-backless-fit-flare-babados-plissados',
+      label: 'Vestido Curto Plissado',
+      shortLabel: 'Curto Plissado',
+      imageUrl: './options/model/outfit/vestido-curto-backless-fit-flare-babados-plissados.jpg',
+    },
+    {
+      id: 'vestido-mid-camponesa-ombro-a-ombro-manga-bufante',
+      label: 'Vestido Midi Camponesa',
+      shortLabel: 'Camponesa Midi',
+      imageUrl: './options/model/outfit/vestido-mid-camponesa-ombro-a-ombro-manga-bufante.jpg',
+    },
+    {
+      id: 'vestido-longo-basque-waist',
+      label: 'Vestido Longo Basque Waist',
+      shortLabel: 'Longo Basque',
+      imageUrl: './options/model/outfit/vestido-longo-basque-waist.jpg',
+    },
+    {
+      id: 'moda-praia',
+      label: 'Moda Praia / Resort',
+      shortLabel: 'Moda Praia',
+      imageUrl: './options/model/outfit/moda-praia.jpg',
+    },
+    {
+      id: 'resort-verao-tropical',
+      label: 'Resort / Verão Tropical',
+      shortLabel: 'Resort Tropical',
+      imageUrl: './options/model/outfit/resort-verao-tropical.jpg',
+    },
+    {
+      id: 'cocktail-festa-diurna',
+      label: 'Vestido Midi Cocktail',
+      shortLabel: 'Cocktail',
+      imageUrl: './options/model/outfit/vestido-midi-cocktail-festa-diurna.jpg',
+    },
+    {
+      id: 'roupa-de-gala',
+      label: 'Vestido / Roupa de Gala',
+      shortLabel: 'Gala',
+      imageUrl: './options/model/outfit/vestido-roupa-de-gala.jpg',
+    },
+  ]);
 export const MODEL_POSE_OPTIONS: readonly CatalogOption<ModelPoseId>[] = withOutroAndLivre([
   {
     id: 'em-pe-reto',

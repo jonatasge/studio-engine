@@ -79,11 +79,7 @@ function pickDifferent<T extends string>(
   return pool[clamped]!.id;
 }
 
-function pickFromIds<T extends string>(
-  ids: readonly T[],
-  previous: T,
-  rng: RandomFn
-): T {
+function pickFromIds<T extends string>(ids: readonly T[], previous: T, rng: RandomFn): T {
   const candidates = ids.filter((id) => id !== previous);
   const pool = candidates.length > 0 ? candidates : ids;
   const idx = Math.floor(rng() * pool.length);
@@ -133,7 +129,8 @@ export function randomizeBoldDirection(
   );
 
   const allowedVerticalAngles: readonly AngleVerticalId[] = ANGLE_VERTICAL_OPTIONS.filter(
-    (a) => isConcreteId(a.id) && isAngleVerticalAllowed(a.id, { scenario: nextScenario, lens: nextLens })
+    (a) =>
+      isConcreteId(a.id) && isAngleVerticalAllowed(a.id, { scenario: nextScenario, lens: nextLens })
   ).map((a) => a.id);
   const nextAngleVertical: AngleVerticalId = pickFromIds(
     allowedVerticalAngles,
@@ -184,7 +181,10 @@ export function randomizeBoldDirection(
   let nextAnimalPose = current.animalPose;
 
   if (nextMode === 'com-modelo' && current.modelSubjectType === 'animal') {
-    if (isConcreteId(current.animalSpecies) && !isAnimalSpeciesAllowed(current.animalSpecies, nextScenario)) {
+    if (
+      isConcreteId(current.animalSpecies) &&
+      !isAnimalSpeciesAllowed(current.animalSpecies, nextScenario)
+    ) {
       const allowedSpecies: readonly AnimalSpeciesId[] = ANIMAL_SPECIES_OPTIONS.filter(
         (s) => isConcreteId(s.id) && isAnimalSpeciesAllowed(s.id, nextScenario)
       ).map((s) => s.id);

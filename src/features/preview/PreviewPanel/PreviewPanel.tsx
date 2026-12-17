@@ -1,11 +1,11 @@
 import { Fragment, useMemo } from 'react';
-import { ALL_PICKER_FIELDS, OPTION_PLACEHOLDER_IMAGE } from '../../core/catalog';
-import { buildPrompt, detectCombinationConflicts } from '../../core/prompt-builder';
-import { isFieldSelected } from '../director/usePromptDirector';
-import type { CustomFieldKey, PromptDirectorState, PromptLanguage } from '../../types/prompt';
-import { CopyButton } from '../../shared/components/CopyButton';
-import { SaveIcon } from '../../shared/components/SaveIcon';
-import { TrashIcon } from '../../shared/components/TrashIcon';
+import { ALL_PICKER_FIELDS, OPTION_PLACEHOLDER_IMAGE } from '../../../core/catalog';
+import { buildPrompt, detectCombinationConflicts } from '../../../core/prompt-builder';
+import { isFieldSelected } from '../../director/usePromptDirector';
+import type { CustomFieldKey, PromptDirectorState, PromptLanguage } from '../../../types/prompt';
+import { CopyButton } from '../../../shared/components/CopyButton/CopyButton';
+import { SaveIcon } from '../../../shared/components/SaveIcon/SaveIcon';
+import { TrashIcon } from '../../../shared/components/TrashIcon/TrashIcon';
 import './PreviewPanel.css';
 
 interface PreviewPanelProps {
@@ -53,10 +53,7 @@ export function PreviewPanel({
   onRandomizeModel,
 }: PreviewPanelProps) {
   const prompt = useMemo(() => buildPrompt(state), [state]);
-  const { warnings, conflictingFields } = useMemo(
-    () => detectCombinationConflicts(state),
-    [state]
-  );
+  const { warnings, conflictingFields } = useMemo(() => detectCombinationConflicts(state), [state]);
 
   const selectedFields = useMemo(
     () => ALL_PICKER_FIELDS.filter((f) => isFieldSelected(state, f.key)),
@@ -89,11 +86,7 @@ export function PreviewPanel({
           >
             {copied ? 'Copiado!' : 'Copiar'}
           </button>
-          <button
-            type="button"
-            className="sheet-toggle-btn"
-            onClick={onToggleMobileExpanded}
-          >
+          <button type="button" className="sheet-toggle-btn" onClick={onToggleMobileExpanded}>
             {mobileExpanded ? 'Recolher ▼' : 'Expandir ▲'}
           </button>
         </div>

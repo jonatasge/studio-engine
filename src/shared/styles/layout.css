@@ -262,7 +262,6 @@
   backdrop-filter: blur(3px);
 }
 
-
 /* Sidebar Navigation Items */
 .picker-sidebar-group {
   font-family: var(--font-mono);
@@ -494,4 +493,3 @@
     flex: 1 1 0;
   }
 }
-

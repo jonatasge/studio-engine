@@ -5,10 +5,7 @@ import {
   detectMatchingPreset,
   findPreset,
 } from '../../core/catalog';
-import {
-  randomizeBoldDirection,
-  randomizeModelAppearance,
-} from '../../core/randomizer';
+import { randomizeBoldDirection, randomizeModelAppearance } from '../../core/randomizer';
 import { loadDraftState, saveDraftState } from '../../services/storage';
 import type {
   CustomFieldKey,
@@ -36,10 +33,7 @@ export function isPickerFieldDisabled(state: PromptDirectorState, key: CustomFie
   if (state.modelSubjectType === 'pessoa' && key.startsWith('animal')) {
     return true;
   }
-  if (
-    state.angleVertical === 'vista-topo' &&
-    (key === 'angleHorizontal' || key === 'angleRoll')
-  ) {
+  if (state.angleVertical === 'vista-topo' && (key === 'angleHorizontal' || key === 'angleRoll')) {
     return true;
   }
   return false;

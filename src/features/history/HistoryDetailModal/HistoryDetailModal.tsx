@@ -1,6 +1,6 @@
-import type { HistoryEntry } from '../../types/prompt';
-import { CopyButton } from '../../shared/components/CopyButton';
-import { Modal } from '../../shared/components/Modal';
+import type { HistoryEntry } from '../../../types/prompt';
+import { CopyButton } from '../../../shared/components/CopyButton/CopyButton';
+import { Modal } from '../../../shared/components/Modal/Modal';
 
 function formatTimestamp(iso: string): string {
   const date = new Date(iso);

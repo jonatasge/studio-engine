@@ -47,10 +47,7 @@ const WET_ASPHALT_DISALLOWED_LIGHTINGS: ReadonlySet<LightingId> = new Set([
 
 const OUTDOOR_DISALLOWED_LIGHTINGS: ReadonlySet<LightingId> = STUDIO_MODIFIER_LIGHTINGS;
 
-const CONFINED_SCENARIOS: ReadonlySet<ScenarioId> = new Set([
-  'interior-carro',
-  'elevador-inox',
-]);
+const CONFINED_SCENARIOS: ReadonlySet<ScenarioId> = new Set(['interior-carro', 'elevador-inox']);
 
 const MACRO_ALLOWED_FRAMINGS: ReadonlySet<FramingCompositionId> = new Set([
   'close-up',
@@ -202,7 +199,11 @@ export function isFramingAllowed(
   if (isFreeOrCustom(framing)) return true;
   if (ctx.mode === 'still' && framing === 'sobre-ombro') return false;
   if (ctx.angleHorizontal === 'ponto-de-vista-pov' && framing === 'sobre-ombro') return false;
-  if (ctx.mode === 'com-modelo' && ctx.angleHorizontal === 'vista-costas' && framing === 'close-up') {
+  if (
+    ctx.mode === 'com-modelo' &&
+    ctx.angleHorizontal === 'vista-costas' &&
+    framing === 'close-up'
+  ) {
     return false;
   }
   if (
@@ -266,10 +267,7 @@ export function isHairLengthAllowed(
   return true;
 }
 
-export function isOutfitStyleAllowed(
-  outfitStyle: ModelOutfitStyleId,
-  sex: ModelSexId
-): boolean {
+export function isOutfitStyleAllowed(outfitStyle: ModelOutfitStyleId, sex: ModelSexId): boolean {
   if (isFreeOrCustom(outfitStyle) || isFreeOrCustom(sex)) return true;
   if (sex === 'masculino' && FEMININE_ONLY_OUTFITS.has(outfitStyle)) return false;
   return true;
@@ -298,10 +296,7 @@ export function isModelPoseAllowed(
   return true;
 }
 
-export function isAnimalSpeciesAllowed(
-  species: AnimalSpeciesId,
-  scenario: ScenarioId
-): boolean {
+export function isAnimalSpeciesAllowed(species: AnimalSpeciesId, scenario: ScenarioId): boolean {
   if (isFreeOrCustom(species) || isFreeOrCustom(scenario)) return true;
   if (species === 'cavalo' && CONFINED_SCENARIOS.has(scenario)) return false;
   return true;
@@ -382,7 +377,11 @@ export function evaluateStateConflicts(state: PromptDirectorState): ConflictRepo
     );
   }
 
-  if (state.lens === 'macro-detalhes' && !isFreeOrCustom(state.framing) && !MACRO_ALLOWED_FRAMINGS.has(state.framing)) {
+  if (
+    state.lens === 'macro-detalhes' &&
+    !isFreeOrCustom(state.framing) &&
+    !MACRO_ALLOWED_FRAMINGS.has(state.framing)
+  ) {
     addConflict(
       'Macro 100mm conflita com planos amplos ou enquadramentos arquitetônicos; use Close-up ou Plano médio.',
       'Macro 100mm conflicts with wide or architectural framings; use Close-up or Medium shot.',
@@ -391,7 +390,10 @@ export function evaluateStateConflicts(state: PromptDirectorState): ConflictRepo
     );
   }
 
-  if (state.lens === 'macro-detalhes' && MACRO_DISALLOWED_VERTICAL_ANGLES.has(state.angleVertical)) {
+  if (
+    state.lens === 'macro-detalhes' &&
+    MACRO_DISALLOWED_VERTICAL_ANGLES.has(state.angleVertical)
+  ) {
     addConflict(
       'Macro 100mm conflita com ângulos verticais extremos ou vista aérea.',
       'Macro 100mm conflicts with extreme vertical angles or top-down view.',
@@ -409,7 +411,10 @@ export function evaluateStateConflicts(state: PromptDirectorState): ConflictRepo
     );
   }
 
-  if (state.cameraEffect === 'shutter-drag-flash' && SHUTTER_DRAG_DISALLOWED_LIGHTINGS.has(state.lighting)) {
+  if (
+    state.cameraEffect === 'shutter-drag-flash' &&
+    SHUTTER_DRAG_DISALLOWED_LIGHTINGS.has(state.lighting)
+  ) {
     addConflict(
       'Flash + Arrasto noturno conflita com luz diurna intensa ou difusa clara.',
       'Shutter drag + flash conflicts with intense daylight or bright diffused lighting.',
@@ -427,7 +432,11 @@ export function evaluateStateConflicts(state: PromptDirectorState): ConflictRepo
     );
   }
 
-  if (state.mode === 'com-modelo' && state.angleHorizontal === 'vista-costas' && state.framing === 'close-up') {
+  if (
+    state.mode === 'com-modelo' &&
+    state.angleHorizontal === 'vista-costas' &&
+    state.framing === 'close-up'
+  ) {
     addConflict(
       'Close-up no rosto conflita com Vista de costas.',
       'Facial close-up conflicts with Back view.',
@@ -514,7 +523,12 @@ export function evaluateStateConflicts(state: PromptDirectorState): ConflictRepo
           'modelHairLength'
         );
       }
-      if (!isModelPoseAllowed(state.modelPose, { scenario: state.scenario, angleHorizontal: state.angleHorizontal })) {
+      if (
+        !isModelPoseAllowed(state.modelPose, {
+          scenario: state.scenario,
+          angleHorizontal: state.angleHorizontal,
+        })
+      ) {
         addConflict(
           'A pose selecionada é incompatível com o cenário ou ângulo atual (ex: cadeira/escada dentro do carro).',
           'The selected pose is incompatible with the current scenario or camera angle.',

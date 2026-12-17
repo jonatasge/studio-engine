@@ -49,7 +49,8 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
   {
     id: 'cinema-35mm',
     label: 'Cinema 35mm',
-    tagline: 'Interior de carro à noite com vidro chuvoso, luz mista quente/néon, 50mm anamórfica, CineStill 800T.',
+    tagline:
+      'Interior de carro à noite com vidro chuvoso, luz mista quente/néon, 50mm anamórfica, CineStill 800T.',
     specBadge: '50MM ANAMÓRFICA · 800T',
     imageUrl: './presets/cinema-35mm.jpg',
     values: {
@@ -133,7 +134,8 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
   {
     id: 'escultura-mineral',
     label: 'Escultura Mineral',
-    tagline: 'Macro fechado em chiaroscuro escuro, luz lateral rasante destacando texturas, chanfros e micro-relevo.',
+    tagline:
+      'Macro fechado em chiaroscuro escuro, luz lateral rasante destacando texturas, chanfros e micro-relevo.',
     specBadge: 'MACRO · CHIAROSCURO · 90°',
     imageUrl: './presets/escultura-mineral.jpg',
     values: {
@@ -175,7 +177,8 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
   {
     id: 'flat-lay-grafico',
     label: 'Flat Lay Gráfico',
-    tagline: 'Zenital estrito a 90° sobre pedra mineral, sol duro lateral, sombras secas, Ektar 100.',
+    tagline:
+      'Zenital estrito a 90° sobre pedra mineral, sol duro lateral, sombras secas, Ektar 100.',
     specBadge: 'ZENITAL 90° · SOL DURO',
     imageUrl: './presets/flat-lay-grafico.jpg',
     values: {

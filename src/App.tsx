@@ -7,16 +7,16 @@ import { useClipboard } from './shared/hooks/useClipboard';
 import { useHistory } from './features/history/useHistory';
 import { usePromptDirector } from './features/director/usePromptDirector';
 import type { CustomFieldKey, HistoryEntry, PresetId } from './types/prompt';
-import { AppHeader } from './features/layout/AppHeader';
-import { SidebarNav } from './features/layout/SidebarNav';
-import { FieldPickerPanel } from './features/picker/FieldPickerPanel';
-import { HistoryPanel } from './features/history/HistoryPanel';
-import { PresetsPanel } from './features/presets/PresetsPanel';
-import { PreviewPanel } from './features/preview/PreviewPanel';
-import { ProductPanel } from './features/settings/ProductPanel';
-import { HistoryDetailModal } from './features/history/HistoryDetailModal';
-import { OptionCompareModal } from './features/picker/OptionCompareModal';
-import { PresetZoomModal } from './features/presets/PresetZoomModal';
+import { AppHeader } from './features/layout/AppHeader/AppHeader';
+import { SidebarNav } from './features/layout/SidebarNav/SidebarNav';
+import { FieldPickerPanel } from './features/picker/FieldPickerPanel/FieldPickerPanel';
+import { HistoryPanel } from './features/history/HistoryPanel/HistoryPanel';
+import { PresetsPanel } from './features/presets/PresetsPanel/PresetsPanel';
+import { PreviewPanel } from './features/preview/PreviewPanel/PreviewPanel';
+import { ProductPanel } from './features/settings/ProductPanel/ProductPanel';
+import { HistoryDetailModal } from './features/history/HistoryDetailModal/HistoryDetailModal';
+import { OptionCompareModal } from './features/picker/OptionCompareModal/OptionCompareModal';
+import { PresetZoomModal } from './features/presets/PresetZoomModal/PresetZoomModal';
 
 export function App() {
   const navigate = useNavigate();
@@ -70,8 +70,15 @@ export function App() {
     };
   }, []);
 
+  const [prevPathname, setPrevPathname] = useState(location.pathname);
+  if (prevPathname !== location.pathname) {
+    setPrevPathname(location.pathname);
+    if (mobileMenuOpen) {
+      setMobileMenuOpen(false);
+    }
+  }
+
   useEffect(() => {
-    setMobileMenuOpen(false);
     if (centerRef.current) {
       centerRef.current.scrollTop = 0;
     }
@@ -138,7 +145,7 @@ export function App() {
   }, [randomizeModel, triggerFlash]);
 
   const activeHistoryEntry = historyModalId
-    ? history.find((e) => e.id === historyModalId) ?? null
+    ? (history.find((e) => e.id === historyModalId) ?? null)
     : null;
 
   return (
@@ -162,11 +169,7 @@ export function App() {
           onModelSubjectTypeChange={setModelSubjectType}
         />
 
-        <section
-          ref={centerRef}
-          className="flow-center"
-          aria-label="Opções do item selecionado"
-        >
+        <section ref={centerRef} className="flow-center" aria-label="Opções do item selecionado">
           <Routes>
             <Route path="/" element={<Navigate to={NAV_ROUTES.produto} replace />} />
             <Route

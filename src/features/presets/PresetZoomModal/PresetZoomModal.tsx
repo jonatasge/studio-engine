@@ -1,10 +1,10 @@
 import { useCallback, useEffect } from 'react';
-import { DIRECTION_PRESETS, findPreset } from '../../core/catalog';
-import { usePanZoom } from '../../shared/hooks/usePanZoom';
-import type { PresetId } from '../../types/prompt';
-import { Modal } from '../../shared/components/Modal';
-import { ZoomableSurface } from '../../shared/components/ZoomableSurface';
-import { ZoomControls } from '../../shared/components/ZoomControls';
+import { DIRECTION_PRESETS, findPreset } from '../../../core/catalog';
+import { usePanZoom } from '../../../shared/hooks/usePanZoom';
+import type { PresetId } from '../../../types/prompt';
+import { Modal } from '../../../shared/components/Modal/Modal';
+import { ZoomableSurface } from '../../../shared/components/ZoomableSurface/ZoomableSurface';
+import { ZoomControls } from '../../../shared/components/ZoomControls/ZoomControls';
 
 interface PresetZoomModalProps {
   presetId: PresetId | null;
@@ -13,12 +13,7 @@ interface PresetZoomModalProps {
   onNavigate: (presetId: PresetId) => void;
 }
 
-export function PresetZoomModal({
-  presetId,
-  onClose,
-  onApply,
-  onNavigate,
-}: PresetZoomModalProps) {
+export function PresetZoomModal({ presetId, onClose, onApply, onNavigate }: PresetZoomModalProps) {
   const preset = findPreset(presetId);
   const panZoom = usePanZoom();
 
@@ -26,9 +21,7 @@ export function PresetZoomModal({
     panZoom.reset();
   }, [presetId, panZoom.reset]);
 
-  const currentIndex = presetId
-    ? DIRECTION_PRESETS.findIndex((p) => p.id === presetId)
-    : -1;
+  const currentIndex = presetId ? DIRECTION_PRESETS.findIndex((p) => p.id === presetId) : -1;
 
   const goPrev = useCallback(() => {
     if (currentIndex < 0) return;
@@ -76,7 +69,15 @@ export function PresetZoomModal({
             title="Anterior (←)"
             onClick={goPrev}
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <polyline points="15 18 9 12 15 6" />
             </svg>
           </button>
@@ -90,7 +91,15 @@ export function PresetZoomModal({
             title="Próximo (→)"
             onClick={goNext}
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <polyline points="9 18 15 12 9 6" />
             </svg>
           </button>

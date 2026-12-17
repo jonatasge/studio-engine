@@ -1,4 +1,4 @@
-import type { OutputAspectRatioId } from '../../types/prompt';
+import type { OutputAspectRatioId } from '../../../types/prompt';
 
 interface AspectRatioIconProps {
   ratio: OutputAspectRatioId;

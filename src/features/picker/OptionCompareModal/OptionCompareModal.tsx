@@ -1,13 +1,13 @@
 import { useCallback, useEffect } from 'react';
-import { ALL_PICKER_FIELDS, OPTION_PLACEHOLDER_IMAGE } from '../../core/catalog';
+import { ALL_PICKER_FIELDS, OPTION_PLACEHOLDER_IMAGE } from '../../../core/catalog';
 import {
   getOptionPromptText,
   resolveAnglePrompt,
   resolveCameraEffectPrompt,
   resolveFormatPrompt,
   resolveFramingPrompt,
-} from '../../core/prompt-builder';
-import { usePanZoom } from '../../shared/hooks/usePanZoom';
+} from '../../../core/prompt-builder';
+import { usePanZoom } from '../../../shared/hooks/usePanZoom';
 import type {
   AngleHorizontalId,
   AngleRollId,
@@ -17,10 +17,10 @@ import type {
   FormatId,
   FramingCompositionId,
   PromptDirectorState,
-} from '../../types/prompt';
-import { Modal } from '../../shared/components/Modal';
-import { ZoomableSurface } from '../../shared/components/ZoomableSurface';
-import { ZoomControls } from '../../shared/components/ZoomControls';
+} from '../../../types/prompt';
+import { Modal } from '../../../shared/components/Modal/Modal';
+import { ZoomableSurface } from '../../../shared/components/ZoomableSurface/ZoomableSurface';
+import { ZoomControls } from '../../../shared/components/ZoomControls/ZoomControls';
 
 interface OptionCompareModalProps {
   target: { key: CustomFieldKey; value: string } | null;
@@ -98,8 +98,7 @@ export function OptionCompareModal({
   }, [target, panZoom.reset]);
 
   const field = target ? ALL_PICKER_FIELDS.find((f) => f.key === target.key) : undefined;
-  const currentIndex =
-    field && target ? field.options.findIndex((o) => o.id === target.value) : -1;
+  const currentIndex = field && target ? field.options.findIndex((o) => o.id === target.value) : -1;
   const option = field && currentIndex >= 0 ? field.options[currentIndex] : undefined;
 
   const goPrev = useCallback(() => {
@@ -159,7 +158,15 @@ export function OptionCompareModal({
             title="Anterior (←)"
             onClick={goPrev}
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <polyline points="15 18 9 12 15 6" />
             </svg>
           </button>
@@ -173,7 +180,15 @@ export function OptionCompareModal({
             title="Próximo (→)"
             onClick={goNext}
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <polyline points="9 18 15 12 9 6" />
             </svg>
           </button>

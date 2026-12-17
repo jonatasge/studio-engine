@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
-import { SIDEBAR_PICKER_GROUPS } from '../../core/catalog';
-import type { NavSectionId } from '../../core/catalog';
-import { getRouteForNav } from '../../core/routes';
-import { isFieldSelected, isPickerFieldDisabled } from '../director/usePromptDirector';
-import type { ModelSubjectType, PromptDirectorState } from '../../types/prompt';
+import { SIDEBAR_PICKER_GROUPS } from '../../../core/catalog';
+import type { NavSectionId } from '../../../core/catalog';
+import { getRouteForNav } from '../../../core/routes';
+import { isFieldSelected, isPickerFieldDisabled } from '../../director/usePromptDirector';
+import type { ModelSubjectType, PromptDirectorState } from '../../../types/prompt';
 import './SidebarNav.css';
 
 interface SidebarNavProps {
@@ -169,12 +169,7 @@ export function SidebarNav({
   const modelSection = state.modelSubjectType === 'animal' ? 'animal' : 'model';
   const modelGroups = SIDEBAR_PICKER_GROUPS.filter((g) => g.section === modelSection);
 
-  const renderNavLink = (
-    id: NavSectionId,
-    label: string,
-    selected = false,
-    muted = false
-  ) => (
+  const renderNavLink = (id: NavSectionId, label: string, selected = false, muted = false) => (
     <NavLink
       key={id}
       to={getRouteForNav(id)}

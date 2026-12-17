@@ -1,6 +1,6 @@
-import type { PickerFieldConfig } from '../../core/catalog';
-import type { CustomFieldKey, PromptDirectorState } from '../../types/prompt';
-import { FieldSection } from './FieldSection';
+import type { PickerFieldConfig } from '../../../core/catalog';
+import type { CustomFieldKey, PromptDirectorState } from '../../../types/prompt';
+import { FieldSection } from '../FieldSection/FieldSection';
 
 interface FieldPickerPanelProps {
   config?: PickerFieldConfig;

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
-import type { usePanZoom } from '../hooks/usePanZoom';
+import type { usePanZoom } from '../../hooks/usePanZoom';
 import './ZoomableSurface.css';
 
 type PanZoomController = ReturnType<typeof usePanZoom>;

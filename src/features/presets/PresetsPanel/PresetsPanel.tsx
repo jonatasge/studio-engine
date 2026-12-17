@@ -1,6 +1,6 @@
-import { DIRECTION_PRESETS, findPreset } from '../../core/catalog';
-import type { PresetId } from '../../types/prompt';
-import { CardGrid } from '../../shared/components/CardGrid';
+import { DIRECTION_PRESETS, findPreset } from '../../../core/catalog';
+import type { PresetId } from '../../../types/prompt';
+import { CardGrid } from '../../../shared/components/CardGrid/CardGrid';
 
 interface PresetsPanelProps {
   activePreset: PresetId | null;
@@ -8,11 +8,7 @@ interface PresetsPanelProps {
   onZoomPreset: (id: PresetId) => void;
 }
 
-export function PresetsPanel({
-  activePreset,
-  onSelectPreset,
-  onZoomPreset,
-}: PresetsPanelProps) {
+export function PresetsPanel({ activePreset, onSelectPreset, onZoomPreset }: PresetsPanelProps) {
   const currentPreset = findPreset(activePreset);
 
   return (

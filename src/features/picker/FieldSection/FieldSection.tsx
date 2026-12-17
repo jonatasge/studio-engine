@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react';
-import type { PickerFieldConfig } from '../../core/catalog';
-import { OptionGrid } from '../../shared/components/OptionGrid';
-import { TrashIcon } from '../../shared/components/TrashIcon';
-import type { CustomFieldKey, PromptDirectorState } from '../../types/prompt';
-import { isFieldSelected, isPickerFieldDisabled } from '../director/usePromptDirector';
+import type { PickerFieldConfig } from '../../../core/catalog';
+import { OptionGrid } from '../../../shared/components/OptionGrid/OptionGrid';
+import { TrashIcon } from '../../../shared/components/TrashIcon/TrashIcon';
+import type { CustomFieldKey, PromptDirectorState } from '../../../types/prompt';
+import { isFieldSelected, isPickerFieldDisabled } from '../../director/usePromptDirector';
 
 interface FieldSectionProps {
   config: PickerFieldConfig;

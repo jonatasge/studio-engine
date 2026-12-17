@@ -50,10 +50,7 @@ function getDefaultStorage(): Storage | null {
   }
 }
 
-function isValidId<T extends string>(
-  list: readonly { id: T }[],
-  value: unknown
-): value is T {
+function isValidId<T extends string>(list: readonly { id: T }[], value: unknown): value is T {
   return typeof value === 'string' && list.some((item) => item.id === value);
 }
 
@@ -87,11 +84,8 @@ export function sanitizeState(raw: unknown): PromptDirectorState {
   // Seamless migration for legacy saved drafts/history (`camera` field and renamed `zenital-flat-lay`)
   const legacyCamera = candidate.camera;
   const normalizedAngleInput =
-    candidate.angle === ('zenital-flat-lay' as unknown)
-      ? 'vista-topo'
-      : candidate.angle;
-  const normalizedLegacyCamera =
-    legacyCamera === 'zenital-flat-lay' ? 'vista-topo' : legacyCamera;
+    candidate.angle === ('zenital-flat-lay' as unknown) ? 'vista-topo' : candidate.angle;
+  const normalizedLegacyCamera = legacyCamera === 'zenital-flat-lay' ? 'vista-topo' : legacyCamera;
 
   const resolvedLens = isValidId(LENS_OPTIONS, candidate.lens)
     ? candidate.lens
@@ -142,7 +136,8 @@ export function sanitizeState(raw: unknown): PromptDirectorState {
       typeof candidate.includeProduct === 'boolean'
         ? candidate.includeProduct
         : DEFAULT_STATE.includeProduct,
-    brandName: typeof candidate.brandName === 'string' ? candidate.brandName : DEFAULT_STATE.brandName,
+    brandName:
+      typeof candidate.brandName === 'string' ? candidate.brandName : DEFAULT_STATE.brandName,
     category: isValidId(PRODUCT_CATEGORIES, candidate.category)
       ? candidate.category
       : DEFAULT_STATE.category,
@@ -152,12 +147,8 @@ export function sanitizeState(raw: unknown): PromptDirectorState {
         : DEFAULT_STATE.productDescription,
     references: Array.from(new Set(validRefs)),
     activePreset,
-    format: isValidId(FORMAT_OPTIONS, candidate.format)
-      ? candidate.format
-      : DEFAULT_STATE.format,
-    mode: isValidId(MODE_OPTIONS, candidate.mode)
-      ? candidate.mode
-      : DEFAULT_STATE.mode,
+    format: isValidId(FORMAT_OPTIONS, candidate.format) ? candidate.format : DEFAULT_STATE.format,
+    mode: isValidId(MODE_OPTIONS, candidate.mode) ? candidate.mode : DEFAULT_STATE.mode,
     scenario: isValidId(SCENARIO_OPTIONS, candidate.scenario)
       ? candidate.scenario
       : DEFAULT_STATE.scenario,
@@ -170,9 +161,7 @@ export function sanitizeState(raw: unknown): PromptDirectorState {
     angleHorizontal: resolvedAngleHorizontal,
     angleRoll: resolvedAngleRoll,
     framing: resolvedFraming,
-    film: isValidId(FILM_OPTIONS, candidate.film)
-      ? candidate.film
-      : DEFAULT_STATE.film,
+    film: isValidId(FILM_OPTIONS, candidate.film) ? candidate.film : DEFAULT_STATE.film,
     attitude: isValidId(ATTITUDE_OPTIONS, candidate.attitude)
       ? candidate.attitude
       : DEFAULT_STATE.attitude,
@@ -208,9 +197,7 @@ export function sanitizeState(raw: unknown): PromptDirectorState {
     customValues,
     explicitOutros,
     antiAiLock:
-      typeof candidate.antiAiLock === 'boolean'
-        ? candidate.antiAiLock
-        : DEFAULT_STATE.antiAiLock,
+      typeof candidate.antiAiLock === 'boolean' ? candidate.antiAiLock : DEFAULT_STATE.antiAiLock,
     outputAspectRatio: isValidId(OUTPUT_ASPECT_RATIOS, candidate.outputAspectRatio)
       ? candidate.outputAspectRatio
       : DEFAULT_STATE.outputAspectRatio,
@@ -219,20 +206,33 @@ export function sanitizeState(raw: unknown): PromptDirectorState {
   };
 }
 
-export function loadDraftState(
-  storage: Storage | null = getDefaultStorage()
-): PromptDirectorState {
+export function loadDraftState(storage: Storage | null = getDefaultStorage()): PromptDirectorState {
   if (!storage) {
-    return { ...DEFAULT_STATE, references: [...DEFAULT_STATE.references], customValues: {}, explicitOutros: [] };
+    return {
+      ...DEFAULT_STATE,
+      references: [...DEFAULT_STATE.references],
+      customValues: {},
+      explicitOutros: [],
+    };
   }
   try {
     const raw = storage.getItem(DRAFT_STORAGE_KEY);
     if (!raw) {
-      return { ...DEFAULT_STATE, references: [...DEFAULT_STATE.references], customValues: {}, explicitOutros: [] };
+      return {
+        ...DEFAULT_STATE,
+        references: [...DEFAULT_STATE.references],
+        customValues: {},
+        explicitOutros: [],
+      };
     }
     return sanitizeState(JSON.parse(raw));
   } catch {
-    return { ...DEFAULT_STATE, references: [...DEFAULT_STATE.references], customValues: {}, explicitOutros: [] };
+    return {
+      ...DEFAULT_STATE,
+      references: [...DEFAULT_STATE.references],
+      customValues: {},
+      explicitOutros: [],
+    };
   }
 }
 
@@ -248,9 +248,7 @@ export function saveDraftState(
   }
 }
 
-export function loadHistory(
-  storage: Storage | null = getDefaultStorage()
-): HistoryEntry[] {
+export function loadHistory(storage: Storage | null = getDefaultStorage()): HistoryEntry[] {
   if (!storage) return [];
   try {
     const raw = storage.getItem(HISTORY_STORAGE_KEY);
@@ -283,10 +281,7 @@ export function saveHistory(
 ): void {
   if (!storage) return;
   try {
-    storage.setItem(
-      HISTORY_STORAGE_KEY,
-      JSON.stringify(entries.slice(0, MAX_HISTORY_ITEMS))
-    );
+    storage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(entries.slice(0, MAX_HISTORY_ITEMS)));
   } catch {
     // Ignore storage quota or privacy-mode errors
   }
@@ -346,9 +341,7 @@ export function deleteHistoryEntry(
   return updated;
 }
 
-export function clearHistory(
-  storage: Storage | null = getDefaultStorage()
-): HistoryEntry[] {
+export function clearHistory(storage: Storage | null = getDefaultStorage()): HistoryEntry[] {
   saveHistory([], storage);
   return [];
 }

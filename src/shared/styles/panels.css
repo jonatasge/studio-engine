@@ -92,7 +92,9 @@
   color: var(--text);
   font-size: 0.87rem;
   padding: 0.68rem 0.85rem;
-  transition: border-color 0.16s ease, background-color 0.16s ease;
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease;
 }
 
 .text-input::placeholder,
@@ -202,7 +204,10 @@
   color: var(--text-secondary);
   cursor: pointer;
   user-select: none;
-  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .ref-check:hover {
@@ -221,7 +226,9 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  transition: background-color 0.12s ease, border-color 0.12s ease;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease;
 }
 
 .ref-check input[type='checkbox']::after {
@@ -281,7 +288,10 @@
   display: flex;
   flex-direction: column;
   cursor: pointer;
-  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.12s ease;
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    transform 0.12s ease;
 }
 
 .preset-card:hover {
@@ -314,7 +324,9 @@
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.28s ease, filter 0.2s ease;
+  transition:
+    transform 0.28s ease,
+    filter 0.2s ease;
 }
 
 .preset-thumb-wrap:hover .preset-thumb {
@@ -337,7 +349,11 @@
   display: grid;
   place-items: center;
   opacity: 0.85;
-  transition: opacity 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.14s ease;
+  transition:
+    opacity 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.14s ease;
 }
 
 .preset-zoom-btn svg,
@@ -486,7 +502,10 @@
   display: flex;
   flex-direction: column;
   cursor: pointer;
-  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.12s ease;
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    transform 0.12s ease;
 }
 
 .option-card:hover {
@@ -519,7 +538,9 @@
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.25s ease, filter 0.2s ease;
+  transition:
+    transform 0.25s ease,
+    filter 0.2s ease;
 }
 
 .option-thumb-wrap:hover .option-thumb {
@@ -616,7 +637,9 @@
   background: rgba(10, 10, 10, 0.72);
   cursor: pointer;
   user-select: none;
-  transition: border-color 0.16s ease, background-color 0.16s ease;
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease;
 }
 
 .anti-ai-toggle.is-active {
@@ -710,7 +733,9 @@
   letter-spacing: 0.06em;
   padding: 0.24rem 0.52rem;
   border-radius: 6px;
-  transition: background-color 0.12s ease, color 0.12s ease;
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
 }
 
 .lang-btn.is-active {
@@ -759,7 +784,11 @@
   font-size: 0.68rem;
   font-weight: 500;
   letter-spacing: 0.03em;
-  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.12s ease;
 }
 
 .target-model-btn svg {
@@ -881,7 +910,12 @@
   min-height: 44px;
   border: 1px solid transparent;
   border-radius: var(--radius-md);
-  background: linear-gradient(90deg, var(--amber-lux) 0%, var(--amber-peak) 50%, var(--amber-lux) 100%);
+  background: linear-gradient(
+    90deg,
+    var(--amber-lux) 0%,
+    var(--amber-peak) 50%,
+    var(--amber-lux) 100%
+  );
   color: var(--accent-ink);
   font-size: 0.82rem;
   font-weight: 700;
@@ -894,7 +928,12 @@
   gap: 0.45rem;
   white-space: nowrap;
   box-shadow: 0 10px 25px -5px rgba(212, 175, 55, 0.22);
-  transition: filter 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+  transition:
+    filter 0.16s ease,
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    transform 0.12s ease;
 }
 
 .copy-btn:hover {
@@ -935,7 +974,10 @@
   text-transform: uppercase;
   padding: 0.52rem 0.76rem;
   white-space: nowrap;
-  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .secondary-btn svg {
@@ -975,7 +1017,9 @@
   flex-direction: column;
   gap: 0.42rem;
   cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .history-item:hover {
@@ -1062,7 +1106,10 @@
   letter-spacing: 0.05em;
   text-transform: uppercase;
   padding: 0.3rem 0.56rem;
-  transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+  transition:
+    border-color 0.14s ease,
+    color 0.14s ease,
+    background-color 0.14s ease;
 }
 
 .history-btn svg {
@@ -1097,4 +1144,3 @@
   color: #fecaca;
   border-color: rgba(239, 68, 68, 0.45);
 }
-

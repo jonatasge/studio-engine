@@ -93,7 +93,9 @@ describe('compatibility matrix & fuzzing', () => {
 
   it('enforces specific unit compatibility predicates', () => {
     expect(isLightingAllowed('estudio-negative-fill', 'interior-carro')).toBe(false);
-    expect(isAngleVerticalAllowed('vista-topo', { scenario: 'interior-carro', lens: '35mm-editorial' })).toBe(false);
+    expect(
+      isAngleVerticalAllowed('vista-topo', { scenario: 'interior-carro', lens: '35mm-editorial' })
+    ).toBe(false);
     expect(
       isFramingAllowed('emoldurado', {
         mode: 'com-modelo',
@@ -113,8 +115,18 @@ describe('compatibility matrix & fuzzing', () => {
     expect(isHairLengthAllowed('curto', 'preso-coque')).toBe(false);
     expect(isHairLengthAllowed('longo', 'preso-coque')).toBe(true);
     expect(isOutfitStyleAllowed('vestido-longo-basque-waist', 'masculino')).toBe(false);
-    expect(isModelPoseAllowed('sentado-cadeira', { scenario: 'interior-carro', angleHorizontal: 'frontal' })).toBe(false);
-    expect(isModelPoseAllowed('sentado-reclinado', { scenario: 'interior-carro', angleHorizontal: 'frontal' })).toBe(true);
+    expect(
+      isModelPoseAllowed('sentado-cadeira', {
+        scenario: 'interior-carro',
+        angleHorizontal: 'frontal',
+      })
+    ).toBe(false);
+    expect(
+      isModelPoseAllowed('sentado-reclinado', {
+        scenario: 'interior-carro',
+        angleHorizontal: 'frontal',
+      })
+    ).toBe(true);
     expect(
       isAttitudeAllowed('interagindo-produto', {
         includeProduct: false,

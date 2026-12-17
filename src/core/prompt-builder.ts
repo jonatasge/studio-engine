@@ -224,7 +224,9 @@ function cleanText(value: string): string {
 function isFieldActive(key: CustomFieldKey, id: string, state: PromptDirectorState): boolean {
   if (id !== 'outro' && id !== 'livre') return true;
   if (id === 'outro') {
-    return cleanText(state.customValues[key] ?? '').length > 0 || state.explicitOutros.includes(key);
+    return (
+      cleanText(state.customValues[key] ?? '').length > 0 || state.explicitOutros.includes(key)
+    );
   }
   return false;
 }
@@ -294,9 +296,7 @@ function resolveScenarioForLighting(
 
 function buildFidelityLock(state: PromptDirectorState, locale: PromptLocale): string {
   const isGemini = state.targetModel === 'gemini-nano-banana';
-  const refLabels = state.references
-    .map((id) => locale.references[id])
-    .filter(Boolean);
+  const refLabels = state.references.map((id) => locale.references[id]).filter(Boolean);
 
   if (isGemini) {
     const refsPart =
@@ -307,9 +307,7 @@ function buildFidelityLock(state: PromptDirectorState, locale: PromptLocale): st
   }
 
   const refsPart =
-    refLabels.length > 0
-      ? locale.templates.fidelity.genericWithRefs(refLabels.join(', '))
-      : '';
+    refLabels.length > 0 ? locale.templates.fidelity.genericWithRefs(refLabels.join(', ')) : '';
   return locale.templates.fidelity.genericFull(refsPart);
 }
 
@@ -330,8 +328,7 @@ function buildSubjectBlock(state: PromptDirectorState, locale: PromptLocale): st
   const brand = cleanText(state.brandName);
   const description = cleanText(state.productDescription);
 
-  const groundingText =
-    state.mode === 'com-modelo' ? grounding.withModel : grounding.still;
+  const groundingText = state.mode === 'com-modelo' ? grounding.withModel : grounding.still;
 
   const metaParts: string[] = [];
   if (brand) {
@@ -451,21 +448,20 @@ function buildDirectionBlock(state: PromptDirectorState, locale: PromptLocale): 
     (!state.includeProduct ? locale.noProductOverrides.lighting[state.lighting] : undefined) ??
     locale.options.lighting[state.lighting];
   const lightingText = lightingActive
-    ? resolveCustomOrFree(
-        'lighting',
-        state.lighting,
-        state,
-        lightingFallback,
-        tracker,
-        locale
-      )
+    ? resolveCustomOrFree('lighting', state.lighting, state, lightingFallback, tracker, locale)
     : '';
   const lensText = lensActive
     ? resolveCustomOrFree(
         'lens',
         state.lens,
         state,
-        resolveLensPrompt(state.lens, state.cameraEffect, state.framing, isEn, state.includeProduct),
+        resolveLensPrompt(
+          state.lens,
+          state.cameraEffect,
+          state.framing,
+          isEn,
+          state.includeProduct
+        ),
         tracker,
         locale
       )
@@ -491,26 +487,43 @@ function buildDirectionBlock(state: PromptDirectorState, locale: PromptLocale): 
   const angleParts: string[] = [];
   if (angleVActive) {
     if (state.angleVertical === 'outro') {
-      angleParts.push(resolveCustomOrFree('angleVertical', state.angleVertical, state, '', tracker, locale));
+      angleParts.push(
+        resolveCustomOrFree('angleVertical', state.angleVertical, state, '', tracker, locale)
+      );
     } else {
       angleParts.push(
-        resolveAnglePrompt(state.angleVertical, 'frontal', 'reto', state.mode, isEn, state.includeProduct)
+        resolveAnglePrompt(
+          state.angleVertical,
+          'frontal',
+          'reto',
+          state.mode,
+          isEn,
+          state.includeProduct
+        )
       );
     }
   }
   if (angleHActive) {
     if (state.angleHorizontal === 'outro') {
-      angleParts.push(resolveCustomOrFree('angleHorizontal', state.angleHorizontal, state, '', tracker, locale));
+      angleParts.push(
+        resolveCustomOrFree('angleHorizontal', state.angleHorizontal, state, '', tracker, locale)
+      );
     } else {
       const hOverride =
-        (!state.includeProduct ? locale.noProductOverrides.angleHorizontal[state.angleHorizontal] : undefined) ??
-        (state.mode === 'still' ? locale.stillOverrides.angleHorizontal[state.angleHorizontal] : undefined);
+        (!state.includeProduct
+          ? locale.noProductOverrides.angleHorizontal[state.angleHorizontal]
+          : undefined) ??
+        (state.mode === 'still'
+          ? locale.stillOverrides.angleHorizontal[state.angleHorizontal]
+          : undefined);
       angleParts.push(hOverride ?? locale.options.angleHorizontal[state.angleHorizontal]);
     }
   }
   if (angleRActive) {
     if (state.angleRoll === 'outro') {
-      angleParts.push(resolveCustomOrFree('angleRoll', state.angleRoll, state, '', tracker, locale));
+      angleParts.push(
+        resolveCustomOrFree('angleRoll', state.angleRoll, state, '', tracker, locale)
+      );
     } else {
       angleParts.push(locale.options.angleRoll[state.angleRoll]);
     }
@@ -528,7 +541,14 @@ function buildDirectionBlock(state: PromptDirectorState, locale: PromptLocale): 
       )
     : '';
   const filmText = filmActive
-    ? resolveCustomOrFree('film', state.film, state, locale.options.film[state.film], tracker, locale)
+    ? resolveCustomOrFree(
+        'film',
+        state.film,
+        state,
+        locale.options.film[state.film],
+        tracker,
+        locale
+      )
     : '';
   const attitudeText = attitudeActive
     ? resolveCustomOrFree(
@@ -552,11 +572,7 @@ function buildDirectionBlock(state: PromptDirectorState, locale: PromptLocale): 
   const headerParts = [formatText, modeText].filter(Boolean);
   const d = locale.templates.direction;
 
-  lines.push(
-    headerParts.length > 0
-      ? d.headerWithParts(headerParts.join('. '))
-      : d.headerOpen
-  );
+  lines.push(headerParts.length > 0 ? d.headerWithParts(headerParts.join('. ')) : d.headerOpen);
   if (scenarioText) lines.push(d.scenarioLine(scenarioText));
   if (lightingText) lines.push(d.lightingLine(lightingText));
   if (lensText) {
@@ -585,7 +601,9 @@ function buildDirectionBlock(state: PromptDirectorState, locale: PromptLocale): 
 function buildAntiAiLock(state: PromptDirectorState, locale: PromptLocale): string {
   const isModel = state.mode === 'com-modelo';
   const isCleanDigital = state.film === 'medio-formato-cru';
-  const tail = isCleanDigital ? locale.templates.antiAi.digitalTail : locale.templates.antiAi.filmTail;
+  const tail = isCleanDigital
+    ? locale.templates.antiAi.digitalTail
+    : locale.templates.antiAi.filmTail;
 
   if (isModel) {
     return state.modelSubjectType === 'animal'
@@ -662,7 +680,10 @@ export function buildDirectionSummary(state: PromptDirectorState): string {
     const ln = findOption(LENS_OPTIONS, state.lens);
     parts.push(ln.shortLabel ?? ln.label);
   }
-  if (state.cameraEffect !== 'natural' && isFieldActive('cameraEffect', state.cameraEffect, state)) {
+  if (
+    state.cameraEffect !== 'natural' &&
+    isFieldActive('cameraEffect', state.cameraEffect, state)
+  ) {
     const ce = findOption(CAMERA_EFFECT_OPTIONS, state.cameraEffect);
     parts.push(ce.shortLabel ?? ce.label);
   }

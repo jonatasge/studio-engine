@@ -16,14 +16,16 @@ export const TARGET_MODELS: readonly TargetModelOption[] = [
     id: 'generic',
     label: 'Não otimizar',
     shortLabel: 'Não otimizar',
-    description: 'Estrutura fotográfica universal sem dependências de chat — funciona em qualquer IA de imagem.',
+    description:
+      'Estrutura fotográfica universal sem dependências de chat — funciona em qualquer IA de imagem.',
     icon: 'generic',
   },
   {
     id: 'gemini-nano-banana',
     label: 'Gemini',
     shortLabel: 'Gemini',
-    description: 'Otimizado para geração multimodal no Gemini (Nano Banana) com travamento direto às imagens anexadas.',
+    description:
+      'Otimizado para geração multimodal no Gemini (Nano Banana) com travamento direto às imagens anexadas.',
     icon: 'gemini',
   },
 ];
