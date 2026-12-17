@@ -1,5 +1,6 @@
 import { MAX_REFERENCES, PRODUCT_CATEGORIES, REFERENCE_TYPES } from '../../core/catalog';
 import type { ProductCategoryId, PromptDirectorState, ReferenceTypeId } from '../../types/prompt';
+import { TrashIcon } from '../common/ActionIcons';
 import { ChipGroup } from '../common/ChipGroup';
 import { SwitchControl } from '../common/SwitchControl';
 
@@ -115,18 +116,7 @@ export function ProductPanel({
             className="inline-link-btn"
             onClick={() => onDescriptionChange('')}
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M18 6 6 18" />
-              <path d="m6 6 12 12" />
-            </svg>
+            <TrashIcon />
             <span>Limpar texto</span>
           </button>
         </div>

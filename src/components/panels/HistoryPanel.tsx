@@ -1,5 +1,6 @@
 import { MAX_HISTORY_ITEMS } from '../../services/storage';
 import type { HistoryEntry } from '../../types/prompt';
+import { TrashIcon } from '../common/ActionIcons';
 
 function formatTimestamp(iso: string): string {
   const date = new Date(iso);
@@ -40,6 +41,7 @@ export function HistoryPanel({
         </div>
         {history.length > 0 ? (
           <button type="button" className="secondary-btn" onClick={onClearAll}>
+            <TrashIcon />
             <span>Limpar tudo</span>
           </button>
         ) : null}

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { PickerFieldConfig } from '../../core/catalog';
 import { isFieldSelected, isPickerFieldDisabled } from '../../hooks/usePromptDirector';
 import type { CustomFieldKey, PromptDirectorState } from '../../types/prompt';
+import { TrashIcon } from '../common/ActionIcons';
 import { OptionGrid } from '../common/OptionGrid';
 
 interface FieldPickerPanelProps {
@@ -67,6 +68,7 @@ export function FieldPickerPanel({
             title="Deixar este campo para a IA (Outro)"
             onClick={() => onClearField(config.key)}
           >
+            <TrashIcon />
             <span>Limpar campo</span>
           </button>
         ) : null}

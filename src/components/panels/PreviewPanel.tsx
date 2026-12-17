@@ -3,6 +3,7 @@ import { OPTION_PLACEHOLDER_IMAGE, PICKER_FIELDS } from '../../core/catalog';
 import { buildPrompt, detectCombinationConflicts } from '../../core/prompt-builder';
 import { isFieldSelected } from '../../hooks/usePromptDirector';
 import type { CustomFieldKey, PromptDirectorState, PromptLanguage } from '../../types/prompt';
+import { SaveIcon, TrashIcon } from '../common/ActionIcons';
 import { CopyButton } from '../common/CopyButton';
 
 interface PreviewPanelProps {
@@ -214,6 +215,7 @@ export function PreviewPanel({
             title="Resetar tudo"
             onClick={onResetAll}
           >
+            <TrashIcon />
             <span>Resetar</span>
           </button>
           <button
@@ -222,6 +224,7 @@ export function PreviewPanel({
             title="Salvar no histórico"
             onClick={onSaveHistory}
           >
+            <SaveIcon />
             <span>Salvar</span>
           </button>
           <CopyButton copied={copied} onClick={() => onCopyPrompt(prompt)} />
