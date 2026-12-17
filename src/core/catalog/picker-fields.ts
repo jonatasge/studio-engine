@@ -14,6 +14,8 @@ import {
   SCENARIO_OPTIONS,
 } from './direction-options';
 import {
+  ANIMAL_POSE_OPTIONS,
+  ANIMAL_SPECIES_OPTIONS,
   MODEL_ETHNICITY_OPTIONS,
   MODEL_HAIR_COLOR_OPTIONS,
   MODEL_HAIR_CUT_OPTIONS,
@@ -23,12 +25,21 @@ import {
   MODEL_SEX_OPTIONS,
 } from './model-options';
 
-export type NavSectionId = 'produto' | 'presets' | 'historico' | CustomFieldKey;
+export type GroupedNavKey = 'angle' | 'modelProfile' | 'modelHair';
+
+export type NavSectionId = 'produto' | 'presets' | 'historico' | CustomFieldKey | GroupedNavKey;
+
+export interface PickerNavGroup {
+  id: NavSectionId;
+  label: string;
+  section: 'direction' | 'model' | 'animal';
+  fieldKeys: readonly CustomFieldKey[];
+}
 
 export interface PickerFieldConfig {
   key: CustomFieldKey;
   label: string;
-  section: 'direction' | 'model';
+  section: 'direction' | 'model' | 'animal';
   options: readonly CatalogOption<string>[];
 }
 
@@ -52,4 +63,48 @@ export const PICKER_FIELDS: readonly PickerFieldConfig[] = [
   { key: 'modelHairLength', label: 'Cabelo — Comprimento', section: 'model', options: MODEL_HAIR_LENGTH_OPTIONS },
   { key: 'modelOutfitStyle', label: 'Estilo da Roupa', section: 'model', options: MODEL_OUTFIT_STYLE_OPTIONS },
   { key: 'modelPose', label: 'Pose', section: 'model', options: MODEL_POSE_OPTIONS },
+];
+
+export const ANIMAL_PICKER_FIELDS: readonly PickerFieldConfig[] = [
+  { key: 'animalSpecies', label: 'Animal — Espécie', section: 'animal', options: ANIMAL_SPECIES_OPTIONS },
+  { key: 'animalPose', label: 'Animal — Pose', section: 'animal', options: ANIMAL_POSE_OPTIONS },
+];
+
+export const ALL_PICKER_FIELDS: readonly PickerFieldConfig[] = [
+  ...PICKER_FIELDS,
+  ...ANIMAL_PICKER_FIELDS,
+];
+
+export const SIDEBAR_PICKER_GROUPS: readonly PickerNavGroup[] = [
+  { id: 'format', label: 'Formato', section: 'direction', fieldKeys: ['format'] },
+  { id: 'mode', label: 'Modo', section: 'direction', fieldKeys: ['mode'] },
+  { id: 'scenario', label: 'Cenário', section: 'direction', fieldKeys: ['scenario'] },
+  { id: 'lighting', label: 'Iluminação', section: 'direction', fieldKeys: ['lighting'] },
+  { id: 'lens', label: 'Lente / Óptica', section: 'direction', fieldKeys: ['lens'] },
+  { id: 'cameraEffect', label: 'Efeitos de Câmera', section: 'direction', fieldKeys: ['cameraEffect'] },
+  {
+    id: 'angle',
+    label: 'Ângulo de Câmera',
+    section: 'direction',
+    fieldKeys: ['angleVertical', 'angleHorizontal', 'angleRoll'],
+  },
+  { id: 'framing', label: 'Plano & Composição', section: 'direction', fieldKeys: ['framing'] },
+  { id: 'film', label: 'Película / Acabamento', section: 'direction', fieldKeys: ['film'] },
+  { id: 'attitude', label: 'Atitude / Ação', section: 'direction', fieldKeys: ['attitude'] },
+  {
+    id: 'modelProfile',
+    label: 'Perfil do Modelo',
+    section: 'model',
+    fieldKeys: ['modelSex', 'modelEthnicity'],
+  },
+  {
+    id: 'modelHair',
+    label: 'Cabelo',
+    section: 'model',
+    fieldKeys: ['modelHairColor', 'modelHairCut', 'modelHairLength'],
+  },
+  { id: 'modelOutfitStyle', label: 'Estilo da Roupa', section: 'model', fieldKeys: ['modelOutfitStyle'] },
+  { id: 'modelPose', label: 'Pose', section: 'model', fieldKeys: ['modelPose'] },
+  { id: 'animalSpecies', label: 'Animal — Espécie', section: 'animal', fieldKeys: ['animalSpecies'] },
+  { id: 'animalPose', label: 'Animal — Pose', section: 'animal', fieldKeys: ['animalPose'] },
 ];

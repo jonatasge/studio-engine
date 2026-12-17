@@ -2,6 +2,8 @@ import {
   ANGLE_HORIZONTAL_OPTIONS,
   ANGLE_ROLL_OPTIONS,
   ANGLE_VERTICAL_OPTIONS,
+  ANIMAL_POSE_OPTIONS,
+  ANIMAL_SPECIES_OPTIONS,
   ATTITUDE_OPTIONS,
   CAMERA_EFFECT_OPTIONS,
   DEFAULT_STATE,
@@ -20,6 +22,7 @@ import {
   MODEL_POSE_OPTIONS,
   MODEL_SEX_OPTIONS,
   MODE_OPTIONS,
+  OUTPUT_ASPECT_RATIOS,
   PRODUCT_CATEGORIES,
   REFERENCE_TYPES,
   SCENARIO_OPTIONS,
@@ -173,6 +176,7 @@ export function sanitizeState(raw: unknown): PromptDirectorState {
     attitude: isValidId(ATTITUDE_OPTIONS, candidate.attitude)
       ? candidate.attitude
       : DEFAULT_STATE.attitude,
+    modelSubjectType: candidate.modelSubjectType === 'animal' ? 'animal' : 'pessoa',
     modelSex: isValidId(MODEL_SEX_OPTIONS, candidate.modelSex)
       ? candidate.modelSex
       : DEFAULT_STATE.modelSex,
@@ -195,12 +199,21 @@ export function sanitizeState(raw: unknown): PromptDirectorState {
       candidate.modelPose === 'livre' || isValidId(MODEL_POSE_OPTIONS, candidate.modelPose)
         ? candidate.modelPose
         : DEFAULT_STATE.modelPose,
+    animalSpecies: isValidId(ANIMAL_SPECIES_OPTIONS, candidate.animalSpecies)
+      ? candidate.animalSpecies
+      : DEFAULT_STATE.animalSpecies,
+    animalPose: isValidId(ANIMAL_POSE_OPTIONS, candidate.animalPose)
+      ? candidate.animalPose
+      : DEFAULT_STATE.animalPose,
     customValues,
     explicitOutros,
     antiAiLock:
       typeof candidate.antiAiLock === 'boolean'
         ? candidate.antiAiLock
         : DEFAULT_STATE.antiAiLock,
+    outputAspectRatio: isValidId(OUTPUT_ASPECT_RATIOS, candidate.outputAspectRatio)
+      ? candidate.outputAspectRatio
+      : DEFAULT_STATE.outputAspectRatio,
     language: candidate.language === 'en' ? 'en' : 'pt',
     targetModel: 'generic',
   };

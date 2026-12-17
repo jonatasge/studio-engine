@@ -281,6 +281,23 @@ export const PROMPT_EN: PromptLocale = {
       "sorriso-espontaneo": "genuine candid laugh or spontaneous relaxed smile",
       outro: "",
     },
+    animalSpecies: {
+      cachorro: "real dog",
+      gato: "real cat",
+      cavalo: "real horse",
+      ave: "real bird",
+      coelho: "real rabbit",
+      outro: "",
+    },
+    animalPose: {
+      "sentado-atento": "sitting attentively in a natural alert posture",
+      "deitado-relaxado": "lying relaxed naturally on the surface",
+      "em-pe-perfil": "standing in side profile showing natural silhouette and proportions",
+      "correndo-movimento": "captured mid-motion running or trotting naturally",
+      "olhando-camera": "looking directly into the lens with a vivid, curious expression",
+      "interagindo-objeto": "interacting naturally with the object/product in frame",
+      outro: "",
+    },
   },
   stillOverrides: {
     format: {
@@ -302,6 +319,48 @@ export const PROMPT_EN: PromptLocale = {
       "close-up": "Tight close-up filling the frame with the product and its physical micro-textures in surgical focus",
       "corpo-inteiro": "Full-object long shot displaying the entire product at true scale surrounded by generous architectural negative space",
       "sobre-ombro": "Layered depth framing with a soft out-of-focus foreground edge leading directly into the tack-sharp product",
+    },
+  },
+  noProductOverrides: {
+    format: {
+      campanha: "Print advertising campaign photograph with decisive graphic composition and the main subject as the immediate focal point",
+      lookbook: "Contemporary lookbook photograph giving clean, unobstructed visibility to the silhouette, drape, and proportion",
+    },
+    mode: {
+      still: "Isolated scene or object in frame — zero hands, bodies, or human extras",
+    },
+    lighting: {
+      "low-key": "Low-key chiaroscuro lighting plunging the environment into dense shadow with selective sculpted light hitting only the subject",
+    },
+    lens: {
+      "35mm-editorial": "35mm editorial prime lens with natural human perspective balancing the sharp subject and architectural geometry",
+      "85mm-retrato": "85mm telephoto lens, orthogonal perspective with zero distortion, surgical focus on the subject and clean background separation",
+    },
+    cameraEffect: {
+      "profundidade-rasa": "Wide-open f/1.2–f/1.4 extreme shallow depth of field: surgical focus on the subject/face with foreground and background melted into creamy bokeh",
+      "profundidade-total": "Stopped-down f/11–f/16 deep focus: edge-to-edge sharpness from foreground to horizon, rendering every texture of the subject and architecture",
+      "longa-exposicao-fluxo": "Tripod-mounted long exposure (1/2s–1s): main subject razor-sharp and motionless while pedestrians, cars, and ambient motion streak into ghostly blur",
+      "panning-velocidade": "Dynamic panning shot (1/15s–1/30s): camera tracks the moving subject keeping it tack-sharp while the entire background streaks into horizontal speed blur",
+      "shutter-drag-flash": "Second-curtain shutter drag with flash: direct flash freezes the subject crisply while ambient lights and edges leave luminous motion trails",
+      "tilt-shift": "Tilt-shift lens with tilted focal plane: razor-thin band of extreme sharpness across the subject with progressive optical blur above and below",
+    },
+    angleVertical: {
+      "vista-topo": "Direct 90-degree overhead bird’s-eye view capturing the subject integrated within the scene",
+    },
+    angleHorizontal: {
+      "ponto-de-vista-pov": "from a first-person POV perspective immersed directly in the scene",
+    },
+    framing: {
+      "plano-medio": "Medium shot (chest/waist-up), classic editorial balance between subject presence and environmental context",
+      "close-up": "Tight close-up on face or detail filling the frame with maximum sharpness",
+      "plano-aberto": "Wide establishing shot giving full scale to the architecture/environment and situating the subject in space",
+      "corpo-inteiro": "Full-length shot from head to toe with complete posture, proportion, and breathing negative space",
+      "linhas-guia": "Composition anchored by architectural leading lines and diagonals converging directly onto the subject",
+      "sobre-ombro": "Layered depth framing with a soft out-of-focus foreground edge leading directly into the tack-sharp subject",
+    },
+    attitude: {
+      "flagrante-movimento": "Candid mid-stride/motion capture with subtle natural motion blur only on background or garment edge, keeping the main subject sharp",
+      "enquadramento-assimetrico": "Bold asymmetric edge-crop (face or body partially cropped by the frame border), creating graphic tension and intentional negative space",
     },
   },
   contextual: {
@@ -368,8 +427,11 @@ export const PROMPT_EN: PromptLocale = {
       buildLine: (description) => `Exact build: ${description}`,
       groundingLine: (grounding) => `Physical grounding: ${grounding}.`,
       modelPrefix: (parts) => `Model: ${parts}.`,
+      animalPrefix: (parts) => `Animal Model: ${parts}.`,
       baseModelLine:
         '[SUBJECT] Subject/model photograph strictly following the direction, appearance, and atmosphere defined below.',
+      baseAnimalLine:
+        '[SUBJECT] Real animal model photograph strictly following the direction, species, pose, and atmosphere defined below.',
       baseStillLine:
         '[SCENE / STILL] Scene, object, or environment photograph strictly following the direction, surfaces, and lighting defined below.',
       baseOpenLine:
@@ -387,16 +449,27 @@ export const PROMPT_EN: PromptLocale = {
       framingLine: (text) => `Framing & Composition: ${text}.`,
       filmLine: (text) => `Film/Finish: ${text}.`,
       attitudeLine: (text) => `Subject Action: ${text}.`,
+      outputAspectRatioLine: (ratioText) => `Output aspect ratio: ${ratioText}.`,
       geminiOutroAction:
         'Required action: for any field marked [PROPOSE NON-TRADITIONAL OPTIONS], propose 3 unconventional creative options and ask for my choice before generating the image.',
       geminiOutputLine:
         'Output: single full-bleed photograph, zero overlaid text, borders, or watermarks.',
+    },
+    aspectRatios: {
+      '1:1': '1:1 (square)',
+      '4:5': '4:5 (vertical portrait)',
+      '3:4': '3:4 (vertical editorial)',
+      '9:16': '9:16 (full-height vertical)',
+      '16:9': '16:9 (horizontal widescreen)',
+      '3:2': '3:2 (classic 35mm horizontal)',
     },
     antiAi: {
       digitalTail: 'and crisp optical realism.',
       filmTail: 'and organic film grain.',
       withModel: (tail) =>
         `[ANTI-AI LOCK] No plastic/airbrushed skin, no CGI gloss, no synthetic HDR lighting, no sterile stock backdrops, and no stiff catalog poses. Require across the entire scene: real skin pores and natural stray hairs, natural hand anatomy, clothing and fabrics with authentic gravitational drape and wear creases, environment surfaces and props with real physical micro-imperfections, subtle organic wear, and solid contact shadows ${tail}`,
+      withAnimal: (tail) =>
+        `[ANTI-AI LOCK] No plush/CGI look, no overly smoothed fur, no synthetic glassy eyes, no synthetic HDR lighting, and no sterile stock backdrops. Require across the entire scene: individual natural fur/feather strands, realistic moist eye reflections, anatomically accurate paws/hooves/muzzle, environment surfaces and props with real physical micro-imperfections, subtle organic wear, and solid contact shadows ${tail}`,
       still: (tail) =>
         `[ANTI-AI LOCK] No CGI/3D render polish, no synthetic lighting, no sterile stock environments, and no floating objects. Require across the entire scene: environment surfaces, props, and objects with real physical micro-imperfections, tactile material grain, subtle organic wear, physically coherent reflections, and solid contact shadows ${tail}`,
     },

@@ -1,5 +1,5 @@
 import { Fragment, useMemo } from 'react';
-import { OPTION_PLACEHOLDER_IMAGE, PICKER_FIELDS } from '../../core/catalog';
+import { ALL_PICKER_FIELDS, OPTION_PLACEHOLDER_IMAGE } from '../../core/catalog';
 import { buildPrompt, detectCombinationConflicts } from '../../core/prompt-builder';
 import { isFieldSelected } from '../../hooks/usePromptDirector';
 import type { CustomFieldKey, PromptDirectorState, PromptLanguage } from '../../types/prompt';
@@ -57,7 +57,7 @@ export function PreviewPanel({
   );
 
   const selectedFields = useMemo(
-    () => PICKER_FIELDS.filter((f) => isFieldSelected(state, f.key)),
+    () => ALL_PICKER_FIELDS.filter((f) => isFieldSelected(state, f.key)),
     [state]
   );
 

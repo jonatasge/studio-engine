@@ -1,4 +1,14 @@
-import type { CatalogOption, PromptDirectorState } from '../../types/prompt';
+import type { CatalogOption, OutputAspectRatioId, PromptDirectorState } from '../../types/prompt';
+
+export const OUTPUT_ASPECT_RATIOS: readonly CatalogOption<OutputAspectRatioId>[] = [
+  { id: 'livre', label: 'Livre (Padrão)' },
+  { id: '1:1', label: '1:1 Quadrado' },
+  { id: '4:5', label: '4:5 Retrato' },
+  { id: '3:4', label: '3:4 Editorial' },
+  { id: '9:16', label: '9:16 Vertical' },
+  { id: '16:9', label: '16:9 Widescreen' },
+  { id: '3:2', label: '3:2 Paisagem' },
+];
 
 export const OPTION_PLACEHOLDER_IMAGE = './options/placeholder.svg';
 
@@ -35,6 +45,7 @@ export const DEFAULT_STATE: PromptDirectorState = {
   framing: 'outro',
   film: 'outro',
   attitude: 'outro',
+  modelSubjectType: 'pessoa',
   modelSex: 'outro',
   modelEthnicity: 'outro',
   modelHairColor: 'outro',
@@ -42,9 +53,12 @@ export const DEFAULT_STATE: PromptDirectorState = {
   modelHairLength: 'outro',
   modelOutfitStyle: 'outro',
   modelPose: 'outro',
+  animalSpecies: 'outro',
+  animalPose: 'outro',
   customValues: {},
   explicitOutros: [],
   antiAiLock: true,
+  outputAspectRatio: 'livre',
   language: 'pt',
   targetModel: 'generic',
 };

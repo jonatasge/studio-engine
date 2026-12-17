@@ -1,16 +1,17 @@
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
-import { PICKER_FIELDS } from '../../core/catalog';
+import { SIDEBAR_PICKER_GROUPS } from '../../core/catalog';
 import type { NavSectionId } from '../../core/catalog';
 import { getRouteForNav } from '../../core/routes';
 import { isFieldSelected, isPickerFieldDisabled } from '../../hooks/usePromptDirector';
-import type { PromptDirectorState } from '../../types/prompt';
+import type { ModelSubjectType, PromptDirectorState } from '../../types/prompt';
 
 interface SidebarNavProps {
   state: PromptDirectorState;
   historyCount: number;
   mobileOpen: boolean;
   onNavigate?: () => void;
+  onModelSubjectTypeChange: (type: ModelSubjectType) => void;
 }
 
 function renderNavIcon(id: NavSectionId): ReactNode {
@@ -90,6 +91,7 @@ function renderNavIcon(id: NavSectionId): ReactNode {
         </>
       );
       break;
+    case 'angle':
     case 'angleVertical':
     case 'angleHorizontal':
     case 'angleRoll':
@@ -160,9 +162,11 @@ export function SidebarNav({
   historyCount,
   mobileOpen,
   onNavigate,
+  onModelSubjectTypeChange,
 }: SidebarNavProps) {
-  const directionFields = PICKER_FIELDS.filter((f) => f.section === 'direction');
-  const modelFields = PICKER_FIELDS.filter((f) => f.section === 'model');
+  const directionGroups = SIDEBAR_PICKER_GROUPS.filter((g) => g.section === 'direction');
+  const modelSection = state.modelSubjectType === 'animal' ? 'animal' : 'model';
+  const modelGroups = SIDEBAR_PICKER_GROUPS.filter((g) => g.section === modelSection);
 
   const renderNavLink = (
     id: NavSectionId,
@@ -198,22 +202,45 @@ export function SidebarNav({
         {renderNavLink('historico', `Histórico (${historyCount})`, false)}
 
         <div className="picker-sidebar-group">Direção Fotográfica</div>
-        {directionFields.map((f) =>
+        {directionGroups.map((g) =>
           renderNavLink(
-            f.key,
-            f.label,
-            isFieldSelected(state, f.key),
-            isPickerFieldDisabled(state, f.key)
+            g.id,
+            g.label,
+            g.fieldKeys.some((k) => isFieldSelected(state, k)),
+            g.fieldKeys.every((k) => isPickerFieldDisabled(state, k))
           )
         )}
 
         <div className="picker-sidebar-group">Aparência do Modelo</div>
-        {modelFields.map((f) =>
+        <div
+          className="lang-switch"
+          role="group"
+          aria-label="Tipo de modelo"
+          style={{ margin: '0.25rem 0 0.5rem', width: '100%' }}
+        >
+          <button
+            type="button"
+            className={`lang-btn${state.modelSubjectType === 'pessoa' ? ' is-active' : ''}`}
+            style={{ flex: 1 }}
+            onClick={() => onModelSubjectTypeChange('pessoa')}
+          >
+            Pessoa
+          </button>
+          <button
+            type="button"
+            className={`lang-btn${state.modelSubjectType === 'animal' ? ' is-active' : ''}`}
+            style={{ flex: 1 }}
+            onClick={() => onModelSubjectTypeChange('animal')}
+          >
+            Animal
+          </button>
+        </div>
+        {modelGroups.map((g) =>
           renderNavLink(
-            f.key,
-            f.label,
-            isFieldSelected(state, f.key),
-            isPickerFieldDisabled(state, f.key)
+            g.id,
+            g.label,
+            g.fieldKeys.some((k) => isFieldSelected(state, k)),
+            g.fieldKeys.every((k) => isPickerFieldDisabled(state, k))
           )
         )}
       </nav>

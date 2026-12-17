@@ -2,6 +2,8 @@ import type {
   AngleHorizontalId,
   AngleRollId,
   AngleVerticalId,
+  AnimalPoseId,
+  AnimalSpeciesId,
   AttitudeId,
   CameraEffectId,
   FilmStockId,
@@ -9,6 +11,7 @@ import type {
   FramingCompositionId,
   LensId,
   LightingId,
+  OutputAspectRatioId,
   ModelEthnicityId,
   ModelHairColorId,
   ModelHairCutId,
@@ -48,6 +51,8 @@ export interface PromptLocale {
     modelHairLength: Record<Exclude<ModelHairLengthId, 'livre'>, string>;
     modelOutfitStyle: Record<Exclude<ModelOutfitStyleId, 'livre'>, string>;
     modelPose: Record<Exclude<ModelPoseId, 'livre'>, string>;
+    animalSpecies: Record<Exclude<AnimalSpeciesId, 'livre'>, string>;
+    animalPose: Record<Exclude<AnimalPoseId, 'livre'>, string>;
   };
   stillOverrides: {
     format: Partial<Record<FormatId, string>>;
@@ -55,6 +60,17 @@ export interface PromptLocale {
     angleVertical: Partial<Record<AngleVerticalId, string>>;
     angleHorizontal: Partial<Record<AngleHorizontalId, string>>;
     framing: Partial<Record<FramingCompositionId, string>>;
+  };
+  noProductOverrides: {
+    format: Partial<Record<FormatId, string>>;
+    mode: Partial<Record<ShootingModeId, string>>;
+    lighting: Partial<Record<LightingId, string>>;
+    lens: Partial<Record<LensId, string>>;
+    cameraEffect: Partial<Record<CameraEffectId, string>>;
+    angleVertical: Partial<Record<AngleVerticalId, string>>;
+    angleHorizontal: Partial<Record<AngleHorizontalId, string>>;
+    framing: Partial<Record<FramingCompositionId, string>>;
+    attitude: Partial<Record<AttitudeId, string>>;
   };
   contextual: {
     cameraEffect: {
@@ -102,7 +118,9 @@ export interface PromptLocale {
       buildLine: (description: string) => string;
       groundingLine: (grounding: string) => string;
       modelPrefix: (parts: string) => string;
+      animalPrefix: (parts: string) => string;
       baseModelLine: string;
+      baseAnimalLine: string;
       baseStillLine: string;
       baseOpenLine: string;
     };
@@ -117,13 +135,16 @@ export interface PromptLocale {
       framingLine: (text: string) => string;
       filmLine: (text: string) => string;
       attitudeLine: (text: string) => string;
+      outputAspectRatioLine: (ratioText: string) => string;
       geminiOutroAction: string;
       geminiOutputLine: string;
     };
+    aspectRatios: Record<Exclude<OutputAspectRatioId, 'livre'>, string>;
     antiAi: {
       digitalTail: string;
       filmTail: string;
       withModel: (tail: string) => string;
+      withAnimal: (tail: string) => string;
       still: (tail: string) => string;
     };
   };

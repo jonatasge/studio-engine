@@ -1,28 +1,60 @@
 import type { NavSectionId } from './catalog';
 
 export const NAV_ROUTES: Record<NavSectionId, string> = {
-  produto: '/produto',
+  produto: '/settings',
   presets: '/presets',
-  historico: '/historico',
-  format: '/formato',
-  mode: '/modo',
-  scenario: '/cenario',
-  lighting: '/iluminacao',
-  lens: '/lente',
-  cameraEffect: '/efeitos-camera',
-  angleVertical: '/angulo-vertical',
-  angleHorizontal: '/angulo-posicao',
-  angleRoll: '/angulo-rotacao',
-  framing: '/plano-composicao',
-  film: '/pelicula',
-  attitude: '/atitude',
-  modelSex: '/modelo-sexo',
-  modelEthnicity: '/modelo-etnia',
-  modelHairColor: '/cabelo-cor',
-  modelHairCut: '/cabelo-corte',
-  modelHairLength: '/cabelo-comprimento',
-  modelOutfitStyle: '/estilo-roupa',
+  historico: '/history',
+  format: '/format',
+  mode: '/mode',
+  scenario: '/scenario',
+  lighting: '/lighting',
+  lens: '/lens',
+  cameraEffect: '/camera-effects',
+  angle: '/angle',
+  angleVertical: '/angle',
+  angleHorizontal: '/angle',
+  angleRoll: '/angle',
+  framing: '/framing',
+  film: '/film',
+  attitude: '/attitude',
+  modelProfile: '/model-profile',
+  modelSex: '/model-profile',
+  modelEthnicity: '/model-profile',
+  modelHair: '/hair',
+  modelHairColor: '/hair',
+  modelHairCut: '/hair',
+  modelHairLength: '/hair',
+  modelOutfitStyle: '/outfit',
   modelPose: '/pose',
+  animalSpecies: '/animal-species',
+  animalPose: '/animal-pose',
+};
+
+export const LEGACY_ROUTE_REDIRECTS: Record<string, string> = {
+  '/produto': '/settings',
+  '/historico': '/history',
+  '/formato': '/format',
+  '/modo': '/mode',
+  '/cenario': '/scenario',
+  '/iluminacao': '/lighting',
+  '/lente': '/lens',
+  '/efeitos-camera': '/camera-effects',
+  '/angulo': '/angle',
+  '/angulo-vertical': '/angle',
+  '/angulo-posicao': '/angle',
+  '/angulo-rotacao': '/angle',
+  '/plano-composicao': '/framing',
+  '/pelicula': '/film',
+  '/atitude': '/attitude',
+  '/modelo-perfil': '/model-profile',
+  '/modelo-sexo': '/model-profile',
+  '/modelo-etnia': '/model-profile',
+  '/cabelo': '/hair',
+  '/cabelo-cor': '/hair',
+  '/cabelo-corte': '/hair',
+  '/cabelo-comprimento': '/hair',
+  '/estilo-roupa': '/outfit',
+  '/animal-especie': '/animal-species',
 };
 
 const ROUTE_TO_NAV = new Map<string, NavSectionId>(
@@ -35,5 +67,6 @@ export function getRouteForNav(id: NavSectionId): string {
 
 export function getNavFromPath(pathname: string): NavSectionId {
   const normalized = pathname.replace(/\/+$/, '') || '/';
-  return ROUTE_TO_NAV.get(normalized) ?? 'produto';
+  const resolved = LEGACY_ROUTE_REDIRECTS[normalized] ?? normalized;
+  return ROUTE_TO_NAV.get(resolved) ?? 'produto';
 }

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { CatalogOption } from '../../types/prompt';
 
 interface ChipGroupProps<T extends string> {
@@ -5,6 +6,8 @@ interface ChipGroupProps<T extends string> {
   selectedValue: T;
   onSelect: (value: T) => void;
   className?: string;
+  ariaLabel?: string;
+  renderIcon?: (id: T) => ReactNode;
 }
 
 export function ChipGroup<T extends string>({
@@ -12,9 +15,11 @@ export function ChipGroup<T extends string>({
   selectedValue,
   onSelect,
   className = 'chips-wrap',
+  ariaLabel,
+  renderIcon,
 }: ChipGroupProps<T>) {
   return (
-    <div className={className}>
+    <div className={className} role={ariaLabel ? 'group' : undefined} aria-label={ariaLabel}>
       {options.map((opt) => {
         const active = opt.id === selectedValue;
         return (
@@ -24,8 +29,14 @@ export function ChipGroup<T extends string>({
             className={`chip${active ? ' is-active' : ''}`}
             aria-pressed={active}
             onClick={() => onSelect(opt.id)}
+            style={
+              renderIcon
+                ? { display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }
+                : undefined
+            }
           >
-            {opt.label}
+            {renderIcon ? renderIcon(opt.id) : null}
+            <span>{opt.label}</span>
           </button>
         );
       })}

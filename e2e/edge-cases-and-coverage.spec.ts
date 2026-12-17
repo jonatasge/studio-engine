@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { PICKER_FIELDS } from '../src/core/catalog';
+import { PICKER_FIELDS, SIDEBAR_PICKER_GROUPS } from '../src/core/catalog';
 import { getRouteForNav } from '../src/core/routes';
 
 test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobile', () => {
@@ -10,23 +10,23 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
     await page.reload();
   });
 
-  test('referência "Ref. de Modelo / Cenário" desativa todos os 7 campos de Modelo', async ({
+  test('referência "Ref. de Modelo / Cenário" desativa todos os campos de Modelo', async ({
     page,
   }) => {
     await page.getByLabel('Ref. de Modelo / Cenário').check();
 
-    const modelFields = PICKER_FIELDS.filter((f) => f.section === 'model');
-    for (const field of modelFields) {
-      await expect(page.getByRole('link', { name: field.label, exact: true })).toHaveClass(
+    const modelGroups = SIDEBAR_PICKER_GROUPS.filter((g) => g.section === 'model');
+    for (const group of modelGroups) {
+      await expect(page.getByRole('link', { name: group.label, exact: true })).toHaveClass(
         /is-muted/
       );
     }
 
-    await page.getByRole('link', { name: 'Modelo — Sexo', exact: true }).click();
+    await page.getByRole('link', { name: 'Perfil do Modelo', exact: true }).click();
     await expect(
-      page.getByText('Desativado porque "Ref. de Modelo / Cenário" está marcado')
+      page.getByText('Desativado porque "Ref. de Modelo / Cenário" está marcado').first()
     ).toBeVisible();
-    await expect(page.locator('.option-cards-grid')).toHaveClass(/is-disabled/);
+    await expect(page.locator('.option-cards-grid').first()).toHaveClass(/is-disabled/);
   });
 
   test('exibe alerta de conflito e marca mini-chips com is-conflict', async ({ page }) => {
@@ -46,7 +46,7 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
     await expect(warnings).toBeHidden();
   });
 
-  test('percorre todas as 19 seções de parâmetros sem erros de console ou página', async ({
+  test('percorre todas as seções agrupadas de parâmetros sem erros de console ou página', async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -57,10 +57,14 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
       }
     });
 
-    for (const field of PICKER_FIELDS) {
-      await page.getByRole('link', { name: field.label, exact: true }).click();
-      await expect(page).toHaveURL(new RegExp(`${getRouteForNav(field.key)}$`));
-      await expect(page.getByRole('heading', { name: field.label, exact: true })).toBeVisible();
+    const visibleGroups = SIDEBAR_PICKER_GROUPS.filter((g) => g.section !== 'animal');
+    for (const group of visibleGroups) {
+      await page.getByRole('link', { name: group.label, exact: true }).click();
+      await expect(page).toHaveURL(new RegExp(`${getRouteForNav(group.id)}$`));
+      for (const key of group.fieldKeys) {
+        const field = PICKER_FIELDS.find((f) => f.key === key)!;
+        await expect(page.getByRole('heading', { name: field.label, exact: true })).toBeVisible();
+      }
       await expect(page.locator('.option-card').first()).toBeVisible();
     }
 
@@ -186,7 +190,7 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
     page,
   }) => {
     // Acesso direto por URL
-    await page.goto('/iluminacao');
+    await page.goto('/lighting');
     await expect(page.locator('.flow-center .panel-title')).toHaveText('Iluminação');
     await expect(page.getByRole('link', { name: 'Iluminação', exact: true })).toHaveClass(
       /is-active/
@@ -197,7 +201,7 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
     await expect(page).toHaveURL(/\/presets$/);
 
     await page.goBack();
-    await expect(page).toHaveURL(/\/iluminacao$/);
+    await expect(page).toHaveURL(/\/lighting$/);
     await expect(page.locator('.flow-center .panel-title')).toHaveText('Iluminação');
 
     await page.goForward();
@@ -206,7 +210,7 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
 
     // Rota desconhecida redireciona para /produto
     await page.goto('/rota-inexistente');
-    await expect(page).toHaveURL(/\/produto$/);
+    await expect(page).toHaveURL(/\/settings$/);
     await expect(page.getByRole('heading', { name: 'Especificações', exact: true })).toBeVisible();
   });
 

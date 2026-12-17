@@ -1,7 +1,22 @@
 import {
+  isAngleVerticalAllowed,
+  isAnimalPoseAllowed,
+  isAnimalSpeciesAllowed,
+  isAttitudeAllowed,
+  isCameraEffectAllowed,
+  isFormatAllowed,
+  isFramingAllowed,
+  isHairLengthAllowed,
+  isLightingAllowed,
+  isModelPoseAllowed,
+  isOutfitStyleAllowed,
+} from './compatibility';
+import {
   ANGLE_HORIZONTAL_OPTIONS,
   ANGLE_ROLL_OPTIONS,
   ANGLE_VERTICAL_OPTIONS,
+  ANIMAL_POSE_OPTIONS,
+  ANIMAL_SPECIES_OPTIONS,
   ATTITUDE_OPTIONS,
   CAMERA_EFFECT_OPTIONS,
   FILM_OPTIONS,
@@ -23,6 +38,8 @@ import type {
   AngleHorizontalId,
   AngleRollId,
   AngleVerticalId,
+  AnimalPoseId,
+  AnimalSpeciesId,
   AttitudeId,
   CameraEffectId,
   CatalogOption,
@@ -85,31 +102,45 @@ export function randomizeBoldDirection(
 ): PromptDirectorState {
   const nextMode: ShootingModeId = rng() < 0.68 ? 'com-modelo' : 'still';
 
-  const allowedFormats: readonly FormatId[] =
-    nextMode === 'com-modelo'
-      ? FORMAT_OPTIONS.filter((f) => isConcreteId(f.id) && f.id !== 'ecommerce-still').map((f) => f.id)
-      : FORMAT_OPTIONS.filter((f) => isConcreteId(f.id)).map((f) => f.id);
-
+  const allowedFormats: readonly FormatId[] = FORMAT_OPTIONS.filter(
+    (f) => isConcreteId(f.id) && isFormatAllowed(f.id, nextMode)
+  ).map((f) => f.id);
   const nextFormat: FormatId = pickFromIds(allowedFormats, current.format, rng);
+
   const nextScenario: ScenarioId = pickDifferent(SCENARIO_OPTIONS, current.scenario, rng);
-  const nextLighting: LightingId = pickDifferent(LIGHTING_OPTIONS, current.lighting, rng);
+
+  const allowedLightings: readonly LightingId[] = LIGHTING_OPTIONS.filter(
+    (l) => isConcreteId(l.id) && isLightingAllowed(l.id, nextScenario)
+  ).map((l) => l.id);
+  const nextLighting: LightingId = pickFromIds(allowedLightings, current.lighting, rng);
+
   const nextLens: LensId = pickDifferent(LENS_OPTIONS, current.lens, rng);
 
-  const allowedCameraEffects: readonly CameraEffectId[] =
-    nextLighting === 'sol-brutal'
-      ? CAMERA_EFFECT_OPTIONS.filter((e) => isConcreteId(e.id) && e.id !== 'shutter-drag-flash').map((e) => e.id)
-      : CAMERA_EFFECT_OPTIONS.filter((e) => isConcreteId(e.id)).map((e) => e.id);
+  const allowedCameraEffects: readonly CameraEffectId[] = CAMERA_EFFECT_OPTIONS.filter(
+    (e) =>
+      isConcreteId(e.id) &&
+      isCameraEffectAllowed(e.id, {
+        lighting: nextLighting,
+        lens: nextLens,
+        scenario: nextScenario,
+        mode: nextMode,
+      })
+  ).map((e) => e.id);
   const nextCameraEffect: CameraEffectId = pickFromIds(
     allowedCameraEffects,
     current.cameraEffect,
     rng
   );
 
-  const nextAngleVertical: AngleVerticalId = pickDifferent(
-    ANGLE_VERTICAL_OPTIONS,
+  const allowedVerticalAngles: readonly AngleVerticalId[] = ANGLE_VERTICAL_OPTIONS.filter(
+    (a) => isConcreteId(a.id) && isAngleVerticalAllowed(a.id, { scenario: nextScenario, lens: nextLens })
+  ).map((a) => a.id);
+  const nextAngleVertical: AngleVerticalId = pickFromIds(
+    allowedVerticalAngles,
     current.angleVertical,
     rng
   );
+
   const nextAngleHorizontal: AngleHorizontalId =
     nextAngleVertical === 'vista-topo'
       ? 'frontal'
@@ -119,26 +150,83 @@ export function randomizeBoldDirection(
       ? 'reto'
       : pickDifferent(ANGLE_ROLL_OPTIONS, current.angleRoll, rng);
 
-  // Filter framing pool to avoid optical/perspective contradictions
-  const allowedFramings: readonly FramingCompositionId[] = FRAMING_OPTIONS.filter((f) => {
-    if (!isConcreteId(f.id)) return false;
-    if (nextMode === 'still' && f.id === 'sobre-ombro') return false;
-    if (nextAngleHorizontal === 'ponto-de-vista-pov' && f.id === 'sobre-ombro') return false;
-    if (nextMode === 'com-modelo' && nextAngleHorizontal === 'vista-costas' && f.id === 'close-up') return false;
-    if (nextLens === 'macro-detalhes' && (f.id === 'corpo-inteiro' || f.id === 'plano-aberto')) return false;
-    return true;
-  }).map((f) => f.id);
-
+  const allowedFramings: readonly FramingCompositionId[] = FRAMING_OPTIONS.filter(
+    (f) =>
+      isConcreteId(f.id) &&
+      isFramingAllowed(f.id, {
+        mode: nextMode,
+        scenario: nextScenario,
+        lens: nextLens,
+        angleHorizontal: nextAngleHorizontal,
+      })
+  ).map((f) => f.id);
   const nextFraming: FramingCompositionId = pickFromIds(allowedFramings, current.framing, rng);
+
   const nextFilm: FilmStockId = pickDifferent(FILM_OPTIONS, current.film, rng);
 
-  const allowedAttitudes: readonly AttitudeId[] = ATTITUDE_OPTIONS.filter((a) => {
-    if (!isConcreteId(a.id)) return false;
-    if (nextFraming === 'simetrico' && a.id === 'enquadramento-assimetrico') return false;
-    if (nextAngleHorizontal === 'vista-costas' && a.id === 'olhar-dominante') return false;
-    return true;
-  }).map((a) => a.id);
+  const allowedAttitudes: readonly AttitudeId[] = ATTITUDE_OPTIONS.filter(
+    (a) =>
+      isConcreteId(a.id) &&
+      isAttitudeAllowed(a.id, {
+        includeProduct: current.includeProduct,
+        scenario: nextScenario,
+        framing: nextFraming,
+        angleVertical: nextAngleVertical,
+        angleHorizontal: nextAngleHorizontal,
+        cameraEffect: nextCameraEffect,
+      })
+  ).map((a) => a.id);
   const nextAttitude: AttitudeId = pickFromIds(allowedAttitudes, current.attitude, rng);
+
+  // If the model already has a concrete pose incompatible with the newly rolled scene, re-roll pose.
+  let nextModelPose = current.modelPose;
+  let nextAnimalSpecies = current.animalSpecies;
+  let nextAnimalPose = current.animalPose;
+
+  if (nextMode === 'com-modelo' && current.modelSubjectType === 'animal') {
+    if (isConcreteId(current.animalSpecies) && !isAnimalSpeciesAllowed(current.animalSpecies, nextScenario)) {
+      const allowedSpecies: readonly AnimalSpeciesId[] = ANIMAL_SPECIES_OPTIONS.filter(
+        (s) => isConcreteId(s.id) && isAnimalSpeciesAllowed(s.id, nextScenario)
+      ).map((s) => s.id);
+      nextAnimalSpecies = pickFromIds(allowedSpecies, current.animalSpecies, rng);
+    }
+    if (
+      isConcreteId(current.animalPose) &&
+      !isAnimalPoseAllowed(current.animalPose, {
+        scenario: nextScenario,
+        cameraEffect: nextCameraEffect,
+        includeProduct: current.includeProduct,
+      })
+    ) {
+      const allowedAnimalPoses: readonly AnimalPoseId[] = ANIMAL_POSE_OPTIONS.filter(
+        (p) =>
+          isConcreteId(p.id) &&
+          isAnimalPoseAllowed(p.id, {
+            scenario: nextScenario,
+            cameraEffect: nextCameraEffect,
+            includeProduct: current.includeProduct,
+          })
+      ).map((p) => p.id);
+      nextAnimalPose = pickFromIds(allowedAnimalPoses, current.animalPose, rng);
+    }
+  } else if (
+    nextMode === 'com-modelo' &&
+    isConcreteId(current.modelPose) &&
+    !isModelPoseAllowed(current.modelPose, {
+      scenario: nextScenario,
+      angleHorizontal: nextAngleHorizontal,
+    })
+  ) {
+    const allowedPoses: readonly ModelPoseId[] = MODEL_POSE_OPTIONS.filter(
+      (p) =>
+        isConcreteId(p.id) &&
+        isModelPoseAllowed(p.id, {
+          scenario: nextScenario,
+          angleHorizontal: nextAngleHorizontal,
+        })
+    ).map((p) => p.id);
+    nextModelPose = pickFromIds(allowedPoses, current.modelPose, rng);
+  }
 
   const nextState: PromptDirectorState = {
     ...current,
@@ -154,6 +242,9 @@ export function randomizeBoldDirection(
     framing: nextFraming,
     film: nextFilm,
     attitude: nextAttitude,
+    modelPose: nextModelPose,
+    animalSpecies: nextAnimalSpecies,
+    animalPose: nextAnimalPose,
     activePreset: null,
   };
 
@@ -174,50 +265,155 @@ export function randomizeModelAppearance(
   current: PromptDirectorState,
   rng: RandomFn = Math.random
 ): PromptDirectorState {
-  const modelSex: ModelSexId = pickConcrete(MODEL_SEX_OPTIONS, current.modelSex, rng);
-  const modelEthnicity: ModelEthnicityId = pickConcrete(
-    MODEL_ETHNICITY_OPTIONS,
-    current.modelEthnicity,
-    rng
-  );
-  const modelHairColor: ModelHairColorId = pickConcrete(
-    MODEL_HAIR_COLOR_OPTIONS,
-    current.modelHairColor,
-    rng
-  );
-  const modelHairCut: ModelHairCutId = pickConcrete(
-    MODEL_HAIR_CUT_OPTIONS,
-    current.modelHairCut,
-    rng
-  );
-  const modelHairLength: ModelHairLengthId =
-    modelHairCut === 'raspado-buzz'
-      ? 'curto'
-      : pickConcrete(MODEL_HAIR_LENGTH_OPTIONS, current.modelHairLength, rng);
-  const modelOutfitStyle: ModelOutfitStyleId = pickConcrete(
-    MODEL_OUTFIT_STYLE_OPTIONS,
-    current.modelOutfitStyle,
-    rng
-  );
-  const modelPose: ModelPoseId = pickConcrete(
-    MODEL_POSE_OPTIONS,
-    current.modelPose,
-    rng
-  );
-
   const nextMode: ShootingModeId = current.mode === 'still' ? 'com-modelo' : current.mode;
 
-  const nextState: PromptDirectorState = {
-    ...current,
-    mode: nextMode,
-    modelSex,
-    modelEthnicity,
-    modelHairColor,
-    modelHairCut,
-    modelHairLength,
-    modelOutfitStyle,
-    modelPose,
-  };
+  let nextFormat = current.format;
+  if (!isFormatAllowed(nextFormat, nextMode)) {
+    const allowedFormats: readonly FormatId[] = FORMAT_OPTIONS.filter(
+      (f) => isConcreteId(f.id) && isFormatAllowed(f.id, nextMode)
+    ).map((f) => f.id);
+    nextFormat = pickFromIds(allowedFormats, current.format, rng);
+  }
+
+  let nextFraming = current.framing;
+  if (
+    isConcreteId(nextFraming) &&
+    !isFramingAllowed(nextFraming, {
+      mode: nextMode,
+      scenario: current.scenario,
+      lens: current.lens,
+      angleHorizontal: current.angleHorizontal,
+    })
+  ) {
+    const allowedFramings: readonly FramingCompositionId[] = FRAMING_OPTIONS.filter(
+      (f) =>
+        isConcreteId(f.id) &&
+        isFramingAllowed(f.id, {
+          mode: nextMode,
+          scenario: current.scenario,
+          lens: current.lens,
+          angleHorizontal: current.angleHorizontal,
+        })
+    ).map((f) => f.id);
+    nextFraming = pickFromIds(allowedFramings, current.framing, rng);
+  }
+
+  let nextAttitude = current.attitude;
+  if (
+    isConcreteId(nextAttitude) &&
+    !isAttitudeAllowed(nextAttitude, {
+      includeProduct: current.includeProduct,
+      scenario: current.scenario,
+      framing: nextFraming,
+      angleVertical: current.angleVertical,
+      angleHorizontal: current.angleHorizontal,
+      cameraEffect: current.cameraEffect,
+    })
+  ) {
+    const allowedAttitudes: readonly AttitudeId[] = ATTITUDE_OPTIONS.filter(
+      (a) =>
+        isConcreteId(a.id) &&
+        isAttitudeAllowed(a.id, {
+          includeProduct: current.includeProduct,
+          scenario: current.scenario,
+          framing: nextFraming,
+          angleVertical: current.angleVertical,
+          angleHorizontal: current.angleHorizontal,
+          cameraEffect: current.cameraEffect,
+        })
+    ).map((a) => a.id);
+    nextAttitude = pickFromIds(allowedAttitudes, current.attitude, rng);
+  }
+
+  let nextState: PromptDirectorState;
+
+  if (current.modelSubjectType === 'animal') {
+    const allowedSpecies: readonly AnimalSpeciesId[] = ANIMAL_SPECIES_OPTIONS.filter(
+      (s) => isConcreteId(s.id) && isAnimalSpeciesAllowed(s.id, current.scenario)
+    ).map((s) => s.id);
+    const animalSpecies: AnimalSpeciesId = pickFromIds(allowedSpecies, current.animalSpecies, rng);
+
+    const allowedAnimalPoses: readonly AnimalPoseId[] = ANIMAL_POSE_OPTIONS.filter(
+      (p) =>
+        isConcreteId(p.id) &&
+        isAnimalPoseAllowed(p.id, {
+          scenario: current.scenario,
+          cameraEffect: current.cameraEffect,
+          includeProduct: current.includeProduct,
+        })
+    ).map((p) => p.id);
+    const animalPose: AnimalPoseId = pickFromIds(allowedAnimalPoses, current.animalPose, rng);
+
+    nextState = {
+      ...current,
+      mode: nextMode,
+      format: nextFormat,
+      framing: nextFraming,
+      attitude: nextAttitude,
+      animalSpecies,
+      animalPose,
+    };
+  } else {
+    const modelSex: ModelSexId = pickConcrete(MODEL_SEX_OPTIONS, current.modelSex, rng);
+    const modelEthnicity: ModelEthnicityId = pickConcrete(
+      MODEL_ETHNICITY_OPTIONS,
+      current.modelEthnicity,
+      rng
+    );
+    const modelHairColor: ModelHairColorId = pickConcrete(
+      MODEL_HAIR_COLOR_OPTIONS,
+      current.modelHairColor,
+      rng
+    );
+    const modelHairCut: ModelHairCutId = pickConcrete(
+      MODEL_HAIR_CUT_OPTIONS,
+      current.modelHairCut,
+      rng
+    );
+
+    const allowedHairLengths: readonly ModelHairLengthId[] = MODEL_HAIR_LENGTH_OPTIONS.filter(
+      (l) => isConcreteId(l.id) && isHairLengthAllowed(l.id, modelHairCut)
+    ).map((l) => l.id);
+    const modelHairLength: ModelHairLengthId = pickFromIds(
+      allowedHairLengths,
+      current.modelHairLength,
+      rng
+    );
+
+    const allowedOutfits: readonly ModelOutfitStyleId[] = MODEL_OUTFIT_STYLE_OPTIONS.filter(
+      (o) => isConcreteId(o.id) && isOutfitStyleAllowed(o.id, modelSex)
+    ).map((o) => o.id);
+    const modelOutfitStyle: ModelOutfitStyleId = pickFromIds(
+      allowedOutfits,
+      current.modelOutfitStyle,
+      rng
+    );
+
+    const allowedPoses: readonly ModelPoseId[] = MODEL_POSE_OPTIONS.filter(
+      (p) =>
+        isConcreteId(p.id) &&
+        isModelPoseAllowed(p.id, {
+          scenario: current.scenario,
+          angleHorizontal: current.angleHorizontal,
+        })
+    ).map((p) => p.id);
+    const modelPose: ModelPoseId = pickFromIds(allowedPoses, current.modelPose, rng);
+
+    nextState = {
+      ...current,
+      mode: nextMode,
+      format: nextFormat,
+      framing: nextFraming,
+      attitude: nextAttitude,
+      modelSex,
+      modelEthnicity,
+      modelHairColor,
+      modelHairCut,
+      modelHairLength,
+      modelOutfitStyle,
+      modelPose,
+    };
+  }
 
   if (current.mode === 'still') {
     nextState.activePreset = detectMatchingPreset(nextState);

@@ -227,6 +227,27 @@ export type ModelPoseId =
   | 'sorriso-espontaneo'
   | 'outro';
 
+export type ModelSubjectType = 'pessoa' | 'animal';
+
+export type AnimalSpeciesId =
+  | 'livre'
+  | 'cachorro'
+  | 'gato'
+  | 'cavalo'
+  | 'ave'
+  | 'coelho'
+  | 'outro';
+
+export type AnimalPoseId =
+  | 'livre'
+  | 'sentado-atento'
+  | 'deitado-relaxado'
+  | 'em-pe-perfil'
+  | 'correndo-movimento'
+  | 'olhando-camera'
+  | 'interagindo-objeto'
+  | 'outro';
+
 export type CustomFieldKey =
   | 'format'
   | 'mode'
@@ -246,7 +267,9 @@ export type CustomFieldKey =
   | 'modelHairCut'
   | 'modelHairLength'
   | 'modelOutfitStyle'
-  | 'modelPose';
+  | 'modelPose'
+  | 'animalSpecies'
+  | 'animalPose';
 
 export type PresetId =
   | 'paparazzi-noturno'
@@ -262,6 +285,8 @@ export type PresetId =
 export type PromptLanguage = 'pt' | 'en';
 
 export type TargetModelId = 'gemini-nano-banana' | 'generic';
+
+export type OutputAspectRatioId = 'livre' | '1:1' | '4:5' | '3:4' | '9:16' | '16:9' | '3:2';
 
 export interface CatalogOption<T extends string> {
   id: T;
@@ -311,6 +336,7 @@ export interface PromptDirectorState {
   framing: FramingCompositionId;
   film: FilmStockId;
   attitude: AttitudeId;
+  modelSubjectType: ModelSubjectType;
   modelSex: ModelSexId;
   modelEthnicity: ModelEthnicityId;
   modelHairColor: ModelHairColorId;
@@ -318,9 +344,12 @@ export interface PromptDirectorState {
   modelHairLength: ModelHairLengthId;
   modelOutfitStyle: ModelOutfitStyleId;
   modelPose: ModelPoseId;
+  animalSpecies: AnimalSpeciesId;
+  animalPose: AnimalPoseId;
   customValues: Partial<Record<CustomFieldKey, string>>;
   explicitOutros: CustomFieldKey[];
   antiAiLock: boolean;
+  outputAspectRatio: OutputAspectRatioId;
   language: PromptLanguage;
   targetModel: TargetModelId;
 }

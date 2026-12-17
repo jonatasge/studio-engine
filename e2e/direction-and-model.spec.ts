@@ -9,7 +9,7 @@ test.describe('Direção Fotográfica, Modelo & Regras Contextuais', () => {
 
   test('seleciona opção, limpa campo e usa opção Outro personalizada', async ({ page }) => {
     await page.getByRole('link', { name: 'Formato', exact: true }).click();
-    await expect(page).toHaveURL(/\/formato$/);
+    await expect(page).toHaveURL(/\/format$/);
     const editorialCard = page.locator('.option-card', { hasText: 'Editorial' }).first();
     await editorialCard.click();
     await expect(editorialCard).toHaveAttribute('aria-pressed', 'true');
@@ -69,14 +69,10 @@ test.describe('Direção Fotográfica, Modelo & Regras Contextuais', () => {
   });
 
   test('Vista de Topo (90°) desativa Ângulo — Posição e Rotação', async ({ page }) => {
-    await page.getByRole('link', { name: 'Ângulo — Vertical' }).click();
+    await page.getByRole('link', { name: 'Ângulo de Câmera' }).click();
     await page.locator('.option-card', { hasText: 'Vista de Topo' }).click();
 
-    await expect(page.getByRole('link', { name: 'Ângulo — Posição' })).toHaveClass(/is-muted/);
-    await expect(page.getByRole('link', { name: 'Ângulo — Rotação' })).toHaveClass(/is-muted/);
-
-    await page.getByRole('link', { name: 'Ângulo — Posição' }).click();
-    await expect(page.getByText('Ignorado em Vista de Topo (90°)')).toBeVisible();
+    await expect(page.getByText('Ignorado em Vista de Topo (90°)')).toHaveCount(2);
   });
 
   test('randomizers sorteiam direção e modelo e mini-strip permite navegar e remover', async ({

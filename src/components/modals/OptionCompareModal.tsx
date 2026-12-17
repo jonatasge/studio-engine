@@ -1,5 +1,5 @@
 import { useCallback, useEffect } from 'react';
-import { OPTION_PLACEHOLDER_IMAGE, PICKER_FIELDS } from '../../core/catalog';
+import { ALL_PICKER_FIELDS, OPTION_PLACEHOLDER_IMAGE } from '../../core/catalog';
 import {
   getOptionPromptText,
   resolveAnglePrompt,
@@ -97,7 +97,7 @@ export function OptionCompareModal({
     panZoom.reset();
   }, [target, panZoom.reset]);
 
-  const field = target ? PICKER_FIELDS.find((f) => f.key === target.key) : undefined;
+  const field = target ? ALL_PICKER_FIELDS.find((f) => f.key === target.key) : undefined;
   const currentIndex =
     field && target ? field.options.findIndex((o) => o.id === target.value) : -1;
   const option = field && currentIndex >= 0 ? field.options[currentIndex] : undefined;

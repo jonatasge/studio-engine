@@ -1,4 +1,6 @@
 import type {
+  AnimalPoseId,
+  AnimalSpeciesId,
   CatalogOption,
   ModelEthnicityId,
   ModelHairColorId,
@@ -540,4 +542,21 @@ export const MODEL_POSE_OPTIONS: readonly CatalogOption<ModelPoseId>[] = withOut
     shortLabel: 'Sorriso candid',
     imageUrl: './options/model/pose/sorriso-espontaneo.jpg',
   },
+]);
+
+export const ANIMAL_SPECIES_OPTIONS: readonly CatalogOption<AnimalSpeciesId>[] = withOutroAndLivre([
+  { id: 'cachorro', label: 'Cachorro', shortLabel: 'Cachorro' },
+  { id: 'gato', label: 'Gato', shortLabel: 'Gato' },
+  { id: 'cavalo', label: 'Cavalo', shortLabel: 'Cavalo' },
+  { id: 'ave', label: 'Ave / Pássaro', shortLabel: 'Ave' },
+  { id: 'coelho', label: 'Coelho', shortLabel: 'Coelho' },
+]);
+
+export const ANIMAL_POSE_OPTIONS: readonly CatalogOption<AnimalPoseId>[] = withOutroAndLivre([
+  { id: 'sentado-atento', label: 'Sentado Atento', shortLabel: 'Sentado' },
+  { id: 'deitado-relaxado', label: 'Deitado Relaxado', shortLabel: 'Deitado' },
+  { id: 'em-pe-perfil', label: 'Em Pé / Perfil', shortLabel: 'Em pé' },
+  { id: 'correndo-movimento', label: 'Correndo / Movimento', shortLabel: 'Movimento' },
+  { id: 'olhando-camera', label: 'Olhando para a Lente', shortLabel: 'Olhar lente' },
+  { id: 'interagindo-objeto', label: 'Interagindo com Objeto/Produto', shortLabel: 'Interagindo' },
 ]);

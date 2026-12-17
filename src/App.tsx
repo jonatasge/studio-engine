@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { PICKER_FIELDS } from './core/catalog';
+import { ALL_PICKER_FIELDS, SIDEBAR_PICKER_GROUPS } from './core/catalog';
 import type { NavSectionId } from './core/catalog';
-import { NAV_ROUTES, getRouteForNav } from './core/routes';
+import { LEGACY_ROUTE_REDIRECTS, NAV_ROUTES, getRouteForNav } from './core/routes';
 import { useClipboard } from './hooks/useClipboard';
 import { useHistory } from './hooks/useHistory';
 import { usePromptDirector } from './hooks/usePromptDirector';
@@ -30,7 +30,11 @@ export function App() {
     setProductDescription,
     toggleReference,
     setLanguage,
+    setModelSubjectType,
     setAntiAiLock,
+    setOutputAspectRatio,
+    resetGeneralSettings,
+    resetProductSettings,
     selectOption,
     setCustomValue,
     clearParam,
@@ -155,6 +159,7 @@ export function App() {
           historyCount={history.length}
           mobileOpen={mobileMenuOpen}
           onNavigate={() => setMobileMenuOpen(false)}
+          onModelSubjectTypeChange={setModelSubjectType}
         />
 
         <section
@@ -175,6 +180,9 @@ export function App() {
                   onDescriptionChange={setProductDescription}
                   onToggleReference={toggleReference}
                   onToggleAntiAi={setAntiAiLock}
+                  onAspectRatioChange={setOutputAspectRatio}
+                  onResetGeneral={resetGeneralSettings}
+                  onResetProduct={resetProductSettings}
                 />
               }
             />
@@ -202,20 +210,32 @@ export function App() {
                 />
               }
             />
-            {PICKER_FIELDS.map((field) => (
+            {SIDEBAR_PICKER_GROUPS.map((group) => {
+              const configs = group.fieldKeys
+                .map((k) => ALL_PICKER_FIELDS.find((f) => f.key === k))
+                .filter((f): f is NonNullable<typeof f> => Boolean(f));
+              return (
+                <Route
+                  key={group.id}
+                  path={NAV_ROUTES[group.id]}
+                  element={
+                    <FieldPickerPanel
+                      configs={configs}
+                      state={state}
+                      onSelectOption={selectOption}
+                      onClearField={clearParam}
+                      onCustomChange={setCustomValue}
+                      onZoomOption={(key, value) => setOptionModal({ key, value })}
+                    />
+                  }
+                />
+              );
+            })}
+            {Object.entries(LEGACY_ROUTE_REDIRECTS).map(([legacyPath, targetPath]) => (
               <Route
-                key={field.key}
-                path={NAV_ROUTES[field.key]}
-                element={
-                  <FieldPickerPanel
-                    config={field}
-                    state={state}
-                    onSelectOption={selectOption}
-                    onClearField={clearParam}
-                    onCustomChange={setCustomValue}
-                    onZoomOption={(key, value) => setOptionModal({ key, value })}
-                  />
-                }
+                key={legacyPath}
+                path={legacyPath}
+                element={<Navigate to={targetPath} replace />}
               />
             ))}
             <Route path="*" element={<Navigate to={NAV_ROUTES.produto} replace />} />

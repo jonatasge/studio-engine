@@ -281,6 +281,23 @@ export const PROMPT_PT: PromptLocale = {
       "sorriso-espontaneo": "expressão genuína de riso ou sorriso espontâneo em momento candid",
       outro: "",
     },
+    animalSpecies: {
+      cachorro: "cachorro real",
+      gato: "gato real",
+      cavalo: "cavalo real",
+      ave: "ave / pássaro real",
+      coelho: "coelho real",
+      outro: "",
+    },
+    animalPose: {
+      "sentado-atento": "sentado em postura atenta e natural com orelhas erguidas",
+      "deitado-relaxado": "deitado de forma relaxada sobre a superfície",
+      "em-pe-perfil": "em pé de perfil exibindo silhueta e proporção naturais",
+      "correndo-movimento": "em movimento natural / corrida leve capturado em flagrante",
+      "olhando-camera": "olhando diretamente para a lente com expressão viva e curiosa",
+      "interagindo-objeto": "interagindo naturalmente com o objeto/produto em quadro",
+      outro: "",
+    },
   },
   stillOverrides: {
     format: {
@@ -302,6 +319,48 @@ export const PROMPT_PT: PromptLocale = {
       "close-up": "Close-up fechado preenchendo o quadro com o produto e suas microtexturas em foco cirúrgico",
       "corpo-inteiro": "Plano geral amplo exibindo o produto inteiro em escala real cercado por generoso espaço negativo do cenário",
       "sobre-ombro": "Enquadramento com elemento arquitetônico desfocado na borda do primeiro plano criando profundidade e foco seletivo no produto",
+    },
+  },
+  noProductOverrides: {
+    format: {
+      campanha: "Foto de campanha publicitária impressa, composição gráfica decisiva e sujeito principal como ponto focal imediato",
+      lookbook: "Foto de lookbook contemporâneo com leitura integral e desobstruída da silhueta, caimento e proporção",
+    },
+    mode: {
+      still: "Cena ou objeto isolado em quadro — zero mãos, corpos ou figurantes",
+    },
+    lighting: {
+      "low-key": "Iluminação Low-Key com cenário e sombras mergulhados em breu denso e apenas recortes seletivos de luz no sujeito",
+    },
+    lens: {
+      "35mm-editorial": "Lente 35mm editorial, perspectiva humana natural equilibrando o sujeito em foco nítido e geometria do cenário",
+      "85mm-retrato": "Lente 85mm telefoto, geometria ortogonal sem distorção de perspectiva, foco cirúrgico no sujeito e separação limpa de fundo",
+    },
+    cameraEffect: {
+      "profundidade-rasa": "Abertura extrema f/1.2–f/1.4 com profundidade de campo rasa: foco cirúrgico no sujeito/rosto e primeiro plano/fundo dissolvidos em bokeh cremoso",
+      "profundidade-total": "Abertura fechada f/11–f/16 (deep focus): nitidez absoluta do primeiro plano ao horizonte, registrando cada textura do sujeito e da arquitetura",
+      "longa-exposicao-fluxo": "Longa exposição em tripé (1/2s–1s): sujeito principal absolutamente imóvel e cravado em nitidez, enquanto transeuntes, carros e movimento ao redor viram rastros borrados fantasmagóricos",
+      "panning-velocidade": "Técnica de panning em movimento (1/15s–1/30s): câmera acompanha o sujeito em deslocamento mantendo-o nítido enquanto todo o fundo vira rastro horizontal de velocidade",
+      "shutter-drag-flash": "Sincronização em segunda cortina (shutter drag): disparo de flash congela o sujeito com nitidez imediata enquanto luzes ambiente e contornos deixam rastros luminosos borrados",
+      "tilt-shift": "Lente Tilt-Shift com plano focal inclinado: faixa estreita de nitidez extrema sobre o sujeito e desfoque óptico progressivo acima e abaixo do eixo",
+    },
+    angleVertical: {
+      "vista-topo": "Vista aérea direta a 90° de cima para baixo (bird’s-eye view) registrando o sujeito integrado à cena",
+    },
+    angleHorizontal: {
+      "ponto-de-vista-pov": "em perspectiva subjetiva de primeira pessoa (POV) imersa diretamente na cena",
+    },
+    framing: {
+      "plano-medio": "Plano médio (busto/cintura), equilíbrio clássico entre presença do sujeito e leitura do cenário",
+      "close-up": "Close-up fechado no rosto/detalhe ocupando o centro de atenção com nitidez máxima",
+      "plano-aberto": "Plano aberto (wide shot) dando amplitude ao cenário arquitetônico/urbano e situando o sujeito no espaço",
+      "corpo-inteiro": "Corpo inteiro em quadro (full-length) com postura e proporção completas e espaço negativo respirando ao redor",
+      "linhas-guia": "Composição usando linhas-guia arquitetônicas e diagonais do cenário convergindo diretamente para o sujeito como ponto focal",
+      "sobre-ombro": "Enquadramento com elemento desfocado na borda do primeiro plano criando profundidade e foco seletivo no sujeito",
+    },
+    attitude: {
+      "flagrante-movimento": "Flagrante no meio de um passo/movimento real, leve motion blur apenas no fundo ou borda da roupa, sujeito cravado em foco",
+      "enquadramento-assimetrico": "Corte assimétrico ousado (rosto ou corpo parcialmente cortado pela borda do quadro), criando tensão gráfica e espaço negativo intencional",
     },
   },
   contextual: {
@@ -368,8 +427,11 @@ export const PROMPT_PT: PromptLocale = {
       buildLine: (description) => `Construção exata: ${description}`,
       groundingLine: (grounding) => `Integração física: ${grounding}.`,
       modelPrefix: (parts) => `Modelo: ${parts}.`,
+      animalPrefix: (parts) => `Modelo Animal: ${parts}.`,
       baseModelLine:
         '[SUJEITO] Fotografia de sujeito/modelo seguindo fielmente a direção, aparência e atmosfera definidas abaixo.',
+      baseAnimalLine:
+        '[SUJEITO] Fotografia de animal real como modelo principal seguindo fielmente a direção, espécie, pose e atmosfera definidas abaixo.',
       baseStillLine:
         '[CENA / STILL] Fotografia de cena, objetos ou ambiente seguindo fielmente a direção, superfícies e iluminação definidas abaixo.',
       baseOpenLine:
@@ -387,16 +449,27 @@ export const PROMPT_PT: PromptLocale = {
       framingLine: (text) => `Plano & Composição: ${text}.`,
       filmLine: (text) => `Película/Acabamento: ${text}.`,
       attitudeLine: (text) => `Atitude/Ação: ${text}.`,
+      outputAspectRatioLine: (ratioText) => `Proporção de saída: ${ratioText}.`,
       geminiOutroAction:
         'Ação obrigatória: para os itens marcados como [PROPOR OPÇÕES FORA DO PADRÃO], proponha 3 opções criativas fora do padrão tradicional e pergunte minha escolha antes de gerar a imagem.',
       geminiOutputLine:
         'Saída: fotografia única sangrada, sem textos sobrepostos, molduras ou marcas d’água.',
+    },
+    aspectRatios: {
+      '1:1': '1:1 (quadrado)',
+      '4:5': '4:5 (retrato vertical)',
+      '3:4': '3:4 (editorial vertical)',
+      '9:16': '9:16 (vertical tela cheia)',
+      '16:9': '16:9 (widescreen horizontal)',
+      '3:2': '3:2 (fotografia clássica 35mm horizontal)',
     },
     antiAi: {
       digitalTail: 'e nitidez óptica real.',
       filmTail: 'e grão orgânico.',
       withModel: (tail) =>
         `[TRAVA ANTI-IA] Proibido pele plástica/alisada, brilho CGI, iluminação HDR artificial, cenários genéricos estéreis e pose estática de catálogo. Exigido em toda a cena: pele com poros reais e fios soltos naturais, mãos anatômicas, roupas e tecidos com caimento e vincos reais de uso, objetos e superfícies do cenário com micro-imperfeições físicas, desgaste natural e sombras de contato firmes ${tail}`,
+      withAnimal: (tail) =>
+        `[TRAVA ANTI-IA] Proibido aparência de pelúcia/CGI, pelos alisados artificiais, olhos vítreos sintéticos, iluminação HDR artificial e cenários genéricos estéreis. Exigido em toda a cena: pelagem/plumagem com fios individuais reais, olhos com brilho úmido natural, patas e focinho anatomicamente fiéis, superfícies e objetos do cenário com micro-imperfeições físicas, desgaste natural e sombras de contato firmes ${tail}`,
       still: (tail) =>
         `[TRAVA ANTI-IA] Proibido render 3D/CGI plástico, iluminação sintética, cenários estéreis de banco de imagem e objetos flutuantes. Exigido em toda a cena: superfícies, cenários e objetos com micro-imperfeições reais, textura tátil de materiais, desgaste orgânico sutil, reflexos fisicamente coerentes e sombras de contato firmes ${tail}`,
     },

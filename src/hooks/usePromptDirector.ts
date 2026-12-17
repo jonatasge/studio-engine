@@ -12,6 +12,8 @@ import {
 import { loadDraftState, saveDraftState } from '../services/storage';
 import type {
   CustomFieldKey,
+  ModelSubjectType,
+  OutputAspectRatioId,
   PresetId,
   ProductCategoryId,
   PromptDirectorState,
@@ -21,10 +23,17 @@ import type {
 } from '../types/prompt';
 
 export function isPickerFieldDisabled(state: PromptDirectorState, key: CustomFieldKey): boolean {
-  if (state.mode === 'still' && (key === 'attitude' || key.startsWith('model'))) {
+  const isModelKey = key.startsWith('model') || key.startsWith('animal');
+  if (state.mode === 'still' && (key === 'attitude' || isModelKey)) {
     return true;
   }
-  if (state.references.includes('modelo-cenario') && key.startsWith('model')) {
+  if (state.references.includes('modelo-cenario') && isModelKey) {
+    return true;
+  }
+  if (state.modelSubjectType === 'animal' && key.startsWith('model')) {
+    return true;
+  }
+  if (state.modelSubjectType === 'pessoa' && key.startsWith('animal')) {
     return true;
   }
   if (
@@ -85,6 +94,14 @@ export function usePromptDirector() {
     });
   }, []);
 
+  const setModelSubjectType = useCallback((modelSubjectType: ModelSubjectType) => {
+    setState((prev) => ({
+      ...prev,
+      modelSubjectType,
+      mode: prev.mode === 'still' ? 'com-modelo' : prev.mode,
+    }));
+  }, []);
+
   const setLanguage = useCallback((language: PromptLanguage) => {
     setState((prev) => ({ ...prev, language }));
   }, []);
@@ -95,6 +112,29 @@ export function usePromptDirector() {
 
   const setAntiAiLock = useCallback((antiAiLock: boolean) => {
     setState((prev) => ({ ...prev, antiAiLock }));
+  }, []);
+
+  const setOutputAspectRatio = useCallback((outputAspectRatio: OutputAspectRatioId) => {
+    setState((prev) => ({ ...prev, outputAspectRatio }));
+  }, []);
+
+  const resetGeneralSettings = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      antiAiLock: DEFAULT_STATE.antiAiLock,
+      outputAspectRatio: DEFAULT_STATE.outputAspectRatio,
+    }));
+  }, []);
+
+  const resetProductSettings = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      includeProduct: DEFAULT_STATE.includeProduct,
+      brandName: DEFAULT_STATE.brandName,
+      category: DEFAULT_STATE.category,
+      productDescription: DEFAULT_STATE.productDescription,
+      references: [...DEFAULT_STATE.references],
+    }));
   }, []);
 
   const clearParam = useCallback((key: CustomFieldKey) => {
@@ -170,8 +210,8 @@ export function usePromptDirector() {
         delete nextCustom[key];
       }
       const nextExplicit =
-        value.trim().length > 0
-          ? prev.explicitOutros.filter((k) => k !== key)
+        prev[key] === 'outro' && !prev.explicitOutros.includes(key)
+          ? [...prev.explicitOutros, key]
           : prev.explicitOutros;
 
       return {
@@ -224,6 +264,7 @@ export function usePromptDirector() {
       productDescription: prev.productDescription,
       references: [...prev.references],
       antiAiLock: prev.antiAiLock,
+      outputAspectRatio: prev.outputAspectRatio,
       language: prev.language,
       targetModel: prev.targetModel,
       customValues: {},
@@ -248,8 +289,12 @@ export function usePromptDirector() {
     setProductDescription,
     toggleReference,
     setLanguage,
+    setModelSubjectType,
     setTargetModel,
     setAntiAiLock,
+    setOutputAspectRatio,
+    resetGeneralSettings,
+    resetProductSettings,
     selectOption,
     setCustomValue,
     clearParam,
