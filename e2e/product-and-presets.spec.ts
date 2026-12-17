@@ -51,11 +51,11 @@ test.describe('Produto, Referências & Presets', () => {
 
   test('alterna Trava Anti-IA entre ATIVA e INATIVA', async ({ page }) => {
     const preview = page.getByLabel('Preview do prompt gerado');
-    await expect(page.locator('.anti-ai-tag').last()).toHaveText('ATIVA');
+    await expect(page.locator('.anti-ai-tag').first()).toHaveText('ATIVA');
     await expect(preview).toContainText('[TRAVA ANTI-IA]');
 
-    await page.locator('.anti-ai-toggle').last().click();
-    await expect(page.locator('.anti-ai-tag').last()).toHaveText('INATIVA');
+    await page.locator('.anti-ai-toggle').first().click();
+    await expect(page.locator('.anti-ai-tag').first()).toHaveText('INATIVA');
     await expect(preview).not.toContainText('[TRAVA ANTI-IA]');
   });
 

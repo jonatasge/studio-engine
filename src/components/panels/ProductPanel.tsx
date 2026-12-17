@@ -33,6 +33,27 @@ export function ProductPanel({
       </div>
 
       <div className="product-mode-box">
+        <label className={`anti-ai-toggle${state.antiAiLock ? ' is-active' : ''}`}>
+          <input
+            type="checkbox"
+            checked={state.antiAiLock}
+            onChange={(e) => onToggleAntiAi(e.target.checked)}
+          />
+          <div>
+            <div className="anti-ai-title">
+              <span>Trava Anti-IA</span>
+              <span className="anti-ai-tag">{state.antiAiLock ? 'ATIVA' : 'INATIVA'}</span>
+            </div>
+            <p className="anti-ai-desc">
+              Proíbe pele plástica, luz difusa chapada, cenários genéricos de banco de imagem e
+              poses estáticas; exige texturas reais, imperfeições naturais, contraste marcado e
+              grão orgânico.
+            </p>
+          </div>
+        </label>
+      </div>
+
+      <div className="product-mode-box">
         <label className={`anti-ai-toggle${state.includeProduct ? ' is-active' : ''}`}>
           <input
             type="checkbox"
@@ -144,27 +165,6 @@ export function ProductPanel({
           })}
         </div>
       </div>
-      </div>
-
-      <div className="anti-ai-box">
-        <label className={`anti-ai-toggle${state.antiAiLock ? ' is-active' : ''}`}>
-          <input
-            type="checkbox"
-            checked={state.antiAiLock}
-            onChange={(e) => onToggleAntiAi(e.target.checked)}
-          />
-          <div>
-            <div className="anti-ai-title">
-              <span>Trava Anti-IA</span>
-              <span className="anti-ai-tag">{state.antiAiLock ? 'ATIVA' : 'INATIVA'}</span>
-            </div>
-            <p className="anti-ai-desc">
-              Proíbe pele plástica, luz difusa chapada, cenários genéricos de banco de imagem e
-              poses estáticas; exige texturas reais, imperfeições naturais, contraste marcado e
-              grão orgânico.
-            </p>
-          </div>
-        </label>
       </div>
     </article>
   );
