@@ -2,7 +2,7 @@
   display: none;
 }
 
-.mobile-drawer-backdrop.is-open {
+.mobile-drawer-backdrop--open {
   display: block;
   position: fixed;
   inset: 0;

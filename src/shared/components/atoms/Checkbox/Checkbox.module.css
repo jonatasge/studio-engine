@@ -21,7 +21,7 @@
   color: #ffffff;
 }
 
-.checkbox-chip input[type='checkbox'] {
+.checkbox-chip__input {
   appearance: none;
   width: 14px;
   height: 14px;
@@ -37,7 +37,7 @@
     border-color 0.12s ease;
 }
 
-.checkbox-chip input[type='checkbox']::after {
+.checkbox-chip__input::after {
   content: '';
   width: 7px;
   height: 4px;
@@ -47,22 +47,22 @@
   opacity: 0;
 }
 
-.checkbox-chip input[type='checkbox']:checked {
+.checkbox-chip__input:checked {
   background: var(--amber-lux);
   border-color: var(--amber-lux);
 }
 
-.checkbox-chip input[type='checkbox']:checked::after {
+.checkbox-chip__input:checked::after {
   opacity: 1;
 }
 
-.checkbox-chip.is-checked {
+.checkbox-chip--checked {
   border-color: rgba(212, 175, 55, 0.55);
   background: rgba(212, 175, 55, 0.1);
   color: var(--amber-light);
 }
 
-.checkbox-chip.is-disabled {
+.checkbox-chip--disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }

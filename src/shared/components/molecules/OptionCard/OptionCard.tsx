@@ -1,6 +1,7 @@
 import { OPTION_PLACEHOLDER_IMAGE } from '../../../../core/catalog';
 import type { CatalogOption } from '../../../../types/prompt';
-import './OptionCard.css';
+import { cn } from '../../../utils/cn';
+import styles from './OptionCard.module.css';
 
 interface OptionCardProps {
   option: CatalogOption<string>;
@@ -11,22 +12,14 @@ interface OptionCardProps {
 
 export function OptionCard({ option, isActive, onSelect, onZoom }: OptionCardProps) {
   const imgUrl = option.imageUrl ?? OPTION_PLACEHOLDER_IMAGE;
-  const isPlaceholder = imgUrl === OPTION_PLACEHOLDER_IMAGE;
-
-  const className = [
-    'option-card',
-    isPlaceholder ? 'is-placeholder' : '',
-    isActive ? 'is-active' : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
 
   return (
     <div
-      className={className}
+      className={cn(styles['option-card'], isActive && styles['option-card--active'])}
       role="button"
       tabIndex={0}
       aria-pressed={isActive}
+      data-testid="option-card"
       onClick={() => onSelect(option.id)}
       onKeyDown={(event) => {
         if (event.key === 'Enter' || event.key === ' ') {
@@ -35,9 +28,9 @@ export function OptionCard({ option, isActive, onSelect, onZoom }: OptionCardPro
         }
       }}
     >
-      <div className="option-thumb-wrap">
+      <div className={styles['option-card__thumb-wrap']}>
         <img
-          className="option-thumb"
+          className={styles['option-card__thumb']}
           src={imgUrl}
           alt={`Pré-visualização: ${option.label}`}
           loading="lazy"
@@ -51,9 +44,10 @@ export function OptionCard({ option, isActive, onSelect, onZoom }: OptionCardPro
         {onZoom && option.id !== 'outro' ? (
           <button
             type="button"
-            className="option-zoom-btn"
+            className={styles['option-card__zoom-btn']}
             aria-label={`Ampliar ${option.label}`}
             title="Ampliar / Detalhes"
+            data-testid="option-zoom-btn"
             onClick={(event) => {
               event.stopPropagation();
               onZoom(option.id);
@@ -76,9 +70,9 @@ export function OptionCard({ option, isActive, onSelect, onZoom }: OptionCardPro
           </button>
         ) : null}
       </div>
-      <div className="option-body">
-        <span className="option-name">{option.label}</span>
-        <span className="option-indicator" aria-hidden="true" />
+      <div className={styles['option-card__body']}>
+        <span className={styles['option-card__name']}>{option.label}</span>
+        <span className={styles['option-card__indicator']} aria-hidden="true" />
       </div>
     </div>
   );

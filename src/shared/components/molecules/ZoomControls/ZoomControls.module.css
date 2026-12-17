@@ -13,7 +13,7 @@
   cursor: default;
 }
 
-.zoom-btn {
+.zoom-controls__btn {
   appearance: none;
   border: 0;
   background: transparent;
@@ -28,17 +28,17 @@
     color 0.15s ease;
 }
 
-.zoom-btn:hover:not(:disabled) {
+.zoom-controls__btn:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.08);
   color: var(--text-primary);
 }
 
-.zoom-btn:disabled {
+.zoom-controls__btn:disabled {
   opacity: 0.35;
   cursor: not-allowed;
 }
 
-.zoom-level-btn {
+.zoom-controls__btn--level {
   min-width: 3.4rem;
   text-align: center;
   border-left: 1px solid var(--border);

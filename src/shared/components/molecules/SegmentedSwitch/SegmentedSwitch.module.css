@@ -1,0 +1,35 @@
+.segmented-switch {
+  display: inline-flex;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+}
+
+.segmented-switch__btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 0.24rem 0.52rem;
+  border-radius: 6px;
+  transition:
+    background-color 0.12s ease,
+    color 0.12s ease;
+}
+
+.segmented-switch--full {
+  width: 100%;
+}
+
+.segmented-switch--full .segmented-switch__btn {
+  flex: 1;
+}
+
+.segmented-switch__btn--active {
+  background: var(--amber-lux);
+  color: var(--accent-ink);
+}

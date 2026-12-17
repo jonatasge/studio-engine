@@ -9,7 +9,8 @@ import { PanelHeader } from '../../../shared/components/organisms/PanelHeader/Pa
 import { SaveIcon } from '../../../shared/components/atoms/SaveIcon/SaveIcon';
 import { SegmentedSwitch } from '../../../shared/components/molecules/SegmentedSwitch/SegmentedSwitch';
 import { TrashIcon } from '../../../shared/components/atoms/TrashIcon/TrashIcon';
-import './PreviewPanel.css';
+import { cn } from '../../../shared/utils/cn';
+import styles from './PreviewPanel.module.css';
 
 interface PreviewPanelProps {
   state: PromptDirectorState;
@@ -29,7 +30,7 @@ function renderHighlightedPrompt(prompt: string) {
   const parts = prompt.split(/(\[[^\]]+\])/g);
   return parts.map((part, idx) =>
     part.startsWith('[') && part.endsWith(']') ? (
-      <span key={idx} className="prompt-tag">
+      <span key={idx} className={styles['preview-panel__tag']}>
         {part}
       </span>
     ) : (
@@ -65,38 +66,44 @@ export function PreviewPanel({
 
   return (
     <aside
-      className={`flow-output${mobileExpanded ? ' is-expanded' : ''}`}
+      className={cn(styles['preview-panel'], mobileExpanded && styles['preview-panel--expanded'])}
       aria-label="Resultado do prompt e seleções"
+      data-testid="flow-output"
+      data-expanded={mobileExpanded ? 'true' : 'false'}
     >
-      <div className="sheet-handle-bar">
+      <div className={styles['preview-panel__sheet-bar']}>
         <div>
-          <div className="sheet-handle-pill" />
-          <span className="sheet-handle-title">
+          <div className={styles['preview-panel__sheet-pill']} />
+          <span className={styles['preview-panel__sheet-title']}>
             {selectedFields.length > 0
               ? `Seleções (${selectedFields.length})`
               : 'Direção Livre (IA)'}
           </span>
         </div>
-        <div className="sheet-handle-actions">
+        <div className={styles['preview-panel__sheet-actions']} data-testid="sheet-handle-actions">
+          <CopyButton
+            size="compact"
+            label="Copiar"
+            copied={copied}
+            onClick={() => onCopyPrompt(prompt)}
+          />
           <button
             type="button"
-            className="copy-btn is-compact"
-            onClick={() => onCopyPrompt(prompt)}
+            className={styles['preview-panel__sheet-toggle']}
+            onClick={onToggleMobileExpanded}
           >
-            {copied ? 'Copiado!' : 'Copiar'}
-          </button>
-          <button type="button" className="sheet-toggle-btn" onClick={onToggleMobileExpanded}>
             {mobileExpanded ? 'Recolher ▼' : 'Expandir ▲'}
           </button>
         </div>
       </div>
 
-      <div className="flow-output-body">
+      <div className={styles['preview-panel__body']}>
         <PanelHeader
+          borderless
           kicker="Saída em Tempo Real"
           title="Prompt Gerado"
           action={
-            <div className="preview-toolbar">
+            <div className={styles['preview-panel__toolbar']}>
               <SegmentedSwitch
                 ariaLabel="Idioma do prompt"
                 value={state.language}
@@ -111,17 +118,18 @@ export function PreviewPanel({
         />
 
         {warnings.length > 0 ? (
-          <div className="combination-warnings">
+          <div className={styles['preview-panel__warnings']} data-testid="combination-warnings">
             {warnings.map((w, i) => (
-              <div key={i} className="combination-warning-item">
-                {w}
-              </div>
+              <div key={i}>{w}</div>
             ))}
           </div>
         ) : null}
 
         <div
-          className={`prompt-surface${flash ? ' is-flashing' : ''}`}
+          className={cn(
+            styles['preview-panel__surface'],
+            flash && styles['preview-panel__surface--flash']
+          )}
           role="region"
           aria-live="polite"
           aria-label="Preview do prompt gerado"
@@ -129,7 +137,7 @@ export function PreviewPanel({
           {renderHighlightedPrompt(prompt)}
         </div>
 
-        <div className="prompt-stats">
+        <div className={styles['preview-panel__stats']} data-testid="prompt-stats">
           <span>
             {wordCount} palavras · {charCount} caracteres
           </span>
@@ -138,11 +146,12 @@ export function PreviewPanel({
           </span>
         </div>
 
-        <div className="output-randomize-bar">
-          <Button title="Sortear direção" onClick={onRandomizeDirection}>
+        <div className={styles['preview-panel__randomize-bar']}>
+          <Button size="sm" title="Sortear direção" onClick={onRandomizeDirection}>
             <span>🎲 Direção</span>
           </Button>
           <Button
+            size="sm"
             disabled={state.references.includes('modelo-cenario')}
             title={
               state.references.includes('modelo-cenario')
@@ -155,16 +164,20 @@ export function PreviewPanel({
           </Button>
         </div>
 
-        <div className="action-bar">
-          <Button title="Limpar parâmetros de direção e modelo" onClick={onClearSelections}>
+        <div className={styles['preview-panel__action-bar']}>
+          <Button
+            size="sm"
+            title="Limpar parâmetros de direção e modelo"
+            onClick={onClearSelections}
+          >
             <TrashIcon />
             <span>Limpar</span>
           </Button>
-          <Button title="Salvar no histórico" onClick={onSaveHistory}>
+          <Button size="sm" title="Salvar no histórico" onClick={onSaveHistory}>
             <SaveIcon />
             <span>Salvar</span>
           </Button>
-          <CopyButton copied={copied} onClick={() => onCopyPrompt(prompt)} />
+          <CopyButton size="sm" copied={copied} onClick={() => onCopyPrompt(prompt)} />
         </div>
       </div>
     </aside>

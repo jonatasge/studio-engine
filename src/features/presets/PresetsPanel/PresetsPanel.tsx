@@ -4,7 +4,8 @@ import { CardGrid } from '../../../shared/components/molecules/CardGrid/CardGrid
 import { Panel } from '../../../shared/components/organisms/Panel/Panel';
 import { PanelHeader } from '../../../shared/components/organisms/PanelHeader/PanelHeader';
 import { PanelSection } from '../../../shared/components/organisms/PanelSection/PanelSection';
-import './PresetsPanel.css';
+import { cn } from '../../../shared/utils/cn';
+import styles from './PresetsPanel.module.css';
 
 interface PresetsPanelProps {
   activePreset: PresetId | null;
@@ -16,28 +17,37 @@ export function PresetsPanel({ activePreset, onSelectPreset, onZoomPreset }: Pre
   const currentPreset = findPreset(activePreset);
 
   return (
-    <Panel>
+    <Panel plain>
       <PanelSection>
         <PanelHeader
           kicker="Presets de Direção"
           title="Direções Prontas de Campanha"
           action={
-            <span className={`panel-badge${currentPreset ? ' is-amber' : ''}`}>
+            <span
+              className={cn(
+                styles['presets-panel__badge'],
+                currentPreset && styles['presets-panel__badge--amber']
+              )}
+            >
               {currentPreset ? `Preset: ${currentPreset.label}` : 'Direção Custom'}
             </span>
           }
         />
 
-        <CardGrid className="presets-grid">
+        <CardGrid>
           {DIRECTION_PRESETS.map((preset) => {
             const isActive = activePreset === preset.id;
             return (
               <div
                 key={preset.id}
-                className={`preset-card${isActive ? ' is-active' : ''}`}
+                className={cn(
+                  styles['presets-panel__card'],
+                  isActive && styles['presets-panel__card--active']
+                )}
                 role="button"
                 tabIndex={0}
                 aria-pressed={isActive}
+                data-testid="preset-card"
                 onClick={() => onSelectPreset(preset.id)}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter' || event.key === ' ') {
@@ -46,9 +56,9 @@ export function PresetsPanel({ activePreset, onSelectPreset, onZoomPreset }: Pre
                   }
                 }}
               >
-                <div className="preset-thumb-wrap">
+                <div className={styles['presets-panel__thumb-wrap']}>
                   <img
-                    className="preset-thumb"
+                    className={styles['presets-panel__thumb']}
                     src={preset.imageUrl}
                     alt={`Referência visual: ${preset.label}`}
                     loading="lazy"
@@ -56,9 +66,10 @@ export function PresetsPanel({ activePreset, onSelectPreset, onZoomPreset }: Pre
                   />
                   <button
                     type="button"
-                    className="preset-zoom-btn"
+                    className={styles['presets-panel__zoom-btn']}
                     aria-label={`Ampliar imagem de ${preset.label}`}
                     title="Clique para visualizar maior"
+                    data-testid="preset-zoom-btn"
                     onClick={(event) => {
                       event.stopPropagation();
                       onZoomPreset(preset.id);
@@ -80,13 +91,13 @@ export function PresetsPanel({ activePreset, onSelectPreset, onZoomPreset }: Pre
                     </svg>
                   </button>
                 </div>
-                <div className="preset-body">
-                  <div className="preset-top">
-                    <span className="preset-name">{preset.label}</span>
-                    <span className="preset-indicator" aria-hidden="true" />
+                <div className={styles['presets-panel__body']}>
+                  <div className={styles['presets-panel__top']}>
+                    <span className={styles['presets-panel__name']}>{preset.label}</span>
+                    <span className={styles['presets-panel__indicator']} aria-hidden="true" />
                   </div>
-                  <span className="preset-spec">{preset.specBadge}</span>
-                  <span className="preset-desc">{preset.tagline}</span>
+                  <span className={styles['presets-panel__spec']}>{preset.specBadge}</span>
+                  <span className={styles['presets-panel__desc']}>{preset.tagline}</span>
                 </div>
               </div>
             );

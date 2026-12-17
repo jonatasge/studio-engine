@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { CatalogOption } from '../../../../types/prompt';
-import './ChipGroup.css';
+import { cn } from '../../../utils/cn';
+import styles from './ChipGroup.module.css';
 
 interface ChipGroupProps<T extends string> {
   options: readonly CatalogOption<T>[];
@@ -15,12 +16,16 @@ export function ChipGroup<T extends string>({
   options,
   selectedValue,
   onSelect,
-  className = 'chips-wrap',
+  className,
   ariaLabel,
   renderIcon,
 }: ChipGroupProps<T>) {
   return (
-    <div className={className} role={ariaLabel ? 'group' : undefined} aria-label={ariaLabel}>
+    <div
+      className={cn(styles['chip-group'], className)}
+      role={ariaLabel ? 'group' : undefined}
+      aria-label={ariaLabel}
+    >
       {options.map((opt) => {
         const active = opt.id === selectedValue;
         const hasIcon = Boolean(renderIcon);
@@ -28,7 +33,11 @@ export function ChipGroup<T extends string>({
           <button
             key={opt.id}
             type="button"
-            className={`chip${active ? ' is-active' : ''}${hasIcon ? ' has-icon' : ''}`}
+            className={cn(
+              styles['chip-group__chip'],
+              active && styles['chip-group__chip--active'],
+              hasIcon && styles['chip-group__chip--with-icon']
+            )}
             aria-pressed={active}
             onClick={() => onSelect(opt.id)}
           >

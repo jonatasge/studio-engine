@@ -1,10 +1,10 @@
-.history-list {
+.history-panel__list {
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
 }
 
-.history-empty {
+.history-panel__empty {
   padding: 1.2rem 0.9rem;
   border: 1px dashed var(--border-hover);
   border-radius: 12px;
@@ -13,7 +13,7 @@
   color: var(--text-muted);
 }
 
-.history-item {
+.history-panel__item {
   background: rgba(10, 10, 10, 0.72);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -27,24 +27,24 @@
     background-color 0.15s ease;
 }
 
-.history-item:hover {
+.history-panel__item:hover {
   border-color: rgba(212, 175, 55, 0.48);
   background: rgba(212, 175, 55, 0.04);
 }
 
-.history-item:focus-visible {
+.history-panel__item:focus-visible {
   outline: 1px solid rgba(212, 175, 55, 0.75);
   outline-offset: 2px;
 }
 
-.history-item-top {
+.history-panel__item-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
 }
 
-.history-item-meta {
+.history-panel__item-meta {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -52,13 +52,13 @@
   min-width: 0;
 }
 
-.history-brand {
+.history-panel__brand {
   font-size: 0.76rem;
   font-weight: 600;
   color: var(--text);
 }
 
-.history-cat {
+.history-panel__cat {
   font-family: var(--font-mono);
   font-size: 0.63rem;
   color: var(--text-muted);
@@ -67,21 +67,21 @@
   padding: 0.08rem 0.38rem;
 }
 
-.history-time {
+.history-panel__time {
   font-family: var(--font-mono);
   font-size: 0.64rem;
   color: var(--text-dim);
   flex-shrink: 0;
 }
 
-.history-summary {
+.history-panel__summary {
   font-family: var(--font-mono);
   font-size: 0.68rem;
   color: var(--amber-light);
   line-height: 1.35;
 }
 
-.history-snippet {
+.history-panel__snippet {
   font-size: 0.74rem;
   color: var(--text-muted);
   line-height: 1.4;
@@ -91,7 +91,7 @@
   overflow: hidden;
 }
 
-.history-actions {
+.history-panel__actions {
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -99,7 +99,7 @@
   margin-top: 0.15rem;
 }
 
-.history-btn {
+.history-panel__btn {
   display: inline-flex;
   align-items: center;
   gap: 0.32rem;
@@ -118,24 +118,24 @@
     background-color 0.14s ease;
 }
 
-.history-btn svg {
+.history-panel__btn svg {
   width: 12px;
   height: 12px;
   flex-shrink: 0;
 }
 
-.history-btn:hover {
+.history-panel__btn:hover {
   border-color: rgba(212, 175, 55, 0.55);
   color: var(--amber-light);
 }
 
-.history-btn.is-primary {
+.history-panel__btn--primary {
   border-color: rgba(212, 175, 55, 0.45);
   background: rgba(212, 175, 55, 0.1);
   color: var(--amber-light);
 }
 
-.history-btn.is-primary:hover {
+.history-panel__btn--primary:hover {
   background: var(--amber-lux);
   border-color: var(--amber-lux);
   color: var(--accent-ink);

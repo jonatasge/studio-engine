@@ -6,7 +6,8 @@ import { getRouteForNav } from '../../../core/routes';
 import { isFieldSelected, isPickerFieldDisabled } from '../../director/usePromptDirector';
 import { SegmentedSwitch } from '../../../shared/components/molecules/SegmentedSwitch/SegmentedSwitch';
 import type { ModelSubjectType, PromptDirectorState } from '../../../types/prompt';
-import './SidebarNav.css';
+import { cn } from '../../../shared/utils/cn';
+import styles from './SidebarNav.module.css';
 
 interface SidebarNavProps {
   state: PromptDirectorState;
@@ -175,30 +176,38 @@ export function SidebarNav({
       key={id}
       to={getRouteForNav(id)}
       className={({ isActive }) =>
-        `picker-field-btn${isActive ? ' is-active' : ''}${muted ? ' is-muted' : ''}`
+        cn(
+          styles['sidebar-nav__link'],
+          isActive && styles['sidebar-nav__link--active'],
+          muted && styles['sidebar-nav__link--muted']
+        )
       }
+      data-active={undefined}
+      data-muted={muted ? 'true' : 'false'}
       onClick={onNavigate}
     >
-      <span className="picker-field-label">
+      <span className={styles['sidebar-nav__label']}>
         {renderNavIcon(id)}
         <span>{label}</span>
       </span>
-      {selected ? <span className="picker-field-dot" title="Selecionado" /> : null}
+      {selected ? <span className={styles['sidebar-nav__dot']} title="Selecionado" /> : null}
     </NavLink>
   );
 
   return (
     <aside
-      className={`flow-sidebar${mobileOpen ? ' is-open' : ''}`}
+      className={cn(styles['sidebar-nav'], mobileOpen && styles['sidebar-nav--open'])}
       aria-label="Navegação de categorias"
+      data-testid="flow-sidebar"
+      data-open={mobileOpen ? 'true' : 'false'}
     >
       <nav>
-        <div className="picker-sidebar-group">Início</div>
+        <div className={styles['sidebar-nav__group']}>Início</div>
         {renderNavLink('produto', 'Ajustes', state.productDescription.trim().length > 0)}
         {renderNavLink('presets', 'Presets de Direção', state.activePreset !== null)}
         {renderNavLink('historico', `Histórico (${historyCount})`, false)}
 
-        <div className="picker-sidebar-group">Direção Fotográfica</div>
+        <div className={styles['sidebar-nav__group']}>Direção Fotográfica</div>
         {directionGroups.map((g) =>
           renderNavLink(
             g.id,
@@ -208,9 +217,10 @@ export function SidebarNav({
           )
         )}
 
-        <div className="picker-sidebar-group">Aparência do Modelo</div>
+        <div className={styles['sidebar-nav__group']}>Aparência do Modelo</div>
         <SegmentedSwitch
-          className="model-type-switch"
+          fullWidth
+          className={styles['sidebar-nav__model-switch']}
           ariaLabel="Tipo de modelo"
           value={state.modelSubjectType}
           onChange={onModelSubjectTypeChange}

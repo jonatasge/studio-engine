@@ -7,7 +7,12 @@
   border-bottom: 1px solid var(--border);
 }
 
-.panel-kicker {
+.panel-header--borderless {
+  padding: 0.5rem;
+  border-bottom: 0;
+}
+
+.panel-header__kicker {
   display: block;
   font-size: 0.64rem;
   font-weight: 600;
@@ -17,12 +22,19 @@
   margin-bottom: 0.22rem;
 }
 
-.panel-title {
+.panel-header__title {
   margin: 0;
   font-size: 1rem;
   font-weight: 500;
   letter-spacing: 0.01em;
   color: #ffffff;
+}
+
+.panel-header__subtitle {
+  display: block;
+  margin-top: 0.28rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
 }
 
 @media (max-width: 560px) {

@@ -1,4 +1,4 @@
-import './AppHeader.css';
+import styles from './AppHeader.module.css';
 
 interface AppHeaderProps {
   mobileMenuOpen: boolean;
@@ -7,12 +7,12 @@ interface AppHeaderProps {
 
 export function AppHeader({ mobileMenuOpen, onToggleMobileMenu }: AppHeaderProps) {
   return (
-    <header className="top-header">
-      <div className="header-inner">
-        <div className="brand-group">
+    <header className={styles['app-header']}>
+      <div className={styles['app-header__inner']}>
+        <div className={styles['app-header__brand-group']}>
           <button
             type="button"
-            className="mobile-menu-btn"
+            className={styles['app-header__menu-btn']}
             aria-label="Abrir menu de categorias"
             aria-expanded={mobileMenuOpen}
             onClick={onToggleMobileMenu}
@@ -31,7 +31,7 @@ export function AppHeader({ mobileMenuOpen, onToggleMobileMenu }: AppHeaderProps
               <line x1="3" y1="18" x2="21" y2="18" />
             </svg>
           </button>
-          <div className="brand-mark" aria-hidden="true">
+          <div className={styles['app-header__brand-mark']} aria-hidden="true">
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -46,8 +46,9 @@ export function AppHeader({ mobileMenuOpen, onToggleMobileMenu }: AppHeaderProps
             </svg>
           </div>
           <div>
-            <h1 className="brand-title">
-              STUDIO ENGINE <span className="brand-slash">//</span> PROMPT DIRECTOR
+            <h1 className={styles['app-header__brand-title']}>
+              STUDIO ENGINE <span className={styles['app-header__brand-slash']}>//</span> PROMPT
+              DIRECTOR
             </h1>
           </div>
         </div>

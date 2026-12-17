@@ -5,7 +5,8 @@ import { Panel } from '../../../shared/components/organisms/Panel/Panel';
 import { PanelHeader } from '../../../shared/components/organisms/PanelHeader/PanelHeader';
 import { PanelSection } from '../../../shared/components/organisms/PanelSection/PanelSection';
 import { TrashIcon } from '../../../shared/components/atoms/TrashIcon/TrashIcon';
-import './HistoryPanel.css';
+import { cn } from '../../../shared/utils/cn';
+import styles from './HistoryPanel.module.css';
 
 function formatTimestamp(iso: string): string {
   const date = new Date(iso);
@@ -38,7 +39,7 @@ export function HistoryPanel({
   onClearAll,
 }: HistoryPanelProps) {
   return (
-    <Panel className="history-panel">
+    <Panel plain>
       <PanelSection>
         <PanelHeader
           kicker="Histórico"
@@ -53,9 +54,9 @@ export function HistoryPanel({
           }
         />
 
-        <div className="history-list">
+        <div className={styles['history-panel__list']}>
           {history.length === 0 ? (
-            <div className="history-empty">
+            <div className={styles['history-panel__empty']}>
               Nenhum prompt salvo ainda. Clique em <strong>Copiar Prompt</strong> ou{' '}
               <strong>Salvar</strong> para guardar até {MAX_HISTORY_ITEMS} direções localmente.
             </div>
@@ -65,10 +66,11 @@ export function HistoryPanel({
               return (
                 <div
                   key={entry.id}
-                  className="history-item"
+                  className={styles['history-panel__item']}
                   role="button"
                   tabIndex={0}
                   title="Clique para visualizar o prompt completo"
+                  data-testid="history-item"
                   onClick={() => onOpenEntry(entry)}
                   onKeyDown={(event) => {
                     if (event.key === 'Enter' || event.key === ' ') {
@@ -77,19 +79,21 @@ export function HistoryPanel({
                     }
                   }}
                 >
-                  <div className="history-item-top">
-                    <div className="history-item-meta">
-                      <span className="history-brand">{entry.brandLabel}</span>
-                      <span className="history-cat">{entry.categoryLabel}</span>
+                  <div className={styles['history-panel__item-top']}>
+                    <div className={styles['history-panel__item-meta']}>
+                      <span className={styles['history-panel__brand']}>{entry.brandLabel}</span>
+                      <span className={styles['history-panel__cat']}>{entry.categoryLabel}</span>
                     </div>
-                    <span className="history-time">{formatTimestamp(entry.createdAt)}</span>
+                    <span className={styles['history-panel__time']}>
+                      {formatTimestamp(entry.createdAt)}
+                    </span>
                   </div>
-                  <div className="history-summary">{entry.summary}</div>
-                  <div className="history-snippet">{entry.prompt}</div>
-                  <div className="history-actions">
+                  <div className={styles['history-panel__summary']}>{entry.summary}</div>
+                  <div className={styles['history-panel__snippet']}>{entry.prompt}</div>
+                  <div className={styles['history-panel__actions']}>
                     <button
                       type="button"
-                      className="history-btn"
+                      className={styles['history-panel__btn']}
                       aria-label="Remover do histórico"
                       onClick={(event) => {
                         event.stopPropagation();
@@ -113,7 +117,7 @@ export function HistoryPanel({
                     </button>
                     <button
                       type="button"
-                      className="history-btn"
+                      className={styles['history-panel__btn']}
                       onClick={(event) => {
                         event.stopPropagation();
                         onLoadEntry(entry);
@@ -135,7 +139,10 @@ export function HistoryPanel({
                     </button>
                     <button
                       type="button"
-                      className="history-btn is-primary"
+                      className={cn(
+                        styles['history-panel__btn'],
+                        styles['history-panel__btn--primary']
+                      )}
                       onClick={(event) => {
                         event.stopPropagation();
                         onCopyEntry(entry);

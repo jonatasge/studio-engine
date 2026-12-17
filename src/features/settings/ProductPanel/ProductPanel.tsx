@@ -1,4 +1,5 @@
-import './ProductPanel.css';
+import { cn } from '../../../shared/utils/cn';
+import styles from './ProductPanel.module.css';
 import {
   DEFAULT_STATE,
   MAX_REFERENCES,
@@ -63,7 +64,7 @@ export function ProductPanel({
     state.references.some((ref, idx) => ref !== DEFAULT_STATE.references[idx]);
 
   return (
-    <Panel>
+    <Panel plain>
       <PanelSection>
         <PanelHeader
           kicker="Ajustes"
@@ -111,14 +112,21 @@ export function ProductPanel({
         />
 
         <ToggleField
-          className="product-mode-box"
+          className={styles['product-panel__mode-box']}
           title="Incluir Produto no Prompt"
           description="Desative para gerar uma cena livre sem produto específico (apenas pessoa, objeto, cenário ou composição base)."
           checked={state.includeProduct}
           onChange={onToggleIncludeProduct}
         />
 
-        <div className={`product-fields-group${isBaseImageMode ? ' is-disabled' : ''}`}>
+        <div
+          className={cn(
+            styles['product-panel__fields-group'],
+            isBaseImageMode && styles['product-panel__fields-group--disabled']
+          )}
+          data-testid="product-fields-group"
+          data-disabled={isBaseImageMode ? 'true' : 'false'}
+        >
           <FieldGroup
             label="Marca (Opcional)"
             htmlFor="brand-input"
@@ -163,7 +171,7 @@ export function ProductPanel({
             label={`Referências Anexadas no Chat (${state.references.length}/${MAX_REFERENCES})`}
             hint={`Máx. ${MAX_REFERENCES} imagens para maior precisão · ignora fundo/luz originais`}
           >
-            <div className="refs-grid">
+            <div className={styles['product-panel__refs-grid']}>
               {REFERENCE_TYPES.map((ref) => {
                 const checked = state.references.includes(ref.id);
                 const limitReached = !checked && state.references.length >= MAX_REFERENCES;

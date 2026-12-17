@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import './FieldSection.css';
+import styles from './FieldSection.module.css';
 import type { PickerFieldConfig } from '../../../core/catalog';
 import { Button } from '../../../shared/components/atoms/Button/Button';
 import { FieldGroup } from '../../../shared/components/molecules/FieldGroup/FieldGroup';
@@ -103,7 +103,7 @@ export function FieldSection({
 
       {showCustom ? (
         <FieldGroup
-          className="custom-outro-wrap"
+          className={styles['field-section__custom-wrap']}
           label={`Opção Personalizada — ${config.label}`}
           htmlFor={inputId}
           hint="Opcional · vazio = IA propõe"
@@ -111,7 +111,8 @@ export function FieldSection({
           <Input
             id={inputId}
             ref={customInputRef}
-            className="custom-outro-input"
+            className={styles['field-section__custom-input']}
+            data-testid="custom-outro-input"
             placeholder="Descreva sua opção personalizada (ou deixe vazio para a IA propor opções)..."
             value={state.customValues[config.key] ?? ''}
             onChange={(e) => onCustomChange(config.key, e.target.value)}

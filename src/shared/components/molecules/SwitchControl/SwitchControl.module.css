@@ -1,27 +1,37 @@
-.lang-switch {
+.switch-control {
   display: inline-flex;
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 2px;
+  flex-shrink: 0;
+  cursor: pointer;
 }
 
-.lang-btn {
+.switch-control__segment {
   border: none;
   background: transparent;
-  color: var(--text-muted);
   font-family: var(--font-mono);
   font-size: 0.68rem;
   font-weight: 600;
   letter-spacing: 0.06em;
   padding: 0.24rem 0.52rem;
   border-radius: 6px;
+  min-width: 2.35rem;
+  text-align: center;
   transition:
     background-color 0.12s ease,
     color 0.12s ease;
 }
 
-.lang-btn.is-active {
+.switch-control__segment--label {
+  color: var(--text-secondary);
+}
+
+.switch-control__segment--on {
   background: var(--amber-lux);
-  color: var(--accent-ink);
+}
+
+.switch-control__segment--off {
+  background: var(--border-strong);
 }

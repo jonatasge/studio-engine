@@ -1,11 +1,10 @@
 import { useMemo } from 'react';
 import { ALL_PICKER_FIELDS, OPTION_PLACEHOLDER_IMAGE } from '../../../core/catalog';
 import { detectCombinationConflicts } from '../../../core/prompt-builder';
-import { CardGrid } from '../../../shared/components/molecules/CardGrid/CardGrid';
 import { MiniOptionCard } from '../../../shared/components/molecules/MiniOptionCard/MiniOptionCard';
 import type { CustomFieldKey, PromptDirectorState } from '../../../types/prompt';
 import { isFieldSelected } from '../../director/usePromptDirector';
-import './SelectedParamsBar.css';
+import styles from './SelectedParamsBar.module.css';
 
 interface SelectedParamsBarProps {
   state: PromptDirectorState;
@@ -21,19 +20,19 @@ export function SelectedParamsBar({ state, onJumpToParam, onRemoveParam }: Selec
   );
 
   return (
-    <section className="selected-params-bar" aria-label="Parâmetros selecionados">
-      <div className="selected-params-bar-inner">
-        <span className="panel-kicker">
+    <section className={styles['selected-params-bar']} aria-label="Parâmetros selecionados">
+      <div className={styles['selected-params-bar__inner']}>
+        <span className={styles['selected-params-bar__kicker']}>
           Parâmetros Selecionados{selectedFields.length > 0 ? ` (${selectedFields.length})` : ''}
         </span>
         {selectedFields.length === 0 ? (
-          <div className="selected-mini-strip is-empty">
-            <span className="mini-strip-empty">
+          <div className={styles['selected-params-bar__strip--empty']} data-testid="selected-strip">
+            <span className={styles['selected-params-bar__empty-text']}>
               Nenhum parâmetro fixado — a IA escolhe livremente.
             </span>
           </div>
         ) : (
-          <CardGrid className="selected-mini-strip">
+          <div className={styles['selected-params-bar__strip']} data-testid="selected-strip">
             {selectedFields.map((f) => {
               const val = state[f.key] as string;
               const opt = f.options.find((o) => o.id === val) ?? f.options[0]!;
@@ -56,7 +55,7 @@ export function SelectedParamsBar({ state, onJumpToParam, onRemoveParam }: Selec
                 />
               );
             })}
-          </CardGrid>
+          </div>
         )}
       </div>
     </section>

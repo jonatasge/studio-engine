@@ -74,7 +74,7 @@ test.describe('Produto, Referências & Presets', () => {
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-checked', 'false');
     await expect(toggle).toContainText('OFF');
-    await expect(page.locator('.product-fields-group')).toHaveClass(/is-disabled/);
+    await expect(page.getByTestId('product-fields-group')).toHaveAttribute('data-disabled', 'true');
     await expect(preview).not.toContainText('[TRAVA DE FIDELIDADE 100%]');
     await expect(preview).not.toContainText('[PRODUTO]');
     await expect(preview).toContainText('[CENA]');

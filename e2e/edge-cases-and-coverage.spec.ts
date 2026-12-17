@@ -17,8 +17,9 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
 
     const modelGroups = SIDEBAR_PICKER_GROUPS.filter((g) => g.section === 'model');
     for (const group of modelGroups) {
-      await expect(page.getByRole('link', { name: group.label, exact: true })).toHaveClass(
-        /is-muted/
+      await expect(page.getByRole('link', { name: group.label, exact: true })).toHaveAttribute(
+        'data-muted',
+        'true'
       );
     }
 
@@ -26,23 +27,32 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
     await expect(
       page.getByText('Desativado porque "Ref. de Modelo / Cenário" está marcado').first()
     ).toBeVisible();
-    await expect(page.locator('.option-cards-grid').first()).toHaveClass(/is-disabled/);
+    await expect(page.getByTestId('option-cards-grid').first()).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
   });
 
   test('exibe alerta de conflito e marca mini-chips com is-conflict', async ({ page }) => {
     await page.getByRole('link', { name: 'Formato', exact: true }).click();
-    await page.locator('.option-card', { hasText: 'E-commerce / Still' }).click();
+    await page.getByTestId('option-card').filter({ hasText: 'E-commerce / Still' }).click();
 
     await page.getByRole('link', { name: 'Modo', exact: true }).click();
-    await page.locator('.option-card', { hasText: 'Com Modelo' }).click();
+    await page.getByTestId('option-card').filter({ hasText: 'Com Modelo' }).click();
 
-    const warnings = page.locator('.combination-warnings');
+    const warnings = page.getByTestId('combination-warnings');
     await expect(warnings).toBeVisible();
     await expect(warnings).toContainText('E-commerce / Still combina melhor com o modo Still');
-    await expect(page.locator('.mini-option-card.is-conflict')).toHaveCount(2);
+    await expect(
+      page.locator('[data-testid="mini-option-card"][data-conflict="true"]')
+    ).toHaveCount(2);
 
     // Remover um dos parâmetros conflitantes limpa o aviso
-    await page.locator('.mini-option-card.is-conflict .mini-option-remove').first().click();
+    await page
+      .locator('[data-testid="mini-option-card"][data-conflict="true"]')
+      .first()
+      .getByRole('button')
+      .click();
     await expect(warnings).toBeHidden();
   });
 
@@ -65,7 +75,7 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
         const field = PICKER_FIELDS.find((f) => f.key === key)!;
         await expect(page.getByRole('heading', { name: field.label, exact: true })).toBeVisible();
       }
-      await expect(page.locator('.option-card').first()).toBeVisible();
+      await expect(page.getByTestId('option-card').first()).toBeVisible();
     }
 
     expect(errors).toEqual([]);
@@ -76,7 +86,7 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
   }) => {
     // Teclado Enter em OptionCard e toggle off ao clicar novamente
     await page.getByRole('link', { name: 'Formato', exact: true }).click();
-    const campanhaCard = page.locator('.option-card', { hasText: 'Campanha' }).first();
+    const campanhaCard = page.getByTestId('option-card').filter({ hasText: 'Campanha' }).first();
     await campanhaCard.focus();
     await page.keyboard.press('Enter');
     await expect(campanhaCard).toHaveAttribute('aria-pressed', 'true');
@@ -84,19 +94,19 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
     // Toggle off clicando na mesma opção
     await campanhaCard.click();
     await expect(campanhaCard).toHaveAttribute('aria-pressed', 'false');
-    await expect(page.locator('.selected-mini-strip')).toContainText('Nenhum parâmetro fixado');
+    await expect(page.getByTestId('selected-strip')).toContainText('Nenhum parâmetro fixado');
 
     // Teclado Space em PresetCard + fechar PresetZoomModal clicando no backdrop
     await page.getByRole('link', { name: /Presets de Direção/i }).click();
-    const presetCard = page.locator('.preset-card').first();
+    const presetCard = page.getByTestId('preset-card').first();
     await presetCard.focus();
     await page.keyboard.press(' ');
     await expect(presetCard).toHaveAttribute('aria-pressed', 'true');
 
-    await page.locator('.preset-zoom-btn').first().click();
+    await page.getByTestId('preset-zoom-btn').first().click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
-    await dialog.locator('.modal-close-btn').click();
+    await dialog.getByTestId('modal-close-btn').click();
     await expect(dialog).toBeHidden();
   });
 
@@ -104,19 +114,19 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
     page,
   }) => {
     await page.getByRole('link', { name: /Presets de Direção/i }).click();
-    await page.locator('.preset-zoom-btn').first().click();
+    await page.getByTestId('preset-zoom-btn').first().click();
 
     const dialog = page.getByRole('dialog');
-    const surface = dialog.locator('.preset-modal-image-wrap');
-    const img = dialog.locator('.preset-modal-img');
-    const levelBtn = dialog.locator('.zoom-level-btn');
+    const surface = dialog.getByTestId('zoomable-surface');
+    const img = dialog.getByTestId('zoomable-surface-img');
+    const levelBtn = dialog.getByTestId('zoom-level-btn');
 
     await expect(levelBtn).toHaveText('100%');
 
     // Clique na imagem alterna para 200%
     await surface.click();
     await expect(levelBtn).toHaveText('200%');
-    await expect(surface).toHaveClass(/is-zoomed/);
+    await expect(surface).toHaveAttribute('data-zoomed', 'true');
 
     // Wheel zoom aumenta para 225%
     const box = await surface.boundingBox();
@@ -138,7 +148,7 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
     // Botão 100% reseta zoom e pan
     await levelBtn.click();
     await expect(levelBtn).toHaveText('100%');
-    await expect(surface).not.toHaveClass(/is-zoomed/);
+    await expect(surface).toHaveAttribute('data-zoomed', 'false');
   });
 
   test('botão Resetar, contadores, ações diretas no histórico, limite de 10 itens e localStorage corrompido', async ({
@@ -147,11 +157,11 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
     // Contadores e Limpar (preserva Ajustes)
     await page.locator('#brand-input').fill('Studio Test');
     await page.getByRole('link', { name: 'Formato', exact: true }).click();
-    await page.locator('.option-card', { hasText: 'Editorial' }).first().click();
+    await page.getByTestId('option-card').filter({ hasText: 'Editorial' }).first().click();
 
-    await expect(page.locator('.prompt-stats')).toContainText(/\d+ palavras · \d+ caracteres/);
+    await expect(page.getByTestId('prompt-stats')).toContainText(/\d+ palavras · \d+ caracteres/);
     await page.getByRole('button', { name: 'Limpar', exact: true }).click();
-    await expect(page.locator('.selected-mini-strip')).toContainText('Nenhum parâmetro fixado');
+    await expect(page.getByTestId('selected-strip')).toContainText('Nenhum parâmetro fixado');
 
     await page.getByRole('link', { name: 'Ajustes' }).click();
     await expect(page.locator('#brand-input')).toHaveValue('Studio Test');
@@ -164,14 +174,14 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
     const historyLink = page.getByRole('link', { name: /Histórico \(10\)/ });
     await expect(historyLink).toBeVisible();
     await historyLink.click();
-    await expect(page.locator('.history-item')).toHaveCount(10);
+    await expect(page.getByTestId('history-item')).toHaveCount(10);
 
     // Ações diretas no card do histórico (Copiar e Reutilizar sem abrir modal)
-    const targetCard = page.locator('.history-item', { hasText: 'Brand 11' });
+    const targetCard = page.getByTestId('history-item').filter({ hasText: 'Brand 11' });
     await targetCard.getByRole('button', { name: 'Copiar' }).click();
     await expect(targetCard.getByRole('button', { name: 'Copiado!' })).toBeVisible();
 
-    const olderCard = page.locator('.history-item', { hasText: 'Brand 2' });
+    const olderCard = page.getByTestId('history-item').filter({ hasText: 'Brand 2' });
     await olderCard.getByRole('button', { name: 'Reutilizar' }).click();
     await page.getByRole('link', { name: 'Ajustes' }).click();
     await expect(page.locator('#brand-input')).toHaveValue('Brand 2');
@@ -191,9 +201,12 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
   }) => {
     // Acesso direto por URL
     await page.goto('/lighting');
-    await expect(page.locator('.flow-center .panel-title')).toHaveText('Iluminação');
-    await expect(page.getByRole('link', { name: 'Iluminação', exact: true })).toHaveClass(
-      /is-active/
+    await expect(page.getByTestId('flow-center').getByTestId('panel-title')).toHaveText(
+      'Iluminação'
+    );
+    await expect(page.getByRole('link', { name: 'Iluminação', exact: true })).toHaveAttribute(
+      'aria-current',
+      'page'
     );
 
     // Navegação pelo menu e voltar/avançar do navegador
@@ -202,7 +215,9 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
 
     await page.goBack();
     await expect(page).toHaveURL(/\/lighting$/);
-    await expect(page.locator('.flow-center .panel-title')).toHaveText('Iluminação');
+    await expect(page.getByTestId('flow-center').getByTestId('panel-title')).toHaveText(
+      'Iluminação'
+    );
 
     await page.goForward();
     await expect(page).toHaveURL(/\/presets$/);
@@ -219,34 +234,34 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
   }) => {
     // Modal de opção (Formato)
     await page.getByRole('link', { name: 'Formato', exact: true }).click();
-    await page.locator('.option-zoom-btn').first().click();
+    await page.getByTestId('option-zoom-btn').first().click();
 
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
-    const firstTitle = await dialog.locator('.modal-title').textContent();
-    await expect(dialog.locator('.modal-nav-count')).toContainText(/^1 \/ /);
+    const firstTitle = await dialog.getByTestId('modal-title').textContent();
+    await expect(dialog.getByTestId('modal-nav-count')).toContainText(/^1 \/ /);
 
     await dialog.getByRole('button', { name: 'Próximo preview' }).click();
-    const secondTitle = await dialog.locator('.modal-title').textContent();
+    const secondTitle = await dialog.getByTestId('modal-title').textContent();
     expect(secondTitle).not.toBe(firstTitle);
-    await expect(dialog.locator('.modal-nav-count')).toContainText(/^2 \/ /);
+    await expect(dialog.getByTestId('modal-nav-count')).toContainText(/^2 \/ /);
 
     await page.keyboard.press('ArrowLeft');
-    await expect(dialog.locator('.modal-title')).toHaveText(firstTitle!);
+    await expect(dialog.getByTestId('modal-title')).toHaveText(firstTitle!);
 
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
 
     // Modal de preset
     await page.getByRole('link', { name: 'Presets de Direção' }).click();
-    await page.locator('.preset-zoom-btn').first().click();
+    await page.getByTestId('preset-zoom-btn').first().click();
     await expect(dialog).toBeVisible();
-    const firstPreset = await dialog.locator('.modal-title').textContent();
+    const firstPreset = await dialog.getByTestId('modal-title').textContent();
     await page.keyboard.press('ArrowRight');
-    const secondPreset = await dialog.locator('.modal-title').textContent();
+    const secondPreset = await dialog.getByTestId('modal-title').textContent();
     expect(secondPreset).not.toBe(firstPreset);
     await dialog.getByRole('button', { name: 'Preview anterior' }).click();
-    await expect(dialog.locator('.modal-title')).toHaveText(firstPreset!);
+    await expect(dialog.getByTestId('modal-title')).toHaveText(firstPreset!);
   });
 
   test('mobile: fechar drawer pelo backdrop e copiar pelo botão do bottom sheet', async ({
@@ -257,12 +272,14 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
 
     // Abrir drawer e fechar clicando no backdrop (lado direito fora do drawer de 280px)
     await page.getByRole('button', { name: 'Abrir menu de categorias' }).click();
-    await expect(page.locator('.flow-sidebar')).toHaveClass(/is-open/);
-    await page.locator('.mobile-drawer-backdrop').click({ position: { x: 350, y: 300 } });
-    await expect(page.locator('.flow-sidebar')).not.toHaveClass(/is-open/);
+    await expect(page.getByTestId('flow-sidebar')).toHaveAttribute('data-open', 'true');
+    await page.getByTestId('mobile-drawer-backdrop').click({ position: { x: 350, y: 300 } });
+    await expect(page.getByTestId('flow-sidebar')).toHaveAttribute('data-open', 'false');
 
     // Copiar pelo botão do header do bottom sheet
-    const sheetCopyBtn = page.locator('.sheet-handle-actions .copy-btn');
+    const sheetCopyBtn = page
+      .getByTestId('sheet-handle-actions')
+      .getByRole('button', { name: /Copiar|Copiado!/i });
     await sheetCopyBtn.click();
     await expect(sheetCopyBtn).toHaveText('Copiado!');
   });

@@ -1,4 +1,4 @@
-.modal-summary {
+.history-detail-modal__summary {
   font-family: var(--font-mono);
   font-size: 0.74rem;
   color: var(--amber-light);
@@ -6,7 +6,7 @@
   flex-shrink: 0;
 }
 
-.modal-prompt-box {
+.history-detail-modal__prompt-box {
   flex: 1 1 auto;
   overflow-y: auto;
   font-family: var(--font-mono);
@@ -17,13 +17,13 @@
   word-break: break-word;
 }
 
-.modal-stats {
+.history-detail-modal__stats {
   font-family: var(--font-mono);
   font-size: 0.68rem;
   color: var(--text-muted);
 }
 
-.modal-delete-btn:hover {
+.history-detail-modal__delete-btn:hover {
   border-color: rgba(239, 68, 68, 0.5);
   color: #fecaca;
   background: rgba(127, 29, 29, 0.25);

@@ -1,5 +1,7 @@
 import { useCallback, useEffect } from 'react';
-import './OptionCompareModal.css';
+import { Button } from '../../../shared/components/atoms/Button/Button';
+import { cn } from '../../../shared/utils/cn';
+import styles from './OptionCompareModal.module.css';
 import { ALL_PICKER_FIELDS, OPTION_PLACEHOLDER_IMAGE } from '../../../core/catalog';
 import {
   getOptionPromptText,
@@ -149,102 +151,56 @@ export function OptionCompareModal({
       kicker={kicker}
       title={option.label}
       closeLabel="Fechar comparação"
-      cardClassName="preset-modal-card"
-      headerActions={
-        <div className="modal-nav-group" role="group" aria-label="Navegar entre opções">
-          <button
-            type="button"
-            className="modal-nav-btn"
-            aria-label="Preview anterior"
-            title="Anterior (←)"
-            onClick={goPrev}
+      nav={{
+        ariaLabel: 'Navegar entre opções',
+        prevLabel: 'Preview anterior',
+        nextLabel: 'Próximo preview',
+        countText: `${currentIndex + 1} / ${field.options.length}`,
+        onPrev: goPrev,
+        onNext: goNext,
+      }}
+      footer={<span className={styles['option-compare__tagline']}>{description}</span>}
+      footerActions={
+        <Button
+          variant="primary"
+          onClick={() => {
+            onSelect(target.key, target.value);
+            onClose();
+          }}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <polyline points="15 18 9 12 15 6" />
-            </svg>
-          </button>
-          <span className="modal-nav-count">
-            {currentIndex + 1} / {field.options.length}
-          </span>
-          <button
-            type="button"
-            className="modal-nav-btn"
-            aria-label="Próximo preview"
-            title="Próximo (→)"
-            onClick={goNext}
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
-          </button>
-        </div>
-      }
-      footer={
-        <>
-          <span className="preset-modal-tagline">{description}</span>
-          <div className="modal-actions">
-            <button
-              type="button"
-              className="copy-btn modal-copy-btn"
-              onClick={() => {
-                onSelect(target.key, target.value);
-                onClose();
-              }}
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-              <span>Selecionar Item</span>
-            </button>
-          </div>
-        </>
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+          <span>Selecionar Item</span>
+        </Button>
       }
     >
-      <div className={`option-compare-grid${isSinglePreview ? ' is-single' : ''}`}>
+      <div
+        className={cn(
+          styles['option-compare__grid'],
+          isSinglePreview && styles['option-compare__grid--single']
+        )}
+      >
         {!isSinglePreview ? (
-          <figure className="option-compare-pane">
-            <ZoomableSurface
-              src="./base.jpeg"
-              alt="Imagem base de referência"
-              wrapClassName="option-compare-img-wrap"
-              imgClassName="option-compare-img"
-              panZoom={panZoom}
-            />
-            <figcaption className="option-compare-caption">Base Original</figcaption>
+          <figure className={styles['option-compare__pane']}>
+            <ZoomableSurface src="./base.jpeg" alt="Imagem base de referência" panZoom={panZoom} />
+            <figcaption className={styles['option-compare__caption']}>Base Original</figcaption>
           </figure>
         ) : null}
 
-        <figure className="option-compare-pane">
+        <figure className={styles['option-compare__pane']}>
           <ZoomableSurface
             src={option.imageUrl ?? OPTION_PLACEHOLDER_IMAGE}
             fallbackSrc={OPTION_PLACEHOLDER_IMAGE}
             alt={`Pré-visualização: ${option.label}`}
-            wrapClassName="option-compare-img-wrap"
-            imgClassName="option-compare-img"
             panZoom={panZoom}
           >
             <ZoomControls
@@ -256,7 +212,14 @@ export function OptionCompareModal({
               onReset={panZoom.reset}
             />
           </ZoomableSurface>
-          <figcaption className="option-compare-caption is-accent">{option.label}</figcaption>
+          <figcaption
+            className={cn(
+              styles['option-compare__caption'],
+              styles['option-compare__caption--accent']
+            )}
+          >
+            {option.label}
+          </figcaption>
         </figure>
       </div>
     </Modal>

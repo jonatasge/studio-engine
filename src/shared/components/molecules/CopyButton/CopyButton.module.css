@@ -38,22 +38,41 @@
   transform: scale(0.985);
 }
 
-.copy-btn.is-copied {
+.copy-btn--copied {
   background: rgba(212, 175, 55, 0.16);
   border-color: var(--amber-lux);
   color: var(--amber-light);
   box-shadow: none;
 }
 
-.copy-btn svg {
+.copy-btn__icon {
   width: 16px;
   height: 16px;
   flex-shrink: 0;
 }
 
-.copy-btn.is-compact {
+.copy-btn--sm {
+  min-height: 32px;
+  padding: 0.36rem 0.72rem;
+  font-size: 0.72rem;
+  gap: 0.35rem;
+}
+
+.copy-btn--sm .copy-btn__icon {
+  width: 13px;
+  height: 13px;
+}
+
+.copy-btn--compact {
+  min-height: 0;
   padding: 0.3rem 0.65rem;
   font-size: 0.72rem;
+}
+
+.copy-btn--modal {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0.48rem 0.95rem;
 }
 
 @media (max-width: 560px) {

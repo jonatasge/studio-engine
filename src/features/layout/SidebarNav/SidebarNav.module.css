@@ -1,4 +1,4 @@
-.flow-sidebar {
+.sidebar-nav {
   height: 100%;
   min-height: 0;
   overflow-y: auto;
@@ -12,7 +12,7 @@
   gap: 0.22rem;
 }
 
-.picker-sidebar-group {
+.sidebar-nav__group {
   font-family: var(--font-mono);
   font-size: 0.62rem;
   letter-spacing: 0.08em;
@@ -21,7 +21,7 @@
   padding: 0.45rem 0.5rem 0.2rem;
 }
 
-.picker-field-btn {
+.sidebar-nav__link {
   width: 100%;
   appearance: none;
   text-decoration: none;
@@ -39,37 +39,37 @@
   cursor: pointer;
 }
 
-.picker-field-label {
+.sidebar-nav__label {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   min-width: 0;
 }
 
-.picker-field-icon {
+.sidebar-nav__link svg {
   width: 14px;
   height: 14px;
   flex-shrink: 0;
   opacity: 0.8;
 }
 
-.picker-field-btn:hover {
+.sidebar-nav__link:hover {
   background: rgba(255, 255, 255, 0.05);
   color: var(--text-primary);
 }
 
-.picker-field-btn.is-active {
+.sidebar-nav__link--active {
   background: rgba(212, 175, 55, 0.14);
   border-color: rgba(212, 175, 55, 0.5);
   color: var(--amber-light);
   font-weight: 600;
 }
 
-.picker-field-btn.is-muted {
+.sidebar-nav__link--muted {
   opacity: 0.55;
 }
 
-.picker-field-dot {
+.sidebar-nav__dot {
   width: 7px;
   height: 7px;
   border-radius: 999px;
@@ -77,17 +77,12 @@
   flex-shrink: 0;
 }
 
-.model-type-switch {
+.sidebar-nav__model-switch {
   margin: 0.25rem 0 0.5rem;
-  width: 100%;
-}
-
-.model-type-switch .lang-btn {
-  flex: 1;
 }
 
 @media (max-width: 1020px) {
-  .flow-sidebar {
+  .sidebar-nav {
     position: fixed;
     left: 0;
     top: 0;
@@ -102,7 +97,7 @@
     transition: transform 0.22s ease;
   }
 
-  .flow-sidebar.is-open {
+  .sidebar-nav--open {
     transform: translateX(0);
   }
 }

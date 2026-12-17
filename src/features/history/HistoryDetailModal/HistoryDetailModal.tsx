@@ -2,7 +2,7 @@ import type { HistoryEntry } from '../../../types/prompt';
 import { Button } from '../../../shared/components/atoms/Button/Button';
 import { CopyButton } from '../../../shared/components/molecules/CopyButton/CopyButton';
 import { Modal } from '../../../shared/components/organisms/Modal/Modal';
-import './HistoryDetailModal.css';
+import styles from './HistoryDetailModal.module.css';
 
 function formatTimestamp(iso: string): string {
   const date = new Date(iso);
@@ -50,64 +50,60 @@ export function HistoryDetailModal({
         </>
       }
       footer={
+        <span className={styles['history-detail-modal__stats']}>
+          {words} palavras · {entry.prompt.length} caracteres
+        </span>
+      }
+      footerActions={
         <>
-          <span className="modal-stats">
-            {words} palavras · {entry.prompt.length} caracteres
-          </span>
-          <div className="modal-actions">
-            <Button
-              className="modal-delete-btn"
-              onClick={() => {
-                onDelete(entry.id);
-                onClose();
-              }}
+          <Button
+            className={styles['history-detail-modal__delete-btn']}
+            onClick={() => {
+              onDelete(entry.id);
+              onClose();
+            }}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
             >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <polyline points="3 6 5 6 21 6" />
-                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
-              </svg>
-              <span>Remover</span>
-            </Button>
-            <Button
-              onClick={() => {
-                onLoad(entry);
-                onClose();
-              }}
+              <polyline points="3 6 5 6 21 6" />
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+            </svg>
+            <span>Remover</span>
+          </Button>
+          <Button
+            onClick={() => {
+              onLoad(entry);
+              onClose();
+            }}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
             >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-                <path d="M3 3v5h5" />
-              </svg>
-              <span>Reutilizar</span>
-            </Button>
-            <CopyButton
-              copied={copied}
-              className="copy-btn modal-copy-btn"
-              onClick={() => onCopy(entry)}
-            />
-          </div>
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+            <span>Reutilizar</span>
+          </Button>
+          <CopyButton size="modal" copied={copied} onClick={() => onCopy(entry)} />
         </>
       }
     >
-      <div className="modal-summary">{entry.summary}</div>
-      <div className="modal-prompt-box">{entry.prompt}</div>
+      <div className={styles['history-detail-modal__summary']}>{entry.summary}</div>
+      <div className={styles['history-detail-modal__prompt-box']}>{entry.prompt}</div>
     </Modal>
   );
 }

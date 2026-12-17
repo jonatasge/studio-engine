@@ -1,5 +1,6 @@
 import { OPTION_PLACEHOLDER_IMAGE } from '../../../../core/catalog';
-import './MiniOptionCard.css';
+import { cn } from '../../../utils/cn';
+import styles from './MiniOptionCard.module.css';
 
 interface MiniOptionCardProps {
   label: string;
@@ -22,13 +23,15 @@ export function MiniOptionCard({
 }: MiniOptionCardProps) {
   return (
     <div
-      className={`mini-option-card${isConflict ? ' is-conflict' : ''}`}
+      className={cn(styles['mini-option-card'], isConflict && styles['mini-option-card--conflict'])}
       title={title}
+      data-testid="mini-option-card"
+      data-conflict={isConflict ? 'true' : 'false'}
       onClick={onSelect}
     >
-      <div className="mini-option-thumb-wrap">
+      <div className={styles['mini-option-card__thumb-wrap']}>
         <img
-          className="mini-option-thumb"
+          className={styles['mini-option-card__thumb']}
           src={imageUrl}
           alt=""
           onError={(event) => {
@@ -39,7 +42,7 @@ export function MiniOptionCard({
         />
         <button
           type="button"
-          className="mini-option-remove"
+          className={styles['mini-option-card__remove']}
           aria-label={removeLabel}
           onClick={(event) => {
             event.stopPropagation();
@@ -49,8 +52,8 @@ export function MiniOptionCard({
           ×
         </button>
       </div>
-      <div className="mini-option-body">
-        <span className="mini-option-name">
+      <div className={styles['mini-option-card__body']}>
+        <span className={styles['mini-option-card__name']}>
           {isConflict ? '⚠ ' : ''}
           {label}
         </span>

@@ -18,7 +18,7 @@ export function OptionGrid({
   onZoom,
 }: OptionGridProps) {
   return (
-    <CardGrid disabled={disabled} className="option-cards-grid">
+    <CardGrid disabled={disabled} data-testid="option-cards-grid">
       {options.map((opt) => (
         <OptionCard
           key={opt.id}

@@ -1,10 +1,10 @@
-.chips-wrap {
+.chip-group {
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem;
 }
 
-.chip {
+.chip-group__chip {
   appearance: none;
   background: rgba(10, 10, 10, 0.75);
   border: 1px solid var(--border);
@@ -21,24 +21,24 @@
     transform 0.12s ease;
 }
 
-.chip:hover {
+.chip-group__chip:hover {
   border-color: rgba(212, 175, 55, 0.5);
   background: var(--surface-raised);
   color: #ffffff;
 }
 
-.chip:active {
+.chip-group__chip:active {
   transform: scale(0.98);
 }
 
-.chip.is-active {
+.chip-group__chip--active {
   background-color: rgba(212, 175, 55, 0.14);
   border-color: var(--amber-lux);
   color: var(--amber-light);
   font-weight: 600;
 }
 
-.chip.has-icon {
+.chip-group__chip--with-icon {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;

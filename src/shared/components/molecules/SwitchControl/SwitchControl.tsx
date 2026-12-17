@@ -1,5 +1,5 @@
-import '../../molecules/SegmentedSwitch/SegmentedSwitch.css';
-import './SwitchControl.css';
+import { cn } from '../../../utils/cn';
+import styles from './SwitchControl.module.css';
 
 interface SwitchControlProps {
   checked: boolean;
@@ -14,13 +14,25 @@ export function SwitchControl({ checked, label, onChange }: SwitchControlProps) 
       role="switch"
       aria-checked={checked}
       aria-label={label}
-      className="lang-switch anti-ai-switch"
+      className={styles['switch-control']}
       onClick={() => onChange(!checked)}
     >
-      <span className={`lang-btn${checked ? ' is-label' : ' is-thumb-off'}`}>
+      <span
+        className={cn(
+          styles['switch-control__segment'],
+          checked
+            ? styles['switch-control__segment--label']
+            : styles['switch-control__segment--off']
+        )}
+      >
         {checked ? 'ON' : ''}
       </span>
-      <span className={`lang-btn${checked ? ' is-thumb-on' : ' is-label'}`}>
+      <span
+        className={cn(
+          styles['switch-control__segment'],
+          checked ? styles['switch-control__segment--on'] : styles['switch-control__segment--label']
+        )}
+      >
         {checked ? '' : 'OFF'}
       </span>
     </button>

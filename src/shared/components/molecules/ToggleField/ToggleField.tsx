@@ -1,6 +1,7 @@
 import { FieldTitle } from '../../atoms/FieldTitle/FieldTitle';
 import { SwitchControl } from '../../molecules/SwitchControl/SwitchControl';
-import './ToggleField.css';
+import { cn } from '../../../utils/cn';
+import styles from './ToggleField.module.css';
 
 interface ToggleFieldProps {
   title: string;
@@ -15,13 +16,13 @@ export function ToggleField({
   description,
   checked,
   onChange,
-  className = '',
+  className,
 }: ToggleFieldProps) {
   return (
-    <div className={`toggle-field${className ? ` ${className}` : ''}`}>
+    <div className={cn(styles['toggle-field'], className)}>
       <div>
         <FieldTitle>{title}</FieldTitle>
-        <p className="toggle-field-desc">{description}</p>
+        <p className={styles['toggle-field__desc']}>{description}</p>
       </div>
       <SwitchControl checked={checked} label={title} onChange={onChange} />
     </div>

@@ -1,21 +1,20 @@
-.product-mode-box {
+.product-panel__mode-box {
   margin-bottom: 1.25rem;
 }
 
-.product-fields-group {
+.product-panel__fields-group {
   display: flex;
   flex-direction: column;
   gap: 1.1rem;
   transition: opacity 0.16s ease;
 }
 
-.product-fields-group.is-disabled {
+.product-panel__fields-group--disabled {
   opacity: 0.42;
   pointer-events: none;
 }
 
-/* Reference Checkboxes */
-.refs-grid {
+.product-panel__refs-grid {
   display: flex;
   flex-wrap: wrap;
   gap: 0.48rem;

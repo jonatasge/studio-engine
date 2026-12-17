@@ -1,5 +1,5 @@
 import type { ReactNode, RefObject } from 'react';
-import './FlowWorkspace.css';
+import styles from './FlowWorkspace.module.css';
 
 interface FlowWorkspaceProps {
   sidebar: ReactNode;
@@ -10,9 +10,14 @@ interface FlowWorkspaceProps {
 
 export function FlowWorkspace({ sidebar, aside, centerRef, children }: FlowWorkspaceProps) {
   return (
-    <main className="flow-workspace">
+    <main className={styles['flow-workspace']}>
       {sidebar}
-      <section ref={centerRef} className="flow-center" aria-label="Opções do item selecionado">
+      <section
+        ref={centerRef}
+        className={styles['flow-workspace__center']}
+        aria-label="Opções do item selecionado"
+        data-testid="flow-center"
+      >
         {children}
       </section>
       {aside}

@@ -1,4 +1,5 @@
-import './MobileDrawerBackdrop.css';
+import { cn } from '../../../shared/utils/cn';
+import styles from './MobileDrawerBackdrop.module.css';
 
 interface MobileDrawerBackdropProps {
   open: boolean;
@@ -8,8 +9,12 @@ interface MobileDrawerBackdropProps {
 export function MobileDrawerBackdrop({ open, onClose }: MobileDrawerBackdropProps) {
   return (
     <div
-      className={`mobile-drawer-backdrop${open ? ' is-open' : ''}`}
+      className={cn(
+        styles['mobile-drawer-backdrop'],
+        open && styles['mobile-drawer-backdrop--open']
+      )}
       aria-hidden={!open}
+      data-testid="mobile-drawer-backdrop"
       onClick={onClose}
     />
   );

@@ -41,7 +41,7 @@ test.describe('Preview, Histórico, Persistência & Mobile', () => {
     await expect(page.getByText('Últimos 10 Prompts')).toBeVisible();
 
     // Abre modal de detalhes do item mais antigo (Marca Alpha)
-    await page.locator('.history-item', { hasText: 'Marca Alpha' }).click();
+    await page.getByTestId('history-item').filter({ hasText: 'Marca Alpha' }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('heading', { name: 'Marca Alpha' })).toBeVisible();
@@ -55,7 +55,8 @@ test.describe('Preview, Histórico, Persistência & Mobile', () => {
     // Volta ao histórico e remove 1 item
     await page.getByRole('link', { name: /Histórico \(2\)/ }).click();
     await page
-      .locator('.history-item', { hasText: 'Marca Beta' })
+      .getByTestId('history-item')
+      .filter({ hasText: 'Marca Beta' })
       .getByRole('button', { name: 'Remover do histórico' })
       .click();
     await expect(page.getByRole('link', { name: /Histórico \(1\)/ })).toBeVisible();
@@ -75,17 +76,17 @@ test.describe('Preview, Histórico, Persistência & Mobile', () => {
     const menuBtn = page.getByRole('button', { name: 'Abrir menu de categorias' });
     await expect(menuBtn).toBeVisible();
     await menuBtn.click();
-    await expect(page.locator('.flow-sidebar')).toHaveClass(/is-open/);
+    await expect(page.getByTestId('flow-sidebar')).toHaveAttribute('data-open', 'true');
 
     // Navega e fecha drawer automaticamente
     await page.getByRole('link', { name: /Presets de Direção/i }).click();
-    await expect(page.locator('.flow-sidebar')).not.toHaveClass(/is-open/);
+    await expect(page.getByTestId('flow-sidebar')).toHaveAttribute('data-open', 'false');
     await expect(page.getByText('Direções Prontas de Campanha')).toBeVisible();
 
     // Expande e recolhe bottom sheet
     await page.getByRole('button', { name: /Expandir/ }).click();
-    await expect(page.locator('.flow-output')).toHaveClass(/is-expanded/);
+    await expect(page.getByTestId('flow-output')).toHaveAttribute('data-expanded', 'true');
     await page.getByRole('button', { name: /Recolher/ }).click();
-    await expect(page.locator('.flow-output')).not.toHaveClass(/is-expanded/);
+    await expect(page.getByTestId('flow-output')).toHaveAttribute('data-expanded', 'false');
   });
 });

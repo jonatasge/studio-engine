@@ -1,4 +1,46 @@
-.inline-link-btn {
+.button--primary {
+  flex: 0 0 auto;
+  min-height: 40px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: linear-gradient(
+    90deg,
+    var(--amber-lux) 0%,
+    var(--amber-peak) 50%,
+    var(--amber-lux) 100%
+  );
+  color: var(--accent-ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.48rem 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+  box-shadow: 0 10px 25px -5px rgba(212, 175, 55, 0.22);
+  transition:
+    filter 0.16s ease,
+    transform 0.12s ease;
+}
+
+.button--primary svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.button--primary:hover {
+  filter: brightness(1.08);
+}
+
+.button--primary:active {
+  transform: scale(0.985);
+}
+
+.button--link {
   display: inline-flex;
   align-items: center;
   gap: 0.32rem;
@@ -13,17 +55,17 @@
   transition: color 0.15s ease;
 }
 
-.inline-link-btn svg {
+.button--link svg {
   width: 13px;
   height: 13px;
   flex-shrink: 0;
 }
 
-.inline-link-btn:hover {
+.button--link:hover {
   color: var(--amber-light);
 }
 
-.secondary-btn {
+.button--secondary {
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
@@ -46,20 +88,31 @@
     background-color 0.15s ease;
 }
 
-.secondary-btn svg {
+.button--secondary svg {
   width: 14px;
   height: 14px;
   flex-shrink: 0;
 }
 
-.secondary-btn:hover {
+.button--secondary:hover {
   border-color: rgba(212, 175, 55, 0.55);
   color: var(--amber-light);
   background: rgba(212, 175, 55, 0.06);
 }
 
+.button--sm {
+  padding: 0.36rem 0.62rem;
+  font-size: 0.65rem;
+  gap: 0.3rem;
+}
+
+.button--sm svg {
+  width: 12px;
+  height: 12px;
+}
+
 @media (max-width: 560px) {
-  .secondary-btn {
+  .button--secondary {
     flex: 1 1 0;
   }
 }

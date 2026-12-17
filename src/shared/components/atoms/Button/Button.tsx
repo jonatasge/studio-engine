@@ -1,28 +1,36 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
-import './Button.css';
+import { cn } from '../../../utils/cn';
+import styles from './Button.module.css';
 
-type ButtonVariant = 'secondary' | 'link';
+type ButtonVariant = 'secondary' | 'primary' | 'link';
+type ButtonSize = 'md' | 'sm';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
+  size?: ButtonSize;
   children: ReactNode;
 }
 
 const VARIANT_CLASS: Record<ButtonVariant, string> = {
-  secondary: 'secondary-btn',
-  link: 'inline-link-btn',
+  secondary: styles['button--secondary'] ?? '',
+  primary: styles['button--primary'] ?? '',
+  link: styles['button--link'] ?? '',
 };
 
 export function Button({
   variant = 'secondary',
+  size = 'md',
   type = 'button',
-  className = '',
+  className,
   children,
   ...props
 }: ButtonProps) {
-  const baseClass = VARIANT_CLASS[variant];
   return (
-    <button type={type} className={`${baseClass}${className ? ` ${className}` : ''}`} {...props}>
+    <button
+      type={type}
+      className={cn(VARIANT_CLASS[variant], size === 'sm' && styles['button--sm'], className)}
+      {...props}
+    >
       {children}
     </button>
   );

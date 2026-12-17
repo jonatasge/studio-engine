@@ -55,7 +55,7 @@ describe('Studio Engine React UI', () => {
     fireEvent.click(stillCard);
 
     const modelPoseLink = screen.getByRole('link', { name: /^Pose$/i });
-    expect(modelPoseLink.className).toContain('is-muted');
+    expect(modelPoseLink.getAttribute('data-muted')).toBe('true');
   });
 
   it('switches prompt language between PT and EN', () => {

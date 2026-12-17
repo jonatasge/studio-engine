@@ -1,4 +1,5 @@
-import './Checkbox.css';
+import { cn } from '../../../utils/cn';
+import styles from './Checkbox.module.css';
 
 interface CheckboxProps {
   label: string;
@@ -8,25 +9,23 @@ interface CheckboxProps {
   className?: string;
 }
 
-export function Checkbox({
-  label,
-  checked,
-  disabled = false,
-  onChange,
-  className = '',
-}: CheckboxProps) {
-  const classes = [
-    'checkbox-chip',
-    checked ? 'is-checked' : '',
-    disabled ? 'is-disabled' : '',
-    className,
-  ]
-    .filter(Boolean)
-    .join(' ');
-
+export function Checkbox({ label, checked, disabled = false, onChange, className }: CheckboxProps) {
   return (
-    <label className={classes}>
-      <input type="checkbox" checked={checked} disabled={disabled} onChange={onChange} />
+    <label
+      className={cn(
+        styles['checkbox-chip'],
+        checked && styles['checkbox-chip--checked'],
+        disabled && styles['checkbox-chip--disabled'],
+        className
+      )}
+    >
+      <input
+        type="checkbox"
+        className={styles['checkbox-chip__input']}
+        checked={checked}
+        disabled={disabled}
+        onChange={onChange}
+      />
       <span>{label}</span>
     </label>
   );

@@ -9,14 +9,14 @@
   margin-bottom: 0;
 }
 
-.field-label-row {
+.field-group__label-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
 }
 
-.field-hint {
+.field-group__hint {
   font-size: 0.72rem;
   color: var(--text-muted);
 }

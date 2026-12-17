@@ -1,4 +1,5 @@
-import './SegmentedSwitch.css';
+import { cn } from '../../../utils/cn';
+import styles from './SegmentedSwitch.module.css';
 
 interface SwitchOption<T extends string> {
   id: T;
@@ -10,6 +11,7 @@ interface SegmentedSwitchProps<T extends string> {
   value: T;
   onChange: (value: T) => void;
   ariaLabel: string;
+  fullWidth?: boolean;
   className?: string;
 }
 
@@ -18,11 +20,16 @@ export function SegmentedSwitch<T extends string>({
   value,
   onChange,
   ariaLabel,
-  className = '',
+  fullWidth = false,
+  className,
 }: SegmentedSwitchProps<T>) {
   return (
     <div
-      className={`lang-switch${className ? ` ${className}` : ''}`}
+      className={cn(
+        styles['segmented-switch'],
+        fullWidth && styles['segmented-switch--full'],
+        className
+      )}
       role="group"
       aria-label={ariaLabel}
     >
@@ -32,7 +39,10 @@ export function SegmentedSwitch<T extends string>({
           <button
             key={opt.id}
             type="button"
-            className={`lang-btn${active ? ' is-active' : ''}`}
+            className={cn(
+              styles['segmented-switch__btn'],
+              active && styles['segmented-switch__btn--active']
+            )}
             aria-pressed={active}
             onClick={() => onChange(opt.id)}
           >

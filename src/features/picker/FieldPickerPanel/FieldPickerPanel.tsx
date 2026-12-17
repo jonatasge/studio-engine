@@ -25,7 +25,7 @@ export function FieldPickerPanel({
   const items = configs ?? (config ? [config] : []);
 
   return (
-    <Panel>
+    <Panel plain>
       {items.map((item) => (
         <FieldSection
           key={item.key}

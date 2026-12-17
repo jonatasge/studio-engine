@@ -1,10 +1,14 @@
-import './CopyButton.css';
+import { cn } from '../../../utils/cn';
+import styles from './CopyButton.module.css';
+
+type CopyButtonSize = 'md' | 'sm' | 'compact' | 'modal';
 
 interface CopyButtonProps {
   copied: boolean;
   onClick: () => void;
   label?: string;
   copiedLabel?: string;
+  size?: CopyButtonSize;
   className?: string;
 }
 
@@ -13,11 +17,24 @@ export function CopyButton({
   onClick,
   label = 'Copiar Prompt',
   copiedLabel = 'Copiado!',
-  className = 'copy-btn',
+  size = 'md',
+  className,
 }: CopyButtonProps) {
   return (
-    <button type="button" className={`${className}${copied ? ' is-copied' : ''}`} onClick={onClick}>
+    <button
+      type="button"
+      className={cn(
+        styles['copy-btn'],
+        size === 'sm' && styles['copy-btn--sm'],
+        size === 'compact' && styles['copy-btn--compact'],
+        size === 'modal' && styles['copy-btn--modal'],
+        copied && styles['copy-btn--copied'],
+        className
+      )}
+      onClick={onClick}
+    >
       <svg
+        className={styles['copy-btn__icon']}
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"

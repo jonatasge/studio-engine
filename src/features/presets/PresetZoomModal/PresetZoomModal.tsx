@@ -2,8 +2,9 @@ import { useCallback, useEffect } from 'react';
 import { DIRECTION_PRESETS, findPreset } from '../../../core/catalog';
 import { usePanZoom } from '../../../shared/hooks/usePanZoom';
 import type { PresetId } from '../../../types/prompt';
+import { Button } from '../../../shared/components/atoms/Button/Button';
 import { Modal } from '../../../shared/components/organisms/Modal/Modal';
-import './PresetZoomModal.css';
+import styles from './PresetZoomModal.module.css';
 import { ZoomableSurface } from '../../../shared/components/organisms/ZoomableSurface/ZoomableSurface';
 import { ZoomControls } from '../../../shared/components/molecules/ZoomControls/ZoomControls';
 
@@ -60,86 +61,41 @@ export function PresetZoomModal({ presetId, onClose, onApply, onNavigate }: Pres
       kicker={preset.specBadge}
       title={preset.label}
       closeLabel="Fechar visualização"
-      cardClassName="preset-modal-card"
-      headerActions={
-        <div className="modal-nav-group" role="group" aria-label="Navegar entre presets">
-          <button
-            type="button"
-            className="modal-nav-btn"
-            aria-label="Preview anterior"
-            title="Anterior (←)"
-            onClick={goPrev}
+      nav={{
+        ariaLabel: 'Navegar entre presets',
+        prevLabel: 'Preview anterior',
+        nextLabel: 'Próximo preview',
+        countText: `${currentIndex + 1} / ${DIRECTION_PRESETS.length}`,
+        onPrev: goPrev,
+        onNext: goNext,
+      }}
+      footer={<span className={styles['preset-zoom-modal__tagline']}>{preset.tagline}</span>}
+      footerActions={
+        <Button
+          variant="primary"
+          onClick={() => {
+            onApply(preset.id);
+            onClose();
+          }}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
           >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <polyline points="15 18 9 12 15 6" />
-            </svg>
-          </button>
-          <span className="modal-nav-count">
-            {currentIndex + 1} / {DIRECTION_PRESETS.length}
-          </span>
-          <button
-            type="button"
-            className="modal-nav-btn"
-            aria-label="Próximo preview"
-            title="Próximo (→)"
-            onClick={goNext}
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
-          </button>
-        </div>
-      }
-      footer={
-        <>
-          <span className="preset-modal-tagline">{preset.tagline}</span>
-          <div className="modal-actions">
-            <button
-              type="button"
-              className="copy-btn modal-copy-btn"
-              onClick={() => {
-                onApply(preset.id);
-                onClose();
-              }}
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-              <span>Aplicar Direção</span>
-            </button>
-          </div>
-        </>
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+          <span>Aplicar Direção</span>
+        </Button>
       }
     >
       <ZoomableSurface
         src={preset.imageUrl}
         alt={`Referência ampliada: ${preset.label}`}
-        wrapClassName="preset-modal-image-wrap"
-        imgClassName="preset-modal-img"
         panZoom={panZoom}
       >
         <ZoomControls

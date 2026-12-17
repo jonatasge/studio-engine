@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import type { usePanZoom } from '../../../hooks/usePanZoom';
-import './ZoomableSurface.css';
+import { cn } from '../../../utils/cn';
+import styles from './ZoomableSurface.module.css';
 
 type PanZoomController = ReturnType<typeof usePanZoom>;
 
@@ -9,8 +10,8 @@ interface ZoomableSurfaceProps {
   src: string;
   alt: string;
   fallbackSrc?: string;
-  wrapClassName: string;
-  imgClassName: string;
+  className?: string;
+  imgClassName?: string;
   panZoom: PanZoomController;
   children?: ReactNode;
 }
@@ -19,7 +20,7 @@ export function ZoomableSurface({
   src,
   alt,
   fallbackSrc,
-  wrapClassName,
+  className,
   imgClassName,
   panZoom,
   children,
@@ -45,18 +46,17 @@ export function ZoomableSurface({
     imgRef.current?.style.setProperty('--pan-zoom-transform', panZoom.transform);
   }, [panZoom.transform]);
 
-  const stateClass = [
-    wrapClassName,
-    panZoom.isZoomed ? 'is-zoomed' : '',
-    panZoom.isDragging ? 'is-dragging' : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
-
   return (
     <div
       ref={surfaceRef}
-      className={stateClass}
+      className={cn(
+        styles['zoomable-surface'],
+        panZoom.isZoomed && styles['zoomable-surface--zoomed'],
+        panZoom.isDragging && styles['zoomable-surface--dragging'],
+        className
+      )}
+      data-testid="zoomable-surface"
+      data-zoomed={panZoom.isZoomed ? 'true' : 'false'}
       onPointerDown={panZoom.handlePointerDown}
       onPointerMove={panZoom.handlePointerMove}
       onPointerUp={panZoom.handlePointerUp}
@@ -65,7 +65,8 @@ export function ZoomableSurface({
     >
       <img
         ref={imgRef}
-        className={`${imgClassName} zoomable-surface-img`}
+        className={cn(styles['zoomable-surface__img'], imgClassName)}
+        data-testid="zoomable-surface-img"
         src={src}
         alt={alt}
         draggable={false}

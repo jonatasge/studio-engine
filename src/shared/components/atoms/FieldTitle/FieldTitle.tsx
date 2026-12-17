@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import './FieldTitle.css';
+import { cn } from '../../../utils/cn';
+import styles from './FieldTitle.module.css';
 
 interface FieldTitleProps {
   children: ReactNode;
@@ -7,8 +8,8 @@ interface FieldTitleProps {
   className?: string;
 }
 
-export function FieldTitle({ children, htmlFor, className = '' }: FieldTitleProps) {
-  const classes = ['field-title', className].filter(Boolean).join(' ');
+export function FieldTitle({ children, htmlFor, className }: FieldTitleProps) {
+  const classes = cn(styles['field-title'], className);
 
   if (htmlFor) {
     return (
