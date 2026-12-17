@@ -63,7 +63,7 @@ export function ProductPanel({
           <div>
             <div className="anti-ai-title">
               <span>Incluir Produto no Prompt</span>
-              <span className="anti-ai-tag">{state.includeProduct ? 'COM PRODUTO' : 'IMAGEM BASE'}</span>
+              <span className="anti-ai-tag">{state.includeProduct ? 'ATIVA' : 'INATIVA'}</span>
             </div>
             <p className="anti-ai-desc">
               Desative para gerar apenas uma imagem base da pessoa/cenário sem produto, ideal para

@@ -67,7 +67,7 @@ test.describe('Produto, Referências & Presets', () => {
     await expect(preview).toContainText('[PRODUTO]');
 
     await page.getByText('Incluir Produto no Prompt').click();
-    await expect(page.getByText('IMAGEM BASE', { exact: true })).toBeVisible();
+    await expect(page.locator('.anti-ai-tag').nth(1)).toHaveText('INATIVA');
     await expect(page.locator('.product-fields-group')).toHaveClass(/is-disabled/);
     await expect(preview).not.toContainText('[TRAVA DE FIDELIDADE 100%]');
     await expect(preview).not.toContainText('[PRODUTO]');
