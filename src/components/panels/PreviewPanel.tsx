@@ -18,6 +18,8 @@ interface PreviewPanelProps {
   onCopyPrompt: (prompt: string) => void;
   onSaveHistory: () => void;
   onResetAll: () => void;
+  onRandomizeDirection: () => void;
+  onRandomizeModel: () => void;
 }
 
 function renderHighlightedPrompt(prompt: string) {
@@ -45,6 +47,8 @@ export function PreviewPanel({
   onCopyPrompt,
   onSaveHistory,
   onResetAll,
+  onRandomizeDirection,
+  onRandomizeModel,
 }: PreviewPanelProps) {
   const prompt = useMemo(() => buildPrompt(state), [state]);
   const { warnings, conflictingFields } = useMemo(
@@ -206,6 +210,25 @@ export function PreviewPanel({
           <span>
             {refsCount} {refsCount === 1 ? 'referência travada' : 'referências travadas'}
           </span>
+        </div>
+
+        <div className="output-randomize-bar">
+          <button
+            type="button"
+            className="randomize-btn"
+            title="Sortear direção"
+            onClick={onRandomizeDirection}
+          >
+            <span>🎲 Direção</span>
+          </button>
+          <button
+            type="button"
+            className="randomize-btn"
+            title="Sortear modelo"
+            onClick={onRandomizeModel}
+          >
+            <span>🎲 Modelo</span>
+          </button>
         </div>
 
         <div className="action-bar">

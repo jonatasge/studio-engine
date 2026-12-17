@@ -11,8 +11,6 @@ interface SidebarNavProps {
   historyCount: number;
   mobileOpen: boolean;
   onNavigate?: () => void;
-  onRandomizeDirection: () => void;
-  onRandomizeModel: () => void;
 }
 
 function renderNavIcon(id: NavSectionId): ReactNode {
@@ -162,8 +160,6 @@ export function SidebarNav({
   historyCount,
   mobileOpen,
   onNavigate,
-  onRandomizeDirection,
-  onRandomizeModel,
 }: SidebarNavProps) {
   const directionFields = PICKER_FIELDS.filter((f) => f.section === 'direction');
   const modelFields = PICKER_FIELDS.filter((f) => f.section === 'model');
@@ -195,25 +191,6 @@ export function SidebarNav({
       className={`flow-sidebar${mobileOpen ? ' is-open' : ''}`}
       aria-label="Navegação de categorias"
     >
-      <div className="flow-sidebar-actions">
-        <button
-          type="button"
-          className="randomize-btn"
-          title="Sortear direção"
-          onClick={onRandomizeDirection}
-        >
-          <span>🎲 Direção</span>
-        </button>
-        <button
-          type="button"
-          className="randomize-btn"
-          title="Sortear modelo"
-          onClick={onRandomizeModel}
-        >
-          <span>🎲 Modelo</span>
-        </button>
-      </div>
-
       <nav>
         <div className="picker-sidebar-group">Início</div>
         {renderNavLink('produto', 'Ajustes', state.productDescription.trim().length > 0)}

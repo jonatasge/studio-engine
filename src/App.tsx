@@ -155,8 +155,6 @@ export function App() {
           historyCount={history.length}
           mobileOpen={mobileMenuOpen}
           onNavigate={() => setMobileMenuOpen(false)}
-          onRandomizeDirection={handleRandomizeDirection}
-          onRandomizeModel={handleRandomizeModel}
         />
 
         <section
@@ -236,6 +234,8 @@ export function App() {
           onCopyPrompt={handleCopyMainPrompt}
           onSaveHistory={handleSaveHistory}
           onResetAll={resetAll}
+          onRandomizeDirection={handleRandomizeDirection}
+          onRandomizeModel={handleRandomizeModel}
         />
       </main>
 

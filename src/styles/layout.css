@@ -95,24 +95,17 @@
   gap: 0.22rem;
 }
 
-.flow-sidebar-actions {
+.output-randomize-bar {
+  flex-shrink: 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.4rem;
-  padding: 0 0.25rem 0.65rem;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 0.4rem;
+  gap: 0.48rem;
 }
 
-.flow-sidebar-actions .randomize-btn,
-.flow-sidebar-actions .secondary-btn {
-  padding: 0.45rem 0.55rem;
-  font-size: 0.72rem;
+.output-randomize-bar .randomize-btn {
   justify-content: center;
-}
-
-.flow-sidebar-clear {
-  grid-column: 1 / -1;
+  padding: 0.48rem 0.65rem;
+  font-size: 0.72rem;
 }
 
 .flow-center {
