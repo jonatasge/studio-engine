@@ -51,15 +51,15 @@ test.describe('Produto, Referências & Presets', () => {
 
   test('alterna Trava Anti-IA entre ON e OFF', async ({ page }) => {
     const preview = page.getByLabel('Preview do prompt gerado');
-    const toggleGroup = page.getByRole('group', { name: 'Trava Anti-IA' });
-    const onBtn = toggleGroup.getByRole('button', { name: 'ON', exact: true });
-    const offBtn = toggleGroup.getByRole('button', { name: 'OFF', exact: true });
+    const toggle = page.getByRole('switch', { name: 'Trava Anti-IA' });
 
-    await expect(onBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(toggle).toHaveAttribute('aria-checked', 'true');
+    await expect(toggle).toContainText('ON');
     await expect(preview).toContainText('[TRAVA ANTI-IA]');
 
-    await offBtn.click();
-    await expect(offBtn).toHaveAttribute('aria-pressed', 'true');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-checked', 'false');
+    await expect(toggle).toContainText('OFF');
     await expect(preview).not.toContainText('[TRAVA ANTI-IA]');
   });
 

@@ -594,13 +594,31 @@
 /* Anti-AI Lock Bar */
 .anti-ai-row {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem;
 }
 
-.anti-ai-row .lang-switch {
+.anti-ai-switch {
   flex-shrink: 0;
+  cursor: pointer;
+}
+
+.anti-ai-switch .lang-btn {
+  min-width: 2.35rem;
+  text-align: center;
+}
+
+.anti-ai-switch .lang-btn.is-label {
+  color: var(--text-secondary);
+}
+
+.anti-ai-switch .lang-btn.is-thumb-on {
+  background: var(--amber-lux);
+}
+
+.anti-ai-switch .lang-btn.is-thumb-off {
+  background: var(--border-strong);
 }
 
 .anti-ai-box {

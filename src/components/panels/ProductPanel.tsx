@@ -44,24 +44,21 @@ export function ProductPanel({
               grão orgânico.
             </p>
           </div>
-          <div className="lang-switch" role="group" aria-label="Trava Anti-IA">
-            <button
-              type="button"
-              className={`lang-btn${state.antiAiLock ? ' is-active' : ''}`}
-              aria-pressed={state.antiAiLock}
-              onClick={() => onToggleAntiAi(true)}
-            >
-              ON
-            </button>
-            <button
-              type="button"
-              className={`lang-btn${!state.antiAiLock ? ' is-active' : ''}`}
-              aria-pressed={!state.antiAiLock}
-              onClick={() => onToggleAntiAi(false)}
-            >
-              OFF
-            </button>
-          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={state.antiAiLock}
+            aria-label="Trava Anti-IA"
+            className="lang-switch anti-ai-switch"
+            onClick={() => onToggleAntiAi(!state.antiAiLock)}
+          >
+            <span className={`lang-btn${state.antiAiLock ? ' is-label' : ' is-thumb-off'}`}>
+              {state.antiAiLock ? 'ON' : ''}
+            </span>
+            <span className={`lang-btn${state.antiAiLock ? ' is-thumb-on' : ' is-label'}`}>
+              {state.antiAiLock ? '' : 'OFF'}
+            </span>
+          </button>
         </div>
       </section>
 
