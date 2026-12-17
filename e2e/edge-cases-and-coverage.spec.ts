@@ -210,6 +210,41 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
     await expect(page.getByText('Trava Estrutural de Fidelidade 100%')).toBeVisible();
   });
 
+  test('navega entre previews (anterior/próximo e setas do teclado) nos modais de opção e preset', async ({
+    page,
+  }) => {
+    // Modal de opção (Formato)
+    await page.getByRole('link', { name: 'Formato', exact: true }).click();
+    await page.locator('.option-zoom-btn').first().click();
+
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    const firstTitle = await dialog.locator('.modal-title').textContent();
+    await expect(dialog.locator('.modal-nav-count')).toContainText(/^1 \/ /);
+
+    await dialog.getByRole('button', { name: 'Próximo preview' }).click();
+    const secondTitle = await dialog.locator('.modal-title').textContent();
+    expect(secondTitle).not.toBe(firstTitle);
+    await expect(dialog.locator('.modal-nav-count')).toContainText(/^2 \/ /);
+
+    await page.keyboard.press('ArrowLeft');
+    await expect(dialog.locator('.modal-title')).toHaveText(firstTitle!);
+
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+
+    // Modal de preset
+    await page.getByRole('link', { name: 'Presets de Direção' }).click();
+    await page.locator('.preset-zoom-btn').first().click();
+    await expect(dialog).toBeVisible();
+    const firstPreset = await dialog.locator('.modal-title').textContent();
+    await page.keyboard.press('ArrowRight');
+    const secondPreset = await dialog.locator('.modal-title').textContent();
+    expect(secondPreset).not.toBe(firstPreset);
+    await dialog.getByRole('button', { name: 'Preview anterior' }).click();
+    await expect(dialog.locator('.modal-title')).toHaveText(firstPreset!);
+  });
+
   test('mobile: fechar drawer pelo backdrop e copiar pelo botão do bottom sheet', async ({
     page,
   }) => {

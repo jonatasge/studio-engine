@@ -250,6 +250,7 @@ export function App() {
         presetId={presetModalId}
         onClose={() => setPresetModalId(null)}
         onApply={handleApplyPreset}
+        onNavigate={setPresetModalId}
       />
 
       <OptionCompareModal
@@ -257,6 +258,7 @@ export function App() {
         state={state}
         onClose={() => setOptionModal(null)}
         onSelect={selectOption}
+        onNavigate={setOptionModal}
       />
     </>
   );

@@ -9,6 +9,7 @@ interface ModalProps {
   meta?: ReactNode;
   closeLabel?: string;
   cardClassName?: string;
+  headerActions?: ReactNode;
   footer?: ReactNode;
   children: ReactNode;
 }
@@ -21,6 +22,7 @@ export function Modal({
   meta,
   closeLabel = 'Fechar modal',
   cardClassName = '',
+  headerActions,
   footer,
   children,
 }: ModalProps) {
@@ -65,25 +67,28 @@ export function Modal({
             </h3>
             {meta ? <div className="modal-meta">{meta}</div> : null}
           </div>
-          <button
-            type="button"
-            className="modal-close-btn"
-            aria-label={closeLabel}
-            onClick={onClose}
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
+          <div className="modal-header-actions">
+            {headerActions}
+            <button
+              type="button"
+              className="modal-close-btn"
+              aria-label={closeLabel}
+              onClick={onClose}
             >
-              <path d="M18 6 6 18" />
-              <path d="m6 6 12 12" />
-            </svg>
-          </button>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </button>
+          </div>
         </div>
 
         <div className="modal-body">{children}</div>

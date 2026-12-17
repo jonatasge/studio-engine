@@ -72,6 +72,54 @@
   color: var(--amber-light);
 }
 
+.modal-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-shrink: 0;
+}
+
+.modal-nav-group {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.modal-nav-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.modal-nav-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.modal-nav-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--amber-light);
+}
+
+.modal-nav-count {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  padding: 0 0.55rem;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  user-select: none;
+}
+
 .modal-body {
   flex: 1 1 auto;
   min-height: 0;
