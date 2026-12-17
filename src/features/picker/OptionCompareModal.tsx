@@ -7,7 +7,7 @@ import {
   resolveFormatPrompt,
   resolveFramingPrompt,
 } from '../../core/prompt-builder';
-import { usePanZoom } from '../../hooks/usePanZoom';
+import { usePanZoom } from '../../shared/hooks/usePanZoom';
 import type {
   AngleHorizontalId,
   AngleRollId,
@@ -18,9 +18,9 @@ import type {
   FramingCompositionId,
   PromptDirectorState,
 } from '../../types/prompt';
-import { Modal } from '../common/Modal';
-import { ZoomableSurface } from '../common/ZoomableSurface';
-import { ZoomControls } from '../common/ZoomControls';
+import { Modal } from '../../shared/components/Modal';
+import { ZoomableSurface } from '../../shared/components/ZoomableSurface';
+import { ZoomControls } from '../../shared/components/ZoomControls';
 
 interface OptionCompareModalProps {
   target: { key: CustomFieldKey; value: string } | null;

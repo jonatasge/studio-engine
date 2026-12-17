@@ -126,13 +126,13 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
     await expect(levelBtn).toHaveText('225%');
 
     // Arraste (pan) altera translate da imagem
-    const beforeTransform = await img.evaluate((el) => el.style.transform);
+    const beforeTransform = await img.evaluate((el) => window.getComputedStyle(el).transform);
     await page.mouse.down();
     await page.mouse.move(box!.x + box!.width / 2 + 40, box!.y + box!.height / 2 + 25, {
       steps: 5,
     });
     await page.mouse.up();
-    const afterTransform = await img.evaluate((el) => el.style.transform);
+    const afterTransform = await img.evaluate((el) => window.getComputedStyle(el).transform);
     expect(afterTransform).not.toBe(beforeTransform);
 
     // Botão 100% reseta zoom e pan

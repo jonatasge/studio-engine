@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
-import './styles/main.css';
+import './shared/styles/main.css';
 import { App } from './App';
 
 const appRoot = document.getElementById('app');

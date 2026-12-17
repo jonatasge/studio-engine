@@ -1,6 +1,6 @@
 import { DIRECTION_PRESETS, findPreset } from '../../core/catalog';
 import type { PresetId } from '../../types/prompt';
-import { CardGrid } from '../common/CardGrid';
+import { CardGrid } from '../../shared/components/CardGrid';
 
 interface PresetsPanelProps {
   activePreset: PresetId | null;

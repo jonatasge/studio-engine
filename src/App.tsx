@@ -3,20 +3,20 @@ import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-
 import { ALL_PICKER_FIELDS, SIDEBAR_PICKER_GROUPS } from './core/catalog';
 import type { NavSectionId } from './core/catalog';
 import { LEGACY_ROUTE_REDIRECTS, NAV_ROUTES, getRouteForNav } from './core/routes';
-import { useClipboard } from './hooks/useClipboard';
-import { useHistory } from './hooks/useHistory';
-import { usePromptDirector } from './hooks/usePromptDirector';
+import { useClipboard } from './shared/hooks/useClipboard';
+import { useHistory } from './features/history/useHistory';
+import { usePromptDirector } from './features/director/usePromptDirector';
 import type { CustomFieldKey, HistoryEntry, PresetId } from './types/prompt';
-import { AppHeader } from './components/layout/AppHeader';
-import { SidebarNav } from './components/layout/SidebarNav';
-import { FieldPickerPanel } from './components/panels/FieldPickerPanel';
-import { HistoryPanel } from './components/panels/HistoryPanel';
-import { PresetsPanel } from './components/panels/PresetsPanel';
-import { PreviewPanel } from './components/panels/PreviewPanel';
-import { ProductPanel } from './components/panels/ProductPanel';
-import { HistoryDetailModal } from './components/modals/HistoryDetailModal';
-import { OptionCompareModal } from './components/modals/OptionCompareModal';
-import { PresetZoomModal } from './components/modals/PresetZoomModal';
+import { AppHeader } from './features/layout/AppHeader';
+import { SidebarNav } from './features/layout/SidebarNav';
+import { FieldPickerPanel } from './features/picker/FieldPickerPanel';
+import { HistoryPanel } from './features/history/HistoryPanel';
+import { PresetsPanel } from './features/presets/PresetsPanel';
+import { PreviewPanel } from './features/preview/PreviewPanel';
+import { ProductPanel } from './features/settings/ProductPanel';
+import { HistoryDetailModal } from './features/history/HistoryDetailModal';
+import { OptionCompareModal } from './features/picker/OptionCompareModal';
+import { PresetZoomModal } from './features/presets/PresetZoomModal';
 
 export function App() {
   const navigate = useNavigate();

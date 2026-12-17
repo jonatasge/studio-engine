@@ -11,52 +11,10 @@ import type {
   PromptDirectorState,
   ReferenceTypeId,
 } from '../../types/prompt';
-import { TrashIcon } from '../common/ActionIcons';
-import { ChipGroup } from '../common/ChipGroup';
-import { SwitchControl } from '../common/SwitchControl';
-
-function renderAspectIcon(ratio: OutputAspectRatioId) {
-  let shape;
-  switch (ratio) {
-    case '1:1':
-      shape = <rect x="5" y="5" width="14" height="14" rx="2" />;
-      break;
-    case '4:5':
-      shape = <rect x="6" y="4" width="12" height="16" rx="2" />;
-      break;
-    case '3:4':
-      shape = <rect x="6.5" y="3.5" width="11" height="17" rx="2" />;
-      break;
-    case '9:16':
-      shape = <rect x="7.5" y="2.5" width="9" height="19" rx="2" />;
-      break;
-    case '16:9':
-      shape = <rect x="2.5" y="7" width="19" height="10" rx="2" />;
-      break;
-    case '3:2':
-      shape = <rect x="3.5" y="6" width="17" height="12" rx="2" />;
-      break;
-    default:
-      shape = <rect x="4" y="4" width="16" height="16" rx="2" strokeDasharray="3 2" />;
-      break;
-  }
-
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {shape}
-    </svg>
-  );
-}
+import { TrashIcon } from '../../shared/components/TrashIcon';
+import { ChipGroup } from '../../shared/components/ChipGroup';
+import { SwitchControl } from '../../shared/components/SwitchControl';
+import { AspectRatioIcon } from './AspectRatioIcon';
 
 interface ProductPanelProps {
   state: PromptDirectorState;
@@ -134,19 +92,20 @@ export function ProductPanel({
           />
         </div>
 
-        <div className="field-group" style={{ marginTop: '1rem' }}>
+        <div className="field-group">
           <span className="field-label">Formato da Imagem de Saída</span>
           <ChipGroup
             options={OUTPUT_ASPECT_RATIOS}
             selectedValue={state.outputAspectRatio}
             onSelect={onAspectRatioChange}
             ariaLabel="Formato da Imagem de Saída"
-            renderIcon={renderAspectIcon}
+            renderIcon={(ratio) => <AspectRatioIcon ratio={ratio} />}
           />
         </div>
       </section>
 
-      <div className="panel-header">
+      <section className="panel-section">
+        <div className="panel-header">
         <div>
           <span className="panel-kicker">Marca &amp; Produto</span>
           <h2 className="panel-title">Especificações</h2>
@@ -263,6 +222,7 @@ export function ProductPanel({
         </div>
       </div>
       </div>
+      </section>
     </article>
   );
 }

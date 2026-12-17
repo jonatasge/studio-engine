@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
-import type { usePanZoom } from '../../hooks/usePanZoom';
+import type { usePanZoom } from '../hooks/usePanZoom';
+import './ZoomableSurface.css';
 
 type PanZoomController = ReturnType<typeof usePanZoom>;
 
@@ -24,6 +25,7 @@ export function ZoomableSurface({
   children,
 }: ZoomableSurfaceProps) {
   const surfaceRef = useRef<HTMLDivElement | null>(null);
+  const imgRef = useRef<HTMLImageElement | null>(null);
 
   useEffect(() => {
     const el = surfaceRef.current;
@@ -38,6 +40,10 @@ export function ZoomableSurface({
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
   }, [panZoom]);
+
+  useEffect(() => {
+    imgRef.current?.style.setProperty('--pan-zoom-transform', panZoom.transform);
+  }, [panZoom.transform]);
 
   const stateClass = [
     wrapClassName,
@@ -58,11 +64,11 @@ export function ZoomableSurface({
       onClick={() => panZoom.handleSurfaceClick(surfaceRef.current)}
     >
       <img
-        className={imgClassName}
+        ref={imgRef}
+        className={`${imgClassName} zoomable-surface-img`}
         src={src}
         alt={alt}
         draggable={false}
-        style={{ transform: panZoom.transform }}
         onError={(event) => {
           if (fallbackSrc && event.currentTarget.src !== fallbackSrc) {
             event.currentTarget.src = fallbackSrc;

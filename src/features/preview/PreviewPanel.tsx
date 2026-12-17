@@ -1,10 +1,12 @@
 import { Fragment, useMemo } from 'react';
 import { ALL_PICKER_FIELDS, OPTION_PLACEHOLDER_IMAGE } from '../../core/catalog';
 import { buildPrompt, detectCombinationConflicts } from '../../core/prompt-builder';
-import { isFieldSelected } from '../../hooks/usePromptDirector';
+import { isFieldSelected } from '../director/usePromptDirector';
 import type { CustomFieldKey, PromptDirectorState, PromptLanguage } from '../../types/prompt';
-import { SaveIcon, TrashIcon } from '../common/ActionIcons';
-import { CopyButton } from '../common/CopyButton';
+import { CopyButton } from '../../shared/components/CopyButton';
+import { SaveIcon } from '../../shared/components/SaveIcon';
+import { TrashIcon } from '../../shared/components/TrashIcon';
+import './PreviewPanel.css';
 
 interface PreviewPanelProps {
   state: PromptDirectorState;
@@ -82,8 +84,7 @@ export function PreviewPanel({
         <div className="sheet-handle-actions">
           <button
             type="button"
-            className="copy-btn"
-            style={{ padding: '0.3rem 0.65rem', fontSize: '0.72rem' }}
+            className="copy-btn is-compact"
             onClick={() => onCopyPrompt(prompt)}
           >
             {copied ? 'Copiado!' : 'Copiar'}
@@ -157,7 +158,7 @@ export function PreviewPanel({
       </div>
 
       <div className="flow-output-body">
-        <div className="panel-header" style={{ marginBottom: 0 }}>
+        <div className="panel-header is-flush">
           <div>
             <span className="panel-kicker">Saída em Tempo Real</span>
             <h2 className="panel-title">Prompt Gerado</h2>

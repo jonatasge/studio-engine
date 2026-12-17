@@ -4,8 +4,8 @@ import {
   deleteHistoryEntry,
   loadHistory,
   recordPromptInHistory,
-} from '../services/storage';
-import type { HistoryEntry, PromptDirectorState } from '../types/prompt';
+} from '../../services/storage';
+import type { HistoryEntry, PromptDirectorState } from '../../types/prompt';
 
 export function useHistory() {
   const [history, setHistory] = useState<HistoryEntry[]>(() => loadHistory());

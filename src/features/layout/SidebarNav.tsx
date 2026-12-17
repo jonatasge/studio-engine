@@ -3,8 +3,9 @@ import { NavLink } from 'react-router-dom';
 import { SIDEBAR_PICKER_GROUPS } from '../../core/catalog';
 import type { NavSectionId } from '../../core/catalog';
 import { getRouteForNav } from '../../core/routes';
-import { isFieldSelected, isPickerFieldDisabled } from '../../hooks/usePromptDirector';
+import { isFieldSelected, isPickerFieldDisabled } from '../director/usePromptDirector';
 import type { ModelSubjectType, PromptDirectorState } from '../../types/prompt';
+import './SidebarNav.css';
 
 interface SidebarNavProps {
   state: PromptDirectorState;
@@ -212,16 +213,10 @@ export function SidebarNav({
         )}
 
         <div className="picker-sidebar-group">Aparência do Modelo</div>
-        <div
-          className="lang-switch"
-          role="group"
-          aria-label="Tipo de modelo"
-          style={{ margin: '0.25rem 0 0.5rem', width: '100%' }}
-        >
+        <div className="lang-switch model-type-switch" role="group" aria-label="Tipo de modelo">
           <button
             type="button"
             className={`lang-btn${state.modelSubjectType === 'pessoa' ? ' is-active' : ''}`}
-            style={{ flex: 1 }}
             onClick={() => onModelSubjectTypeChange('pessoa')}
           >
             Pessoa
@@ -229,7 +224,6 @@ export function SidebarNav({
           <button
             type="button"
             className={`lang-btn${state.modelSubjectType === 'animal' ? ' is-active' : ''}`}
-            style={{ flex: 1 }}
             onClick={() => onModelSubjectTypeChange('animal')}
           >
             Animal

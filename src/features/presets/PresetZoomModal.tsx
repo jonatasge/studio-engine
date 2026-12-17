@@ -1,10 +1,10 @@
 import { useCallback, useEffect } from 'react';
 import { DIRECTION_PRESETS, findPreset } from '../../core/catalog';
-import { usePanZoom } from '../../hooks/usePanZoom';
+import { usePanZoom } from '../../shared/hooks/usePanZoom';
 import type { PresetId } from '../../types/prompt';
-import { Modal } from '../common/Modal';
-import { ZoomableSurface } from '../common/ZoomableSurface';
-import { ZoomControls } from '../common/ZoomControls';
+import { Modal } from '../../shared/components/Modal';
+import { ZoomableSurface } from '../../shared/components/ZoomableSurface';
+import { ZoomControls } from '../../shared/components/ZoomControls';
 
 interface PresetZoomModalProps {
   presetId: PresetId | null;

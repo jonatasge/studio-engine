@@ -1,13 +1,12 @@
 import { useEffect, useRef } from 'react';
 import type { PickerFieldConfig } from '../../core/catalog';
-import { isFieldSelected, isPickerFieldDisabled } from '../../hooks/usePromptDirector';
+import { OptionGrid } from '../../shared/components/OptionGrid';
+import { TrashIcon } from '../../shared/components/TrashIcon';
 import type { CustomFieldKey, PromptDirectorState } from '../../types/prompt';
-import { TrashIcon } from '../common/ActionIcons';
-import { OptionGrid } from '../common/OptionGrid';
+import { isFieldSelected, isPickerFieldDisabled } from '../director/usePromptDirector';
 
-interface FieldPickerPanelProps {
-  config?: PickerFieldConfig;
-  configs?: readonly PickerFieldConfig[];
+interface FieldSectionProps {
+  config: PickerFieldConfig;
   state: PromptDirectorState;
   onSelectOption: (key: CustomFieldKey, value: string) => void;
   onClearField: (key: CustomFieldKey) => void;
@@ -16,10 +15,16 @@ interface FieldPickerPanelProps {
 }
 
 function getFieldNote(config: PickerFieldConfig, state: PromptDirectorState): string {
-  if (state.mode === 'still' && (config.key === 'attitude' || config.section === 'model' || config.section === 'animal')) {
+  if (
+    state.mode === 'still' &&
+    (config.key === 'attitude' || config.section === 'model' || config.section === 'animal')
+  ) {
     return 'Desativado no modo Still / Produto Isolado';
   }
-  if (state.references.includes('modelo-cenario') && (config.section === 'model' || config.section === 'animal')) {
+  if (
+    state.references.includes('modelo-cenario') &&
+    (config.section === 'model' || config.section === 'animal')
+  ) {
     return 'Desativado porque "Ref. de Modelo / Cenário" está marcado';
   }
   if (state.modelSubjectType === 'animal' && config.key.startsWith('model')) {
@@ -37,21 +42,14 @@ function getFieldNote(config: PickerFieldConfig, state: PromptDirectorState): st
   return '';
 }
 
-function FieldSection({
+export function FieldSection({
   config,
   state,
   onSelectOption,
   onClearField,
   onCustomChange,
   onZoomOption,
-}: {
-  config: PickerFieldConfig;
-  state: PromptDirectorState;
-  onSelectOption: (key: CustomFieldKey, value: string) => void;
-  onClearField: (key: CustomFieldKey) => void;
-  onCustomChange: (key: CustomFieldKey, value: string) => void;
-  onZoomOption: (key: CustomFieldKey, value: string) => void;
-}) {
+}: FieldSectionProps) {
   const customInputRef = useRef<HTMLInputElement | null>(null);
   const disabled = isPickerFieldDisabled(state, config.key);
   const selected = isFieldSelected(state, config.key);
@@ -67,7 +65,7 @@ function FieldSection({
   }, [showCustom, config.key]);
 
   return (
-    <div className="picker-field-block">
+    <section className="panel-section">
       <div className="panel-header">
         <div>
           <span className="panel-kicker">
@@ -118,39 +116,6 @@ function FieldSection({
           />
         </div>
       ) : null}
-    </div>
-  );
-}
-
-export function FieldPickerPanel({
-  config,
-  configs,
-  state,
-  onSelectOption,
-  onClearField,
-  onCustomChange,
-  onZoomOption,
-}: FieldPickerPanelProps) {
-  const items = configs ?? (config ? [config] : []);
-
-  return (
-    <article className="panel">
-      {items.map((item, idx) => (
-        <div
-          key={item.key}
-          className={idx > 0 ? 'panel-section' : undefined}
-          style={idx > 0 ? { marginTop: '1.5rem', paddingTop: '1.5rem', borderTop: '1px solid var(--border-subtle, rgba(255,255,255,0.08))' } : undefined}
-        >
-          <FieldSection
-            config={item}
-            state={state}
-            onSelectOption={onSelectOption}
-            onClearField={onClearField}
-            onCustomChange={onCustomChange}
-            onZoomOption={onZoomOption}
-          />
-        </div>
-      ))}
-    </article>
+    </section>
   );
 }

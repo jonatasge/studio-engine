@@ -1,0 +1,8 @@
+.model-type-switch {
+  margin: 0.25rem 0 0.5rem;
+  width: 100%;
+}
+
+.model-type-switch .lang-btn {
+  flex: 1;
+}

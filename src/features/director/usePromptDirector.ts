@@ -4,12 +4,12 @@ import {
   MAX_REFERENCES,
   detectMatchingPreset,
   findPreset,
-} from '../core/catalog';
+} from '../../core/catalog';
 import {
   randomizeBoldDirection,
   randomizeModelAppearance,
-} from '../core/randomizer';
-import { loadDraftState, saveDraftState } from '../services/storage';
+} from '../../core/randomizer';
+import { loadDraftState, saveDraftState } from '../../services/storage';
 import type {
   CustomFieldKey,
   ModelSubjectType,
@@ -20,7 +20,7 @@ import type {
   PromptLanguage,
   ReferenceTypeId,
   TargetModelId,
-} from '../types/prompt';
+} from '../../types/prompt';
 
 export function isPickerFieldDisabled(state: PromptDirectorState, key: CustomFieldKey): boolean {
   const isModelKey = key.startsWith('model') || key.startsWith('animal');

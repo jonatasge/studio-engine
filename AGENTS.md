@@ -28,12 +28,18 @@ Aplicação React + TypeScript para construção, sorteio coerente e histórico 
 - **`src/core/randomizer.ts`** — Sorteio de direção e aparência (`randomizeBoldDirection`, `randomizeModelAppearance`) sem gerar combinações contraditórias.
 - **`src/core/routes.ts`** — Mapeamento de rotas em inglês (`NAV_ROUTES`) e redirecionamentos legados (`LEGACY_ROUTE_REDIRECTS`).
 - **`src/services/storage.ts`** — Persistência defensiva em `localStorage` (rascunho e histórico com fallback seguro).
-- **`src/hooks/`** — Gerenciamento de estado e efeitos (`usePromptDirector.ts`, `useHistory.ts`, `useClipboard.ts`).
-- **`src/components/`** — UI modular:
-  - `common/` — componentes reutilizáveis (`ChipGroup`, `SwitchControl`, `OptionCard`, `OptionGrid`, `ActionIcons`, `ZoomableSurface`).
-  - `layout/` — `AppHeader`, `SidebarNav`.
-  - `panels/` — `ProductPanel` (Ajustes), `PresetsPanel`, `HistoryPanel`, `FieldPickerPanel`, `PreviewPanel`.
-  - `modals/` — `OptionCompareModal`, `PresetZoomModal`, `HistoryDetailModal`.
+- **`src/shared/`** — Primitivas reutilizáveis globais:
+  - `components/` — 1 componente por arquivo (`ChipGroup`, `SwitchControl`, `OptionCard`, `OptionGrid`, `CardGrid`, `CopyButton`, `Modal`, `ZoomableSurface`, `ZoomControls`, `TrashIcon`, `SaveIcon`) com CSS colocalizado quando necessário.
+  - `hooks/` — `useClipboard.ts`, `usePanZoom.ts`.
+  - `styles/` — `tokens.css`, `layout.css`, `panels.css`, `modals.css`, `main.css`.
+- **`src/features/`** — Feature modules organizados por contexto (`.tsx`, `.css` e hooks específicos juntos):
+  - `layout/` (`AppHeader`, `SidebarNav` + `SidebarNav.css`)
+  - `settings/` (`ProductPanel`, `AspectRatioIcon`)
+  - `presets/` (`PresetsPanel`, `PresetZoomModal`)
+  - `history/` (`HistoryPanel`, `HistoryDetailModal`, `useHistory`)
+  - `picker/` (`FieldPickerPanel`, `FieldSection`, `OptionCompareModal`)
+  - `preview/` (`PreviewPanel` + `PreviewPanel.css`)
+  - `director/` (`usePromptDirector`)
 
 ---
 
@@ -49,7 +55,9 @@ Aplicação React + TypeScript para construção, sorteio coerente e histórico 
 - O randomizer deve sempre produzir estados com `detectCombinationConflicts(state).warnings.length === 0` (garantido por fuzzing em `tests/compatibility.test.ts`).
 
 ### UI, Componentização & CSS
-- **Reutilize componentes comuns:** use `ChipGroup` (aceita `renderIcon` opcional), `SwitchControl`, `OptionGrid` e os ícones SVG de `ActionIcons.tsx` em vez de criar marcações duplicadas.
+- **Reutilize componentes comuns & 1 componente por arquivo:** use `ChipGroup`, `SwitchControl`, `OptionGrid`, `TrashIcon` e `SaveIcon` em `src/shared/components/`. Mantenha estritamente **1 componente React por arquivo `.tsx`**.
+- **Sem estilos inline:** nunca use `style={{ ... }}` em JSX/TSX; todo estilo deve viver em arquivos `.css` (colocalizados na pasta da feature ou em `src/shared/styles/`).
+- **Seções padronizadas:** em páginas com múltiplos blocos, use `<section className="panel-section">` de forma uniforme.
 - **Painéis multi-campo:** `FieldPickerPanel` suporta múltiplos `configs` na mesma rota (usado em `/angle`, `/model-profile` e `/hair`).
 - **Opção `Outro`:** ao digitar ou apagar o texto personalizado de `Outro`, `explicitOutros` deve preservar a chave para não desselecionar a opção automaticamente.
 - **CSS:** mantenha tokens/variáveis existentes (`--max-page-width: 1640px`, etc.) e layout responsivo com flexbox sem larguras fixas quebrando linhas parciais de cards.
@@ -66,4 +74,4 @@ Antes de considerar qualquer tarefa concluída (e antes de commitar):
 - **Mensagens de commit:** utilize Conventional Commits sempre em **inglês** no formato `<type>: <descrição curta em inglês>` (ex.: `feat: add output aspect ratio selector`, `fix: preserve Outro selection when input is cleared`, `refactor: group angle and hair routes`, `docs: update AGENTS.md`).
 - **Nomes de branches:** sempre em **inglês**, utilizando o padrão `<type>/<english-kebab-case-slug>` (ex.: `feat/animal-model-mode`, `fix/outro-clear-bug`, `refactor/grouped-navigation`, `chore/cleanup-obsolete-docs`).
 - Nunca commite se `typecheck`, `test` ou `build` estiverem falhando.
-- **Commit e push por mudança de contexto:** sempre que o usuário mudar de contexto/assunto entre pedidos (por exemplo, estava pedindo ajustes visuais em uma tela e passa a pedir uma nova funcionalidade ou alteração em outra área), finalize e valide as alterações do contexto anterior e faça `commit` + `push` antes de iniciar o novo contexto.
+- **Commit e push apenas na mudança de contexto (com confirmação):** não faça commit a cada pequeno ajuste dentro do mesmo assunto. Quando o usuário mudar de contexto/assunto entre pedidos (por exemplo, estava pedindo ajustes visuais em uma tela e passa a pedir uma nova funcionalidade em outra área), finalize e valide as alterações do contexto anterior e **peça confirmação ao usuário antes de executar `commit` e `push`**, a menos que ele já tenha pedido explicitamente para commitar.

@@ -1,0 +1,3 @@
+.zoomable-surface-img {
+  transform: var(--pan-zoom-transform, none);
+}
