@@ -14,6 +14,7 @@ import {
   MODEL_HAIR_CUT_OPTIONS,
   MODEL_HAIR_LENGTH_OPTIONS,
   MODEL_OUTFIT_STYLE_OPTIONS,
+  MODEL_POSE_OPTIONS,
   MODEL_SEX_OPTIONS,
   SCENARIO_OPTIONS,
   detectMatchingPreset,
@@ -35,6 +36,7 @@ import type {
   ModelHairCutId,
   ModelHairLengthId,
   ModelOutfitStyleId,
+  ModelPoseId,
   ModelSexId,
   PromptDirectorState,
   ScenarioId,
@@ -197,6 +199,11 @@ export function randomizeModelAppearance(
     current.modelOutfitStyle,
     rng
   );
+  const modelPose: ModelPoseId = pickConcrete(
+    MODEL_POSE_OPTIONS,
+    current.modelPose,
+    rng
+  );
 
   return {
     ...current,
@@ -206,5 +213,6 @@ export function randomizeModelAppearance(
     modelHairCut,
     modelHairLength,
     modelOutfitStyle,
+    modelPose,
   };
 }

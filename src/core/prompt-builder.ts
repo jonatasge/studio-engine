@@ -19,6 +19,7 @@ import {
   MODEL_HAIR_CUT_OPTIONS,
   MODEL_HAIR_LENGTH_OPTIONS,
   MODEL_OUTFIT_STYLE_OPTIONS,
+  MODEL_POSE_OPTIONS,
   MODEL_SEX_OPTIONS,
   MODE_OPTIONS,
   PRODUCT_CATEGORIES,
@@ -444,6 +445,7 @@ function resolveModelAppearanceLine(
     pick('modelEthnicity', MODEL_ETHNICITY_OPTIONS, state.modelEthnicity),
     hairParts.length > 0 ? hairParts.join(', ') : '',
     pick('modelOutfitStyle', MODEL_OUTFIT_STYLE_OPTIONS, state.modelOutfitStyle),
+    pick('modelPose', MODEL_POSE_OPTIONS, state.modelPose),
   ].filter(Boolean);
 
   if (parts.length === 0) return null;

@@ -16,6 +16,7 @@ import {
   MODEL_HAIR_CUT_OPTIONS,
   MODEL_HAIR_LENGTH_OPTIONS,
   MODEL_OUTFIT_STYLE_OPTIONS,
+  MODEL_POSE_OPTIONS,
   MODEL_SEX_OPTIONS,
   MODE_OPTIONS,
   OPTION_PLACEHOLDER_IMAGE,
@@ -64,6 +65,7 @@ import type {
   ModelHairCutId,
   ModelHairLengthId,
   ModelOutfitStyleId,
+  ModelPoseId,
   ModelSexId,
   PresetId,
   ProductCategoryId,
@@ -611,6 +613,13 @@ export class StudioEngineApp {
                 <span class="field-label">Estilo da Roupa</span>
                 <div class="option-cards-grid">
                   ${this.renderOptionCardsHtml('modelOutfitStyle', MODEL_OUTFIT_STYLE_OPTIONS)}
+                </div>
+              </div>
+
+              <div class="selector-block">
+                <span class="field-label">Pose</span>
+                <div class="option-cards-grid">
+                  ${this.renderOptionCardsHtml('modelPose', MODEL_POSE_OPTIONS)}
                 </div>
               </div>
             </div>
@@ -1432,6 +1441,7 @@ export class StudioEngineApp {
       modelHairCut: { label: 'Cabelo — Corte', list: MODEL_HAIR_CUT_OPTIONS },
       modelHairLength: { label: 'Cabelo — Comprimento', list: MODEL_HAIR_LENGTH_OPTIONS },
       modelOutfitStyle: { label: 'Estilo da Roupa', list: MODEL_OUTFIT_STYLE_OPTIONS },
+      modelPose: { label: 'Pose', list: MODEL_POSE_OPTIONS },
     };
     const entry = map[group];
     if (!entry) return null;
@@ -1716,6 +1726,11 @@ export class StudioEngineApp {
         this.state.modelOutfitStyle =
           this.state.modelOutfitStyle === value ? 'livre' : (value as ModelOutfitStyleId);
         break;
+      case 'modelPose':
+        if (this.isStep4Disabled()) return;
+        this.state.modelPose =
+          this.state.modelPose === value ? 'livre' : (value as ModelPoseId);
+        break;
       default:
         return;
     }
@@ -1802,6 +1817,7 @@ export class StudioEngineApp {
       modelHairCut: this.state.modelHairCut,
       modelHairLength: this.state.modelHairLength,
       modelOutfitStyle: this.state.modelOutfitStyle,
+      modelPose: this.state.modelPose,
     };
 
     this.root.querySelectorAll<HTMLElement>('[data-group][data-value]').forEach((el) => {

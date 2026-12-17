@@ -291,12 +291,14 @@ describe('prompt-builder', () => {
       modelHairCut: 'cacheado-crespo',
       modelHairLength: 'medio',
       modelOutfitStyle: 'alfaiataria-minimal',
+      modelPose: 'encostado-parede',
     };
 
     const withAppearance = buildPrompt(customModelState);
     expect(withAppearance).toContain('Modelo: modelo feminina, etnia negra');
     expect(withAppearance).toContain('cabelo preto, cachos/crespo volumoso natural, comprimento médio');
     expect(withAppearance).toContain('vestindo alfaiataria minimalista');
+    expect(withAppearance).toContain('encostado lateralmente ou de costas na parede');
 
     const withModelRef = buildPrompt({
       ...customModelState,

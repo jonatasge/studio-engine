@@ -37,6 +37,14 @@ export type LightingId =
   | 'chiaroscuro-lateral'
   | 'estudio-negative-fill'
   | 'contraluz-dramatica'
+  | 'rembrandt'
+  | 'butterfly'
+  | 'loop'
+  | 'clamshell'
+  | 'luz-suave-difusa'
+  | 'low-key'
+  | 'high-key'
+  | 'luz-cruzada-dual'
   | 'outro';
 
 export type LensId =
@@ -148,6 +156,7 @@ export type ModelOutfitStyleId =
   | 'esportivo-tecnico'
   | 'minimalismo-chic-old-money'
   | 'moda-praia'
+  | 'resort-verao-tropical'
   | 'monocromatico-texturizado'
   | 'roupa-de-gala'
   | 'sport-chic'
@@ -155,7 +164,57 @@ export type ModelOutfitStyleId =
   | 'tenis-padel'
   | 'urbano-despojado'
   | 'vestido-de-verao'
+  | 'vestido-curto-de-verao'
+  | 'vestido-curto-backless-fit-flare'
+  | 'vestido-curto-backless-fit-flare-babados-plissados'
+  | 'vestido-longo-basque-waist'
+  | 'vestido-mid-camponesa-ombro-a-ombro-manga-bufante'
   | 'workwear-casual-escritorio'
+  | 'outro';
+
+export type ModelPoseId =
+  | 'livre'
+  | 'em-pe-reto'
+  | 'maos-bolsos'
+  | 'bracos-cruzados'
+  | 'encostado-parede'
+  | 'apoiado-corrimao'
+  | 'uma-perna-frente'
+  | 'mao-quadril'
+  | 'ajustando-manga-relogio'
+  | 'maos-juntas'
+  | 'maos-atras-costas'
+  | 'base-larga'
+  | 'bracos-cima'
+  | 'caminhando-frente'
+  | 'caminhando-lado'
+  | 'girando'
+  | 'salto-acao'
+  | 'sentado-cadeira'
+  | 'sentado-inclinado-frente'
+  | 'sentado-reclinado'
+  | 'sentado-perna-cruzada'
+  | 'sentado-de-lado'
+  | 'sentado-escada'
+  | 'sentado-chao-joelho'
+  | 'sentado-chao-pernas-cruzadas'
+  | 'sentado-chao-pernas-estendidas'
+  | 'ajoelhado'
+  | 'agachado'
+  | 'deitado-costas'
+  | 'deitado-brucos'
+  | 'apoiado-mesa'
+  | 'olhando-sobre-ombro'
+  | 'olhando-lado'
+  | 'olhando-baixo'
+  | 'olhando-cima'
+  | 'mao-queixo'
+  | 'mao-cabelo'
+  | 'ajustando-oculos'
+  | 'mao-rosto'
+  | 'cabeca-inclinada'
+  | 'mao-para-camera'
+  | 'sorriso-espontaneo'
   | 'outro';
 
 export type CustomFieldKey =
@@ -176,7 +235,8 @@ export type CustomFieldKey =
   | 'modelHairColor'
   | 'modelHairCut'
   | 'modelHairLength'
-  | 'modelOutfitStyle';
+  | 'modelOutfitStyle'
+  | 'modelPose';
 
 export type PresetId =
   | 'paparazzi-noturno'
@@ -250,6 +310,7 @@ export interface PromptDirectorState {
   modelHairCut: ModelHairCutId;
   modelHairLength: ModelHairLengthId;
   modelOutfitStyle: ModelOutfitStyleId;
+  modelPose: ModelPoseId;
   customValues: Partial<Record<CustomFieldKey, string>>;
   antiAiLock: boolean;
   language: PromptLanguage;

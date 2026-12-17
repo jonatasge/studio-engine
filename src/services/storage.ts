@@ -16,6 +16,7 @@ import {
   MODEL_HAIR_CUT_OPTIONS,
   MODEL_HAIR_LENGTH_OPTIONS,
   MODEL_OUTFIT_STYLE_OPTIONS,
+  MODEL_POSE_OPTIONS,
   MODEL_SEX_OPTIONS,
   MODE_OPTIONS,
   PRODUCT_CATEGORIES,
@@ -182,6 +183,10 @@ export function sanitizeState(raw: unknown): PromptDirectorState {
     modelOutfitStyle: isValidId(MODEL_OUTFIT_STYLE_OPTIONS, candidate.modelOutfitStyle)
       ? candidate.modelOutfitStyle
       : DEFAULT_STATE.modelOutfitStyle,
+    modelPose:
+      candidate.modelPose === 'livre' || isValidId(MODEL_POSE_OPTIONS, candidate.modelPose)
+        ? candidate.modelPose
+        : DEFAULT_STATE.modelPose,
     customValues,
     antiAiLock:
       typeof candidate.antiAiLock === 'boolean'

@@ -88,6 +88,8 @@ describe('randomizeBoldDirection', () => {
     expect(rolled.modelHairCut).not.toBe('livre');
     expect(rolled.modelHairLength).not.toBe('livre');
     expect(rolled.modelOutfitStyle).not.toBe('livre');
+    expect(rolled.modelPose).not.toBe('livre');
+    expect(rolled.modelPose).not.toBe('outro');
     if (rolled.modelHairCut === 'raspado-buzz') {
       expect(rolled.modelHairLength).toBe('curto');
     }
