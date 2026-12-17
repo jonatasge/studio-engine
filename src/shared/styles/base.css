@@ -65,9 +65,7 @@
 }
 
 .panel-section + .panel-section {
-  margin-top: 1.75rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--border);
+  margin-top: 3.75rem;
 }
 
 .panel-header {

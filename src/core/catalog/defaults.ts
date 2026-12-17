@@ -1,7 +1,7 @@
 import type { CatalogOption, OutputAspectRatioId, PromptDirectorState } from '../../types/prompt';
 
 export const OUTPUT_ASPECT_RATIOS: readonly CatalogOption<OutputAspectRatioId>[] = [
-  { id: 'livre', label: 'Livre (Padrão)' },
+  { id: 'livre', label: 'Livre' },
   { id: '1:1', label: '1:1 Quadrado' },
   { id: '4:5', label: '4:5 Retrato' },
   { id: '3:4', label: '3:4 Editorial' },

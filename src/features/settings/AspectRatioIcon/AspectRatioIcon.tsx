@@ -26,7 +26,7 @@ export function AspectRatioIcon({ ratio }: AspectRatioIconProps) {
       shape = <rect x="3.5" y="6" width="17" height="12" rx="2" />;
       break;
     default:
-      shape = <rect x="4" y="4" width="16" height="16" rx="2" strokeDasharray="3 2" />;
+      shape = <rect x="5" y="5" width="14" height="14" rx="10" />;
       break;
   }
 
