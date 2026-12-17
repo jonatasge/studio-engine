@@ -25,14 +25,14 @@ export function ProductPanel({
 
   return (
     <article className="panel">
-      <div className="panel-header">
-        <div>
-          <span className="panel-kicker">Preferências &amp; Personalização</span>
-          <h2 className="panel-title">Especificações do Produto</h2>
+      <section className="panel-section">
+        <div className="panel-header">
+          <div>
+            <span className="panel-kicker">Preferências &amp; Personalização</span>
+            <h2 className="panel-title">Diretrizes de Realismo</h2>
+          </div>
         </div>
-      </div>
 
-      <div className="product-mode-box">
         <label className={`anti-ai-toggle${state.antiAiLock ? ' is-active' : ''}`}>
           <input
             type="checkbox"
@@ -51,6 +51,13 @@ export function ProductPanel({
             </p>
           </div>
         </label>
+      </section>
+
+      <div className="panel-header">
+        <div>
+          <span className="panel-kicker">Produto &amp; Marca</span>
+          <h2 className="panel-title">Especificações do Produto</h2>
+        </div>
       </div>
 
       <div className="product-mode-box">

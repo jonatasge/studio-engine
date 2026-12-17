@@ -457,6 +457,12 @@
   gap: 0.58rem;
 }
 
+.panel-section {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.35rem;
+  border-bottom: 1px solid var(--border);
+}
+
 .product-mode-box {
   margin-bottom: 1.25rem;
 }
