@@ -23,7 +23,7 @@ export function ProductPanel({
     <article className="panel">
       <div className="panel-header">
         <div>
-          <span className="panel-kicker">01 // Bloco de Produto &amp; Marca</span>
+          <span className="panel-kicker">Bloco de Produto &amp; Marca</span>
           <h2 className="panel-title">Trava Estrutural de Fidelidade 100%</h2>
         </div>
         <span className="panel-badge">Lock Permanente</span>

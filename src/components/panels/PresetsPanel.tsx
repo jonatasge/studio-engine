@@ -19,7 +19,7 @@ export function PresetsPanel({
     <article className="panel">
       <div className="panel-header">
         <div>
-          <span className="panel-kicker">02 // Presets de Direção</span>
+          <span className="panel-kicker">Presets de Direção</span>
           <h2 className="panel-title">Direções Prontas de Campanha</h2>
         </div>
         <span className={`panel-badge${currentPreset ? ' is-amber' : ''}`}>
