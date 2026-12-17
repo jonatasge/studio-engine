@@ -1,4 +1,4 @@
-import { PRODUCT_CATEGORIES, REFERENCE_TYPES } from '../../core/catalog';
+import { MAX_REFERENCES, PRODUCT_CATEGORIES, REFERENCE_TYPES } from '../../core/catalog';
 import type { ProductCategoryId, PromptDirectorState, ReferenceTypeId } from '../../types/prompt';
 import { ChipGroup } from '../common/ChipGroup';
 
@@ -23,24 +23,23 @@ export function ProductPanel({
     <article className="panel">
       <div className="panel-header">
         <div>
-          <span className="panel-kicker">Bloco de Produto &amp; Marca</span>
-          <h2 className="panel-title">Trava Estrutural de Fidelidade 100%</h2>
+          <span className="panel-kicker">Produto &amp; Marca</span>
+          <h2 className="panel-title">Especificações do Produto</h2>
         </div>
-        <span className="panel-badge">Lock Permanente</span>
       </div>
 
       <div className="field-group">
         <div className="field-label-row">
           <label className="field-label" htmlFor="brand-input">
-            Marca / Estética (Opcional)
+            Marca (Opcional)
           </label>
-          <span className="field-hint">Ex: Acne Studios, Rimowa, Estética Brutalista</span>
+          <span className="field-hint">Ex: Nike, Rimowa, Acne Studios</span>
         </div>
         <input
           id="brand-input"
           type="text"
           className="text-input"
-          placeholder="Nome da marca ou universo estético..."
+          placeholder="Nome da marca..."
           autoComplete="off"
           value={state.brandName}
           onChange={(e) => onBrandChange(e.target.value)}
@@ -92,17 +91,26 @@ export function ProductPanel({
 
       <div className="field-group">
         <div className="field-label-row">
-          <span className="field-label">Referências Anexadas no Chat</span>
-          <span className="field-hint">O prompt ignora fundo/luz originais</span>
+          <span className="field-label">
+            Referências Anexadas no Chat ({state.references.length}/{MAX_REFERENCES})
+          </span>
+          <span className="field-hint">
+            Máx. {MAX_REFERENCES} imagens para maior precisão · ignora fundo/luz originais
+          </span>
         </div>
         <div className="refs-grid">
           {REFERENCE_TYPES.map((ref) => {
             const checked = state.references.includes(ref.id);
+            const limitReached = !checked && state.references.length >= MAX_REFERENCES;
             return (
-              <label key={ref.id} className={`ref-check${checked ? ' is-checked' : ''}`}>
+              <label
+                key={ref.id}
+                className={`ref-check${checked ? ' is-checked' : ''}${limitReached ? ' is-disabled' : ''}`}
+              >
                 <input
                   type="checkbox"
                   checked={checked}
+                  disabled={limitReached}
                   onChange={() => onToggleReference(ref.id)}
                 />
                 <span>{ref.label}</span>

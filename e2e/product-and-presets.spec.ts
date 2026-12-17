@@ -26,16 +26,25 @@ test.describe('Produto, Referências & Presets', () => {
     await expect(preview).not.toContainText('Relógio cronógrafo em aço escovado');
   });
 
-  test('alterna referências anexadas e atualiza contador e prompt', async ({ page }) => {
+  test('alterna referências anexadas, respeita limite máximo de 3 e atualiza prompt', async ({
+    page,
+  }) => {
     const preview = page.getByLabel('Preview do prompt gerado');
-    await expect(page.getByText('2 referências travadas')).toBeVisible();
+    // Padrão: apenas Logo marcado
+    await expect(page.getByText('1 referência travada')).toBeVisible();
+    await expect(page.getByLabel('Logo')).toBeChecked();
 
+    await page.getByLabel('Frente').check();
     await page.getByLabel('Macro / Detalhe').check();
     await expect(page.getByText('3 referências travadas')).toBeVisible();
     await expect(preview).toContainText('macro de textura/material');
 
+    // Limite máximo de 3 imagens bloqueia novas seleções não marcadas
+    await expect(page.getByLabel('Traseira')).toBeDisabled();
+
+    await page.getByLabel('Logo').uncheck();
+    await expect(page.getByLabel('Traseira')).toBeEnabled();
     await page.getByLabel('Frente').uncheck();
-    await page.getByLabel('Lateral / 3-4').uncheck();
     await page.getByLabel('Macro / Detalhe').uncheck();
     await expect(page.getByText('0 referências travadas')).toBeVisible();
   });

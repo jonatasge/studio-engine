@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   DEFAULT_STATE,
+  MAX_REFERENCES,
   detectMatchingPreset,
   findPreset,
 } from '../core/catalog';
@@ -70,6 +71,9 @@ export function usePromptDirector() {
   const toggleReference = useCallback((refId: ReferenceTypeId) => {
     setState((prev) => {
       const exists = prev.references.includes(refId);
+      if (!exists && prev.references.length >= MAX_REFERENCES) {
+        return prev;
+      }
       const references = exists
         ? prev.references.filter((id) => id !== refId)
         : [...prev.references, refId];

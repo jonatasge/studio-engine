@@ -11,10 +11,15 @@ export const PROMPT_EN: PromptLocale = {
     outro: "Commercial Object",
   },
   references: {
-    frente: "front view",
-    "lateral-3-4": "side/3-4 angle",
-    "macro-detalhe": "material/texture macro",
     logo: "exact logo/markings",
+    frente: "front view",
+    "lateral-3-4": "3/4 angle",
+    lateral: "side view",
+    traseira: "back view",
+    superior: "top view",
+    inferior: "bottom view",
+    interna: "interior view",
+    "macro-detalhe": "material/texture macro",
     "modelo-cenario": "model/scene reference",
   },
   categoryGrounding: {

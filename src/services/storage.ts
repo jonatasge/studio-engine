@@ -10,6 +10,7 @@ import {
   FORMAT_OPTIONS,
   FRAMING_OPTIONS,
   LENS_OPTIONS,
+  MAX_REFERENCES,
   LIGHTING_OPTIONS,
   MODEL_ETHNICITY_OPTIONS,
   MODEL_HAIR_COLOR_OPTIONS,
@@ -68,9 +69,9 @@ export function sanitizeState(raw: unknown): PromptDirectorState {
     }
   }
   const validRefs: ReferenceTypeId[] = Array.isArray(candidate.references)
-    ? candidate.references.filter((r): r is ReferenceTypeId =>
-        isValidId(REFERENCE_TYPES, r)
-      )
+    ? candidate.references
+        .filter((r): r is ReferenceTypeId => isValidId(REFERENCE_TYPES, r))
+        .slice(0, MAX_REFERENCES)
     : [...DEFAULT_STATE.references];
 
   const activePreset: PresetId | null =

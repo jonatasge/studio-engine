@@ -18,9 +18,9 @@ export function withOutroAndLivre<T extends string>(
 
 export const DEFAULT_STATE: PromptDirectorState = {
   brandName: '',
-  category: 'moda-acessorios',
+  category: 'outro',
   productDescription: '',
-  references: ['frente', 'lateral-3-4'],
+  references: ['logo'],
   activePreset: null,
   format: 'outro',
   mode: 'outro',

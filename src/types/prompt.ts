@@ -7,7 +7,17 @@ export type ProductCategoryId =
   | 'alimentos-bebidas'
   | 'outro';
 
-export type ReferenceTypeId = 'frente' | 'lateral-3-4' | 'macro-detalhe' | 'logo' | 'modelo-cenario';
+export type ReferenceTypeId =
+  | 'logo'
+  | 'frente'
+  | 'lateral-3-4'
+  | 'lateral'
+  | 'traseira'
+  | 'superior'
+  | 'inferior'
+  | 'interna'
+  | 'macro-detalhe'
+  | 'modelo-cenario';
 
 export type FormatId =
   | 'campanha'

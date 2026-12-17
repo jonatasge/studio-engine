@@ -249,6 +249,11 @@
   color: var(--amber-light);
 }
 
+.ref-check.is-disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 /* Shared Responsive Cards Grid (Presets & Option Cards) */
 .cards-grid {
   display: grid;

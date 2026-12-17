@@ -11,10 +11,15 @@ export const PROMPT_PT: PromptLocale = {
     outro: "Objeto Comercial",
   },
   references: {
-    frente: "frente",
-    "lateral-3-4": "lateral/3-4",
-    "macro-detalhe": "macro de textura/material",
     logo: "logo/tipografia exata",
+    frente: "frente",
+    "lateral-3-4": "3/4",
+    lateral: "lateral",
+    traseira: "traseira",
+    superior: "superior",
+    inferior: "inferior",
+    interna: "interna",
+    "macro-detalhe": "macro de textura/material",
     "modelo-cenario": "referência de modelo/cenário",
   },
   categoryGrounding: {

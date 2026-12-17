@@ -62,22 +62,44 @@ export const PRODUCT_CATEGORIES: readonly CatalogOption<ProductCategoryId>[] = [
  * Replaces generic filler with concrete scale, contact-shadow, and material physics
  * specific to what is actually being photographed.
  */
+export const MAX_REFERENCES = 3;
+
 export const REFERENCE_TYPES: readonly CatalogOption<ReferenceTypeId>[] = [
+  {
+    id: 'logo',
+    label: 'Logo',
+  },
   {
     id: 'frente',
     label: 'Frente',
   },
   {
     id: 'lateral-3-4',
-    label: 'Lateral / 3-4',
+    label: '3/4',
+  },
+  {
+    id: 'lateral',
+    label: 'Lateral',
+  },
+  {
+    id: 'traseira',
+    label: 'Traseira',
+  },
+  {
+    id: 'superior',
+    label: 'Superior',
+  },
+  {
+    id: 'inferior',
+    label: 'Inferior',
+  },
+  {
+    id: 'interna',
+    label: 'Interna',
   },
   {
     id: 'macro-detalhe',
     label: 'Macro / Detalhe',
-  },
-  {
-    id: 'logo',
-    label: 'Logo',
   },
   {
     id: 'modelo-cenario',
