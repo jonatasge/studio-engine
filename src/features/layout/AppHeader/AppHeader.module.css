@@ -10,7 +10,7 @@
 .app-header__inner {
   max-width: var(--container-max-width);
   margin: 0 auto;
-  padding: 0.45rem 1.5rem;
+  padding: 0.5rem calc(var(--workspace-col-padding) + 0.25rem);
   min-height: 44px;
   display: flex;
   align-items: center;
