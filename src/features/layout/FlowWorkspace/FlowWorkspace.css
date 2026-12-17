@@ -4,7 +4,6 @@
   width: 100%;
   max-width: var(--container-max-width);
   margin: 0 auto;
-  padding: 0 0.75rem 0 0;
   display: grid;
   grid-template-columns: 248px minmax(0, 1fr) 410px;
   gap: 0.25rem;

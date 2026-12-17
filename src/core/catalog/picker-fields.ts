@@ -48,7 +48,7 @@ export const PICKER_FIELDS: readonly PickerFieldConfig[] = [
   { key: 'mode', label: 'Modo', section: 'direction', options: MODE_OPTIONS },
   { key: 'scenario', label: 'Cenário', section: 'direction', options: SCENARIO_OPTIONS },
   { key: 'lighting', label: 'Iluminação', section: 'direction', options: LIGHTING_OPTIONS },
-  { key: 'lens', label: 'Lente / Óptica', section: 'direction', options: LENS_OPTIONS },
+  { key: 'lens', label: 'Lente', section: 'direction', options: LENS_OPTIONS },
   {
     key: 'cameraEffect',
     label: 'Efeitos de Câmera',
@@ -130,7 +130,7 @@ export const SIDEBAR_PICKER_GROUPS: readonly PickerNavGroup[] = [
   { id: 'mode', label: 'Modo', section: 'direction', fieldKeys: ['mode'] },
   { id: 'scenario', label: 'Cenário', section: 'direction', fieldKeys: ['scenario'] },
   { id: 'lighting', label: 'Iluminação', section: 'direction', fieldKeys: ['lighting'] },
-  { id: 'lens', label: 'Lente / Óptica', section: 'direction', fieldKeys: ['lens'] },
+  { id: 'lens', label: 'Lente', section: 'direction', fieldKeys: ['lens'] },
   {
     id: 'cameraEffect',
     label: 'Efeitos de Câmera',

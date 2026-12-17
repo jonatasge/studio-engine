@@ -1,14 +1,14 @@
 .flow-output {
-  height: calc(100% - 1.5rem);
-  margin: 0.75rem 0;
+  height: calc(100% - 0.5rem);
+  margin: 0.25rem 0.5rem 0.25rem 0;
   min-height: 0;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 0.75em;
+  padding: 1rem 0.5rem 0.5rem;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.5rem;
   min-width: 0;
   overflow: hidden;
 }
@@ -24,85 +24,6 @@
 
 .sheet-handle-bar {
   display: none;
-}
-
-.selected-strip-section {
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--border);
-}
-
-.selected-mini-strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  gap: 0.5rem;
-  max-height: 9.2rem;
-  overflow-y: auto;
-  border: none;
-}
-
-.mini-chip {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.24rem 0.48rem 0.24rem 0.26rem;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: rgba(10, 10, 10, 0.78);
-  color: var(--text-primary);
-  font-size: 0.72rem;
-  cursor: pointer;
-  max-width: 170px;
-}
-
-.mini-chip:hover {
-  border-color: rgba(212, 175, 55, 0.55);
-}
-
-.mini-chip.is-conflict {
-  border-color: #f59e0b;
-  background: rgba(245, 158, 11, 0.12);
-}
-
-.mini-chip-img {
-  width: 26px;
-  height: 26px;
-  border-radius: 5px;
-  object-fit: cover;
-  flex-shrink: 0;
-  background: #050505;
-}
-
-.mini-chip-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mini-chip-remove {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  color: var(--amber-lux);
-  cursor: pointer;
-  padding: 0 0.12rem;
-  font-size: 0.85rem;
-  line-height: 1;
-}
-
-.mini-chip-remove:hover {
-  color: #f87171;
-}
-
-.mini-strip-empty {
-  font-size: 0.74rem;
-  color: var(--text-muted);
-  padding: 0.2rem 0;
 }
 
 .preview-toolbar {
@@ -138,7 +59,7 @@
   background: rgba(10, 10, 10, 0.82);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 0.85rem 0.95rem;
+  padding: 0.5rem;
   overflow-y: auto;
   font-family: var(--font-mono);
   font-size: 0.77rem;
@@ -185,7 +106,30 @@
   margin-top: auto;
   display: flex;
   align-items: stretch;
-  gap: 0.48rem;
+  gap: 0.4rem;
+}
+
+.flow-output .secondary-btn {
+  padding: 0.36rem 0.62rem;
+  font-size: 0.65rem;
+  gap: 0.3rem;
+}
+
+.flow-output .secondary-btn svg {
+  width: 12px;
+  height: 12px;
+}
+
+.flow-output .action-bar .copy-btn {
+  min-height: 32px;
+  padding: 0.36rem 0.72rem;
+  font-size: 0.72rem;
+  gap: 0.35rem;
+}
+
+.flow-output .action-bar .copy-btn svg {
+  width: 13px;
+  height: 13px;
 }
 
 @media (max-width: 1020px) {
@@ -246,13 +190,6 @@
     padding: 0.28rem 0.55rem;
     font-size: 0.72rem;
     cursor: pointer;
-  }
-
-  .selected-mini-strip {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 0.25rem;
-    border-bottom: 0;
   }
 
   .flow-output-body {

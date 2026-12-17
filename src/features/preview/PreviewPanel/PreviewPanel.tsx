@@ -1,8 +1,8 @@
 import { Fragment, useMemo } from 'react';
-import { ALL_PICKER_FIELDS, OPTION_PLACEHOLDER_IMAGE } from '../../../core/catalog';
+import { ALL_PICKER_FIELDS } from '../../../core/catalog';
 import { buildPrompt, detectCombinationConflicts } from '../../../core/prompt-builder';
 import { isFieldSelected } from '../../director/usePromptDirector';
-import type { CustomFieldKey, PromptDirectorState, PromptLanguage } from '../../../types/prompt';
+import type { PromptDirectorState, PromptLanguage } from '../../../types/prompt';
 import { Button } from '../../../shared/components/atoms/Button/Button';
 import { CopyButton } from '../../../shared/components/molecules/CopyButton/CopyButton';
 import { PanelHeader } from '../../../shared/components/organisms/PanelHeader/PanelHeader';
@@ -17,8 +17,6 @@ interface PreviewPanelProps {
   flash: boolean;
   mobileExpanded: boolean;
   onToggleMobileExpanded: () => void;
-  onJumpToParam: (key: CustomFieldKey) => void;
-  onRemoveParam: (key: CustomFieldKey) => void;
   onChangeLanguage: (lang: PromptLanguage) => void;
   onCopyPrompt: (prompt: string) => void;
   onSaveHistory: () => void;
@@ -46,8 +44,6 @@ export function PreviewPanel({
   flash,
   mobileExpanded,
   onToggleMobileExpanded,
-  onJumpToParam,
-  onRemoveParam,
   onChangeLanguage,
   onCopyPrompt,
   onSaveHistory,
@@ -56,7 +52,7 @@ export function PreviewPanel({
   onRandomizeModel,
 }: PreviewPanelProps) {
   const prompt = useMemo(() => buildPrompt(state), [state]);
-  const { warnings, conflictingFields } = useMemo(() => detectCombinationConflicts(state), [state]);
+  const { warnings } = useMemo(() => detectCombinationConflicts(state), [state]);
 
   const selectedFields = useMemo(
     () => ALL_PICKER_FIELDS.filter((f) => isFieldSelected(state, f.key)),
@@ -92,64 +88,6 @@ export function PreviewPanel({
           <button type="button" className="sheet-toggle-btn" onClick={onToggleMobileExpanded}>
             {mobileExpanded ? 'Recolher ▼' : 'Expandir ▲'}
           </button>
-        </div>
-      </div>
-
-      <div className="selected-strip-section">
-        <span className="panel-kicker">
-          Parâmetros Selecionados{selectedFields.length > 0 ? ` (${selectedFields.length})` : ''}
-        </span>
-        <div className="selected-mini-strip">
-          {selectedFields.length === 0 ? (
-            <span className="mini-strip-empty">
-              Nenhum parâmetro fixado — a IA escolhe livremente.
-            </span>
-          ) : (
-            selectedFields.map((f) => {
-              const val = state[f.key] as string;
-              const opt = f.options.find((o) => o.id === val) ?? f.options[0]!;
-              const imgUrl = opt.imageUrl ?? OPTION_PLACEHOLDER_IMAGE;
-              const customText = (state.customValues[f.key] ?? '').trim();
-              const label =
-                val === 'outro' ? customText || `${f.label}: Outro` : (opt.shortLabel ?? opt.label);
-              const isConflict = conflictingFields.has(f.key);
-
-              return (
-                <div
-                  key={f.key}
-                  className={`mini-chip${isConflict ? ' is-conflict' : ''}`}
-                  title={`${f.label}: ${label}`}
-                  onClick={() => onJumpToParam(f.key)}
-                >
-                  <img
-                    className="mini-chip-img"
-                    src={imgUrl}
-                    alt=""
-                    onError={(event) => {
-                      if (event.currentTarget.src !== OPTION_PLACEHOLDER_IMAGE) {
-                        event.currentTarget.src = OPTION_PLACEHOLDER_IMAGE;
-                      }
-                    }}
-                  />
-                  <span className="mini-chip-text">
-                    {isConflict ? '⚠ ' : ''}
-                    {label}
-                  </span>
-                  <button
-                    type="button"
-                    className="mini-chip-remove"
-                    aria-label={`Remover ${f.label}`}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      onRemoveParam(f.key);
-                    }}
-                  >
-                    ×
-                  </button>
-                </div>
-              );
-            })
-          )}
         </div>
       </div>
 

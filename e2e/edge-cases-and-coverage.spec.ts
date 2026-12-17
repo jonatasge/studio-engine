@@ -39,10 +39,10 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
     const warnings = page.locator('.combination-warnings');
     await expect(warnings).toBeVisible();
     await expect(warnings).toContainText('E-commerce / Still combina melhor com o modo Still');
-    await expect(page.locator('.mini-chip.is-conflict')).toHaveCount(2);
+    await expect(page.locator('.mini-option-card.is-conflict')).toHaveCount(2);
 
     // Remover um dos parâmetros conflitantes limpa o aviso
-    await page.locator('.mini-chip.is-conflict .mini-chip-remove').first().click();
+    await page.locator('.mini-option-card.is-conflict .mini-option-remove').first().click();
     await expect(warnings).toBeHidden();
   });
 

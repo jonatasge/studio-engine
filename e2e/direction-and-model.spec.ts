@@ -79,20 +79,20 @@ test.describe('Direção Fotográfica, Modelo & Regras Contextuais', () => {
     page,
   }) => {
     await page.getByRole('button', { name: '🎲 Direção' }).click();
-    await expect(page.locator('.mini-chip').first()).toBeVisible();
+    await expect(page.locator('.mini-option-card').first()).toBeVisible();
 
     await page.getByRole('button', { name: /Modelo$/ }).click();
-    const initialCount = await page.locator('.mini-chip').count();
+    const initialCount = await page.locator('.mini-option-card').count();
     expect(initialCount).toBeGreaterThan(3);
 
-    // Clicar no chip navega para o parâmetro
-    const firstChip = page.locator('.mini-chip').first();
-    await firstChip.click();
+    // Clicar no mini-card navega para o parâmetro
+    const firstCard = page.locator('.mini-option-card').first();
+    await firstCard.click();
     await expect(page.locator('.option-cards-grid')).toBeVisible();
 
-    // Remover chip pelo botão ×
-    await page.locator('.mini-chip-remove').first().click();
-    const afterRemoveCount = await page.locator('.mini-chip').count();
+    // Remover mini-card pelo botão ×
+    await page.locator('.mini-option-remove').first().click();
+    const afterRemoveCount = await page.locator('.mini-option-card').count();
     expect(afterRemoveCount).toBe(initialCount - 1);
 
     // Limpar remove seleções de direção e modelo

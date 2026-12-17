@@ -15,6 +15,7 @@ import { FieldPickerPanel } from './features/picker/FieldPickerPanel/FieldPicker
 import { HistoryPanel } from './features/history/HistoryPanel/HistoryPanel';
 import { PresetsPanel } from './features/presets/PresetsPanel/PresetsPanel';
 import { PreviewPanel } from './features/preview/PreviewPanel/PreviewPanel';
+import { SelectedParamsBar } from './features/preview/SelectedParamsBar/SelectedParamsBar';
 import { ProductPanel } from './features/settings/ProductPanel/ProductPanel';
 import { HistoryDetailModal } from './features/history/HistoryDetailModal/HistoryDetailModal';
 import { OptionCompareModal } from './features/picker/OptionCompareModal/OptionCompareModal';
@@ -177,8 +178,6 @@ export function App() {
             flash={flashPreview}
             mobileExpanded={mobileSheetExpanded}
             onToggleMobileExpanded={() => setMobileSheetExpanded((prev) => !prev)}
-            onJumpToParam={handleSelectNav}
-            onRemoveParam={clearParam}
             onChangeLanguage={setLanguage}
             onCopyPrompt={handleCopyMainPrompt}
             onSaveHistory={handleSaveHistory}
@@ -262,6 +261,8 @@ export function App() {
           <Route path="*" element={<Navigate to={NAV_ROUTES.produto} replace />} />
         </Routes>
       </FlowWorkspace>
+
+      <SelectedParamsBar state={state} onJumpToParam={handleSelectNav} onRemoveParam={clearParam} />
 
       <HistoryDetailModal
         entry={activeHistoryEntry}
