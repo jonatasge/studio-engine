@@ -369,9 +369,11 @@ export const PROMPT_PT: PromptLocale = {
       groundingLine: (grounding) => `Integração física: ${grounding}.`,
       modelPrefix: (parts) => `Modelo: ${parts}.`,
       baseModelLine:
-        '[SUJEITO / IMAGEM BASE] Fotografia base de modelo sem produto inserido, com postura natural e espaço desobstruído para composição posterior em edição.',
+        '[SUJEITO] Fotografia de sujeito/modelo seguindo fielmente a direção, aparência e atmosfera definidas abaixo.',
       baseStillLine:
-        '[CENÁRIO / IMAGEM BASE] Cenário base limpo sem produto inserido, com superfície desobstruída e iluminação pronta para composição posterior em edição.',
+        '[CENA / STILL] Fotografia de cena, objetos ou ambiente seguindo fielmente a direção, superfícies e iluminação definidas abaixo.',
+      baseOpenLine:
+        '[CENA] Fotografia seguindo fielmente a direção, elementos, cenário e iluminação definidos abaixo.',
     },
     direction: {
       headerWithParts: (parts) => `[DIREÇÃO] ${parts}.`,

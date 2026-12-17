@@ -336,16 +336,24 @@ describe('prompt-builder', () => {
     }
   });
 
-  it('generates clean base image prompt without product fidelity lock when includeProduct is false', () => {
-    const baseModelPt = buildPrompt({
+  it('generates clean scene/subject prompt without product fidelity lock when includeProduct is false', () => {
+    const openPt = buildPrompt({
+      ...DEFAULT_STATE,
+      includeProduct: false,
+      mode: 'outro',
+      language: 'pt',
+    });
+    expect(openPt).not.toContain('[TRAVA DE FIDELIDADE');
+    expect(openPt).not.toContain('[PRODUTO]');
+    expect(openPt).toContain('[CENA]');
+
+    const withModelPt = buildPrompt({
       ...DEFAULT_STATE,
       includeProduct: false,
       mode: 'com-modelo',
       language: 'pt',
     });
-    expect(baseModelPt).not.toContain('[TRAVA DE FIDELIDADE');
-    expect(baseModelPt).not.toContain('[PRODUTO]');
-    expect(baseModelPt).toContain('[SUJEITO / IMAGEM BASE]');
+    expect(withModelPt).toContain('[SUJEITO]');
 
     const baseStillEn = buildPrompt({
       ...DEFAULT_STATE,
@@ -355,6 +363,6 @@ describe('prompt-builder', () => {
     });
     expect(baseStillEn).not.toContain('[100% FIDELITY LOCK');
     expect(baseStillEn).not.toContain('[SUBJECT]');
-    expect(baseStillEn).toContain('[SET / BASE IMAGE]');
+    expect(baseStillEn).toContain('[SCENE / STILL]');
   });
 });

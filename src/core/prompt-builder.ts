@@ -286,9 +286,13 @@ function buildFidelityLock(state: PromptDirectorState, locale: PromptLocale): st
 
 function buildSubjectBlock(state: PromptDirectorState, locale: PromptLocale): string {
   if (!state.includeProduct) {
-    return state.mode === 'still'
-      ? locale.templates.subject.baseStillLine
-      : locale.templates.subject.baseModelLine;
+    if (state.mode === 'com-modelo') {
+      return locale.templates.subject.baseModelLine;
+    }
+    if (state.mode === 'still') {
+      return locale.templates.subject.baseStillLine;
+    }
+    return locale.templates.subject.baseOpenLine;
   }
 
   const grounding = locale.categoryGrounding[state.category];

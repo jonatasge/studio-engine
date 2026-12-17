@@ -71,7 +71,7 @@ test.describe('Produto, Referências & Presets', () => {
     await expect(page.locator('.product-fields-group')).toHaveClass(/is-disabled/);
     await expect(preview).not.toContainText('[TRAVA DE FIDELIDADE 100%]');
     await expect(preview).not.toContainText('[PRODUTO]');
-    await expect(preview).toContainText('[SUJEITO / IMAGEM BASE]');
+    await expect(preview).toContainText('[CENA]');
     await expect(page.getByText('0 referências travadas')).toBeVisible();
   });
 

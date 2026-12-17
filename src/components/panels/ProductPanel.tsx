@@ -73,8 +73,8 @@ export function ProductPanel({
               <span className="anti-ai-tag">{state.includeProduct ? 'ATIVA' : 'INATIVA'}</span>
             </div>
             <p className="anti-ai-desc">
-              Desative para gerar apenas uma imagem base da pessoa/cenário sem produto, ideal para
-              inserir o produto depois em um app de edição.
+              Desative para gerar uma cena livre sem produto específico (apenas pessoa, objeto,
+              cenário ou composição base).
             </p>
           </div>
         </label>

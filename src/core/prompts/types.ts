@@ -104,6 +104,7 @@ export interface PromptLocale {
       modelPrefix: (parts: string) => string;
       baseModelLine: string;
       baseStillLine: string;
+      baseOpenLine: string;
     };
     direction: {
       headerWithParts: (parts: string) => string;
