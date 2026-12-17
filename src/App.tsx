@@ -8,6 +8,8 @@ import { useHistory } from './features/history/useHistory';
 import { usePromptDirector } from './features/director/usePromptDirector';
 import type { CustomFieldKey, HistoryEntry, PresetId } from './types/prompt';
 import { AppHeader } from './features/layout/AppHeader/AppHeader';
+import { FlowWorkspace } from './features/layout/FlowWorkspace/FlowWorkspace';
+import { MobileDrawerBackdrop } from './features/layout/MobileDrawerBackdrop/MobileDrawerBackdrop';
 import { SidebarNav } from './features/layout/SidebarNav/SidebarNav';
 import { FieldPickerPanel } from './features/picker/FieldPickerPanel/FieldPickerPanel';
 import { HistoryPanel } from './features/history/HistoryPanel/HistoryPanel';
@@ -155,112 +157,111 @@ export function App() {
         onToggleMobileMenu={() => setMobileMenuOpen((prev) => !prev)}
       />
 
-      <div
-        className={`mobile-drawer-backdrop${mobileMenuOpen ? ' is-open' : ''}`}
-        onClick={() => setMobileMenuOpen(false)}
-      />
+      <MobileDrawerBackdrop open={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
 
-      <main className="flow-workspace">
-        <SidebarNav
-          state={state}
-          historyCount={history.length}
-          mobileOpen={mobileMenuOpen}
-          onNavigate={() => setMobileMenuOpen(false)}
-          onModelSubjectTypeChange={setModelSubjectType}
-        />
-
-        <section ref={centerRef} className="flow-center" aria-label="Opções do item selecionado">
-          <Routes>
-            <Route path="/" element={<Navigate to={NAV_ROUTES.produto} replace />} />
-            <Route
-              path={NAV_ROUTES.produto}
-              element={
-                <ProductPanel
-                  state={state}
-                  onToggleIncludeProduct={setIncludeProduct}
-                  onBrandChange={setBrandName}
-                  onCategoryChange={setCategory}
-                  onDescriptionChange={setProductDescription}
-                  onToggleReference={toggleReference}
-                  onToggleAntiAi={setAntiAiLock}
-                  onAspectRatioChange={setOutputAspectRatio}
-                  onResetGeneral={resetGeneralSettings}
-                  onResetProduct={resetProductSettings}
-                />
-              }
-            />
-            <Route
-              path={NAV_ROUTES.presets}
-              element={
-                <PresetsPanel
-                  activePreset={state.activePreset}
-                  onSelectPreset={handleApplyPreset}
-                  onZoomPreset={(id) => setPresetModalId(id)}
-                />
-              }
-            />
-            <Route
-              path={NAV_ROUTES.historico}
-              element={
-                <HistoryPanel
-                  history={history}
-                  isCopied={isCopied}
-                  onOpenEntry={(entry) => setHistoryModalId(entry.id)}
-                  onLoadEntry={handleLoadHistoryEntry}
-                  onCopyEntry={(entry) => copy(entry.prompt, `history:${entry.id}`)}
-                  onDeleteEntry={removeEntry}
-                  onClearAll={clearHistoryAll}
-                />
-              }
-            />
-            {SIDEBAR_PICKER_GROUPS.map((group) => {
-              const configs = group.fieldKeys
-                .map((k) => ALL_PICKER_FIELDS.find((f) => f.key === k))
-                .filter((f): f is NonNullable<typeof f> => Boolean(f));
-              return (
-                <Route
-                  key={group.id}
-                  path={NAV_ROUTES[group.id]}
-                  element={
-                    <FieldPickerPanel
-                      configs={configs}
-                      state={state}
-                      onSelectOption={selectOption}
-                      onClearField={clearParam}
-                      onCustomChange={setCustomValue}
-                      onZoomOption={(key, value) => setOptionModal({ key, value })}
-                    />
-                  }
-                />
-              );
-            })}
-            {Object.entries(LEGACY_ROUTE_REDIRECTS).map(([legacyPath, targetPath]) => (
-              <Route
-                key={legacyPath}
-                path={legacyPath}
-                element={<Navigate to={targetPath} replace />}
+      <FlowWorkspace
+        centerRef={centerRef}
+        sidebar={
+          <SidebarNav
+            state={state}
+            historyCount={history.length}
+            mobileOpen={mobileMenuOpen}
+            onNavigate={() => setMobileMenuOpen(false)}
+            onModelSubjectTypeChange={setModelSubjectType}
+          />
+        }
+        aside={
+          <PreviewPanel
+            state={state}
+            copied={isCopied('main')}
+            flash={flashPreview}
+            mobileExpanded={mobileSheetExpanded}
+            onToggleMobileExpanded={() => setMobileSheetExpanded((prev) => !prev)}
+            onJumpToParam={handleSelectNav}
+            onRemoveParam={clearParam}
+            onChangeLanguage={setLanguage}
+            onCopyPrompt={handleCopyMainPrompt}
+            onSaveHistory={handleSaveHistory}
+            onClearSelections={clearSelections}
+            onRandomizeDirection={handleRandomizeDirection}
+            onRandomizeModel={handleRandomizeModel}
+          />
+        }
+      >
+        <Routes>
+          <Route path="/" element={<Navigate to={NAV_ROUTES.produto} replace />} />
+          <Route
+            path={NAV_ROUTES.produto}
+            element={
+              <ProductPanel
+                state={state}
+                onToggleIncludeProduct={setIncludeProduct}
+                onBrandChange={setBrandName}
+                onCategoryChange={setCategory}
+                onDescriptionChange={setProductDescription}
+                onToggleReference={toggleReference}
+                onToggleAntiAi={setAntiAiLock}
+                onAspectRatioChange={setOutputAspectRatio}
+                onResetGeneral={resetGeneralSettings}
+                onResetProduct={resetProductSettings}
               />
-            ))}
-            <Route path="*" element={<Navigate to={NAV_ROUTES.produto} replace />} />
-          </Routes>
-        </section>
-
-        <PreviewPanel
-          state={state}
-          copied={isCopied('main')}
-          flash={flashPreview}
-          mobileExpanded={mobileSheetExpanded}
-          onToggleMobileExpanded={() => setMobileSheetExpanded((prev) => !prev)}
-          onJumpToParam={handleSelectNav}
-          onRemoveParam={clearParam}
-          onChangeLanguage={setLanguage}
-          onCopyPrompt={handleCopyMainPrompt}
-          onSaveHistory={handleSaveHistory}
-          onClearSelections={clearSelections}
-          onRandomizeDirection={handleRandomizeDirection}
-          onRandomizeModel={handleRandomizeModel}
-        />
-      </main>
+            }
+          />
+          <Route
+            path={NAV_ROUTES.presets}
+            element={
+              <PresetsPanel
+                activePreset={state.activePreset}
+                onSelectPreset={handleApplyPreset}
+                onZoomPreset={(id) => setPresetModalId(id)}
+              />
+            }
+          />
+          <Route
+            path={NAV_ROUTES.historico}
+            element={
+              <HistoryPanel
+                history={history}
+                isCopied={isCopied}
+                onOpenEntry={(entry) => setHistoryModalId(entry.id)}
+                onLoadEntry={handleLoadHistoryEntry}
+                onCopyEntry={(entry) => copy(entry.prompt, `history:${entry.id}`)}
+                onDeleteEntry={removeEntry}
+                onClearAll={clearHistoryAll}
+              />
+            }
+          />
+          {SIDEBAR_PICKER_GROUPS.map((group) => {
+            const configs = group.fieldKeys
+              .map((k) => ALL_PICKER_FIELDS.find((f) => f.key === k))
+              .filter((f): f is NonNullable<typeof f> => Boolean(f));
+            return (
+              <Route
+                key={group.id}
+                path={NAV_ROUTES[group.id]}
+                element={
+                  <FieldPickerPanel
+                    configs={configs}
+                    state={state}
+                    onSelectOption={selectOption}
+                    onClearField={clearParam}
+                    onCustomChange={setCustomValue}
+                    onZoomOption={(key, value) => setOptionModal({ key, value })}
+                  />
+                }
+              />
+            );
+          })}
+          {Object.entries(LEGACY_ROUTE_REDIRECTS).map(([legacyPath, targetPath]) => (
+            <Route
+              key={legacyPath}
+              path={legacyPath}
+              element={<Navigate to={targetPath} replace />}
+            />
+          ))}
+          <Route path="*" element={<Navigate to={NAV_ROUTES.produto} replace />} />
+        </Routes>
+      </FlowWorkspace>
 
       <HistoryDetailModal
         entry={activeHistoryEntry}

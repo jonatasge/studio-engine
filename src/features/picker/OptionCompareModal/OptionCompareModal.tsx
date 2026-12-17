@@ -19,9 +19,9 @@ import type {
   FramingCompositionId,
   PromptDirectorState,
 } from '../../../types/prompt';
-import { Modal } from '../../../shared/components/Modal/Modal';
-import { ZoomableSurface } from '../../../shared/components/ZoomableSurface/ZoomableSurface';
-import { ZoomControls } from '../../../shared/components/ZoomControls/ZoomControls';
+import { Modal } from '../../../shared/components/organisms/Modal/Modal';
+import { ZoomableSurface } from '../../../shared/components/organisms/ZoomableSurface/ZoomableSurface';
+import { ZoomControls } from '../../../shared/components/molecules/ZoomControls/ZoomControls';
 
 interface OptionCompareModalProps {
   target: { key: CustomFieldKey; value: string } | null;

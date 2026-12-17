@@ -3,10 +3,12 @@ import { ALL_PICKER_FIELDS, OPTION_PLACEHOLDER_IMAGE } from '../../../core/catal
 import { buildPrompt, detectCombinationConflicts } from '../../../core/prompt-builder';
 import { isFieldSelected } from '../../director/usePromptDirector';
 import type { CustomFieldKey, PromptDirectorState, PromptLanguage } from '../../../types/prompt';
-import { CopyButton } from '../../../shared/components/CopyButton/CopyButton';
-import { PanelHeader } from '../../../shared/components/PanelHeader/PanelHeader';
-import { SaveIcon } from '../../../shared/components/SaveIcon/SaveIcon';
-import { TrashIcon } from '../../../shared/components/TrashIcon/TrashIcon';
+import { Button } from '../../../shared/components/atoms/Button/Button';
+import { CopyButton } from '../../../shared/components/molecules/CopyButton/CopyButton';
+import { PanelHeader } from '../../../shared/components/organisms/PanelHeader/PanelHeader';
+import { SaveIcon } from '../../../shared/components/atoms/SaveIcon/SaveIcon';
+import { SegmentedSwitch } from '../../../shared/components/molecules/SegmentedSwitch/SegmentedSwitch';
+import { TrashIcon } from '../../../shared/components/atoms/TrashIcon/TrashIcon';
 import './PreviewPanel.css';
 
 interface PreviewPanelProps {
@@ -157,24 +159,15 @@ export function PreviewPanel({
           title="Prompt Gerado"
           action={
             <div className="preview-toolbar">
-              <div className="lang-switch" role="group" aria-label="Idioma do prompt">
-                <button
-                  type="button"
-                  className={`lang-btn${state.language === 'pt' ? ' is-active' : ''}`}
-                  aria-pressed={state.language === 'pt'}
-                  onClick={() => onChangeLanguage('pt')}
-                >
-                  PT
-                </button>
-                <button
-                  type="button"
-                  className={`lang-btn${state.language === 'en' ? ' is-active' : ''}`}
-                  aria-pressed={state.language === 'en'}
-                  onClick={() => onChangeLanguage('en')}
-                >
-                  EN
-                </button>
-              </div>
+              <SegmentedSwitch
+                ariaLabel="Idioma do prompt"
+                value={state.language}
+                onChange={onChangeLanguage}
+                options={[
+                  { id: 'pt', label: 'PT' },
+                  { id: 'en', label: 'EN' },
+                ]}
+              />
             </div>
           }
         />
@@ -208,17 +201,10 @@ export function PreviewPanel({
         </div>
 
         <div className="output-randomize-bar">
-          <button
-            type="button"
-            className="secondary-btn"
-            title="Sortear direção"
-            onClick={onRandomizeDirection}
-          >
+          <Button title="Sortear direção" onClick={onRandomizeDirection}>
             <span>🎲 Direção</span>
-          </button>
-          <button
-            type="button"
-            className="secondary-btn"
+          </Button>
+          <Button
             disabled={state.references.includes('modelo-cenario')}
             title={
               state.references.includes('modelo-cenario')
@@ -228,28 +214,18 @@ export function PreviewPanel({
             onClick={onRandomizeModel}
           >
             <span>🎲 Modelo</span>
-          </button>
+          </Button>
         </div>
 
         <div className="action-bar">
-          <button
-            type="button"
-            className="secondary-btn"
-            title="Limpar parâmetros de direção e modelo"
-            onClick={onClearSelections}
-          >
+          <Button title="Limpar parâmetros de direção e modelo" onClick={onClearSelections}>
             <TrashIcon />
             <span>Limpar</span>
-          </button>
-          <button
-            type="button"
-            className="secondary-btn"
-            title="Salvar no histórico"
-            onClick={onSaveHistory}
-          >
+          </Button>
+          <Button title="Salvar no histórico" onClick={onSaveHistory}>
             <SaveIcon />
             <span>Salvar</span>
-          </button>
+          </Button>
           <CopyButton copied={copied} onClick={() => onCopyPrompt(prompt)} />
         </div>
       </div>

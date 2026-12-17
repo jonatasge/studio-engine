@@ -1,6 +1,6 @@
-import type { CatalogOption } from '../../../types/prompt';
-import { CardGrid } from '../CardGrid/CardGrid';
-import { OptionCard } from '../OptionCard/OptionCard';
+import type { CatalogOption } from '../../../../types/prompt';
+import { CardGrid } from '../../molecules/CardGrid/CardGrid';
+import { OptionCard } from '../../molecules/OptionCard/OptionCard';
 
 interface OptionGridProps {
   options: readonly CatalogOption<string>[];

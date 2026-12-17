@@ -30,12 +30,14 @@ Aplicação React + TypeScript para construção, sorteio coerente e histórico 
 - **`src/core/randomizer.ts`** — Sorteio de direção e aparência (`randomizeBoldDirection`, `randomizeModelAppearance`) sem gerar combinações contraditórias.
 - **`src/core/routes.ts`** — Mapeamento de rotas em inglês (`NAV_ROUTES`) e redirecionamentos legados (`LEGACY_ROUTE_REDIRECTS`).
 - **`src/services/storage.ts`** — Persistência defensiva em `localStorage` (rascunho e histórico com fallback seguro).
-- **`src/shared/`** — Primitivas reutilizáveis globais:
-  - `components/` — 1 componente por arquivo (`ChipGroup`, `SwitchControl`, `OptionCard`, `OptionGrid`, `CardGrid`, `CopyButton`, `Modal`, `ZoomableSurface`, `ZoomControls`, `TrashIcon`, `SaveIcon`) com CSS colocalizado quando necessário.
+- **`src/shared/`** — Primitivas reutilizáveis globais organizadas em **Atomic Design** (`1 componente por pasta/arquivo` com CSS colocalizado):
+  - `components/atoms/` — `Button`, `Checkbox`, `FieldTitle`, `Input`, `SaveIcon`, `TextArea`, `TrashIcon`.
+  - `components/molecules/` — `CardGrid`, `ChipGroup`, `CopyButton`, `FieldGroup`, `OptionCard`, `SegmentedSwitch`, `SwitchControl`, `ToggleField`, `ZoomControls`.
+  - `components/organisms/` — `Modal`, `OptionGrid`, `Panel`, `PanelHeader`, `PanelSection`, `ZoomableSurface`.
   - `hooks/` — `useClipboard.ts`, `usePanZoom.ts`.
-  - `styles/` — `tokens.css`, `layout.css`, `panels.css`, `modals.css`, `main.css`.
+  - `styles/` — `tokens.css`, `base.css`, `main.css`.
 - **`src/features/`** — Feature modules organizados por contexto (`.tsx`, `.css` e hooks específicos juntos):
-  - `layout/` (`AppHeader`, `SidebarNav` + `SidebarNav.css`)
+  - `layout/` (`AppHeader`, `FlowWorkspace`, `MobileDrawerBackdrop`, `SidebarNav`)
   - `settings/` (`ProductPanel`, `AspectRatioIcon`)
   - `presets/` (`PresetsPanel`, `PresetZoomModal`)
   - `history/` (`HistoryPanel`, `HistoryDetailModal`, `useHistory`)
@@ -60,7 +62,7 @@ Aplicação React + TypeScript para construção, sorteio coerente e histórico 
 
 ### UI, Componentização & CSS
 
-- **Reutilize componentes comuns & 1 componente por pasta/arquivo:** use `ChipGroup`, `SwitchControl`, `OptionGrid`, `TrashIcon` e `SaveIcon` em `src/shared/components/`. Mantenha estritamente **1 componente React por arquivo `.tsx`**, cada um dentro de sua própria pasta (`NomeDoComponente/NomeDoComponente.tsx` e `NomeDoComponente.css` quando houver estilos próprios).
+- **Reutilize componentes comuns & Atomic Design (1 componente por pasta/arquivo):** reutilize os átomos, moléculas e organismos em `src/shared/components/{atoms,molecules,organisms}/`. Mantenha estritamente **1 componente React por arquivo `.tsx`**, cada um dentro de sua própria pasta (`NomeDoComponente/NomeDoComponente.tsx` e `NomeDoComponente.css` quando houver estilos próprios).
 - **Sem estilos inline:** nunca use `style={{ ... }}` em JSX/TSX; todo estilo deve viver em arquivos `.css` (colocalizados na pasta da feature ou em `src/shared/styles/`).
 - **Seções padronizadas:** em páginas com múltiplos blocos, use `<section className="panel-section">` de forma uniforme.
 - **Painéis multi-campo:** `FieldPickerPanel` suporta múltiplos `configs` na mesma rota (usado em `/angle`, `/model-profile` e `/hair`).

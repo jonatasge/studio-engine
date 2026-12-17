@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { FieldTitle } from '../FieldTitle/FieldTitle';
+import { FieldTitle } from '../../atoms/FieldTitle/FieldTitle';
 import './FieldGroup.css';
 
 interface FieldGroupProps {
@@ -23,16 +23,12 @@ export function FieldGroup({
     <div className={`field-group${className ? ` ${className}` : ''}`}>
       {hint || action ? (
         <div className="field-label-row">
-          <FieldTitle htmlFor={htmlFor} variant="mono">
-            {label}
-          </FieldTitle>
+          <FieldTitle htmlFor={htmlFor}>{label}</FieldTitle>
           {hint ? <span className="field-hint">{hint}</span> : null}
           {action}
         </div>
       ) : (
-        <FieldTitle htmlFor={htmlFor} variant="mono">
-          {label}
-        </FieldTitle>
+        <FieldTitle htmlFor={htmlFor}>{label}</FieldTitle>
       )}
       {children}
     </div>

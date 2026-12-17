@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { CatalogOption } from '../../../types/prompt';
+import type { CatalogOption } from '../../../../types/prompt';
 import './ChipGroup.css';
 
 interface ChipGroupProps<T extends string> {

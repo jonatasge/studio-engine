@@ -12,16 +12,17 @@ import type {
   PromptDirectorState,
   ReferenceTypeId,
 } from '../../../types/prompt';
-import { TrashIcon } from '../../../shared/components/TrashIcon/TrashIcon';
-import { Checkbox } from '../../../shared/components/Checkbox/Checkbox';
-import { ChipGroup } from '../../../shared/components/ChipGroup/ChipGroup';
-import { FieldGroup } from '../../../shared/components/FieldGroup/FieldGroup';
-import { Input } from '../../../shared/components/Input/Input';
-import { Panel } from '../../../shared/components/Panel/Panel';
-import { PanelHeader } from '../../../shared/components/PanelHeader/PanelHeader';
-import { PanelSection } from '../../../shared/components/PanelSection/PanelSection';
-import { TextArea } from '../../../shared/components/TextArea/TextArea';
-import { ToggleField } from '../../../shared/components/ToggleField/ToggleField';
+import { TrashIcon } from '../../../shared/components/atoms/TrashIcon/TrashIcon';
+import { Button } from '../../../shared/components/atoms/Button/Button';
+import { Checkbox } from '../../../shared/components/atoms/Checkbox/Checkbox';
+import { ChipGroup } from '../../../shared/components/molecules/ChipGroup/ChipGroup';
+import { FieldGroup } from '../../../shared/components/molecules/FieldGroup/FieldGroup';
+import { Input } from '../../../shared/components/atoms/Input/Input';
+import { Panel } from '../../../shared/components/organisms/Panel/Panel';
+import { PanelHeader } from '../../../shared/components/organisms/PanelHeader/PanelHeader';
+import { PanelSection } from '../../../shared/components/organisms/PanelSection/PanelSection';
+import { TextArea } from '../../../shared/components/atoms/TextArea/TextArea';
+import { ToggleField } from '../../../shared/components/molecules/ToggleField/ToggleField';
 import { AspectRatioIcon } from '../AspectRatioIcon/AspectRatioIcon';
 
 interface ProductPanelProps {
@@ -69,15 +70,10 @@ export function ProductPanel({
           title="Configurações Gerais"
           action={
             hasGeneralChanges ? (
-              <button
-                type="button"
-                className="secondary-btn"
-                title="Restaurar Configurações Gerais para o padrão"
-                onClick={onResetGeneral}
-              >
+              <Button title="Restaurar Configurações Gerais para o padrão" onClick={onResetGeneral}>
                 <TrashIcon />
                 <span>Limpar tudo</span>
-              </button>
+              </Button>
             ) : null
           }
         />
@@ -106,15 +102,10 @@ export function ProductPanel({
           title="Especificações"
           action={
             hasProductChanges ? (
-              <button
-                type="button"
-                className="secondary-btn"
-                title="Restaurar Especificações para o padrão"
-                onClick={onResetProduct}
-              >
+              <Button title="Restaurar Especificações para o padrão" onClick={onResetProduct}>
                 <TrashIcon />
                 <span>Limpar tudo</span>
-              </button>
+              </Button>
             ) : null
           }
         />
@@ -154,14 +145,10 @@ export function ProductPanel({
             label="Descrição Estrutural Exata do Produto"
             htmlFor="product-desc-input"
             action={
-              <button
-                type="button"
-                className="inline-link-btn"
-                onClick={() => onDescriptionChange('')}
-              >
+              <Button variant="link" onClick={() => onDescriptionChange('')}>
                 <TrashIcon />
                 <span>Limpar texto</span>
-              </button>
+              </Button>
             }
           >
             <TextArea

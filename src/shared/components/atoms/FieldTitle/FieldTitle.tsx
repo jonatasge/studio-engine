@@ -4,19 +4,11 @@ import './FieldTitle.css';
 interface FieldTitleProps {
   children: ReactNode;
   htmlFor?: string;
-  variant?: 'default' | 'mono';
   className?: string;
 }
 
-export function FieldTitle({
-  children,
-  htmlFor,
-  variant = 'default',
-  className = '',
-}: FieldTitleProps) {
-  const classes = ['field-title', variant === 'mono' ? 'field-title--mono' : '', className]
-    .filter(Boolean)
-    .join(' ');
+export function FieldTitle({ children, htmlFor, className = '' }: FieldTitleProps) {
+  const classes = ['field-title', className].filter(Boolean).join(' ');
 
   if (htmlFor) {
     return (

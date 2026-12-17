@@ -1,9 +1,10 @@
 import { MAX_HISTORY_ITEMS } from '../../../services/storage';
 import type { HistoryEntry } from '../../../types/prompt';
-import { Panel } from '../../../shared/components/Panel/Panel';
-import { PanelHeader } from '../../../shared/components/PanelHeader/PanelHeader';
-import { PanelSection } from '../../../shared/components/PanelSection/PanelSection';
-import { TrashIcon } from '../../../shared/components/TrashIcon/TrashIcon';
+import { Button } from '../../../shared/components/atoms/Button/Button';
+import { Panel } from '../../../shared/components/organisms/Panel/Panel';
+import { PanelHeader } from '../../../shared/components/organisms/PanelHeader/PanelHeader';
+import { PanelSection } from '../../../shared/components/organisms/PanelSection/PanelSection';
+import { TrashIcon } from '../../../shared/components/atoms/TrashIcon/TrashIcon';
 import './HistoryPanel.css';
 
 function formatTimestamp(iso: string): string {
@@ -44,10 +45,10 @@ export function HistoryPanel({
           title={`Últimos ${MAX_HISTORY_ITEMS} Prompts`}
           action={
             history.length > 0 ? (
-              <button type="button" className="secondary-btn" onClick={onClearAll}>
+              <Button onClick={onClearAll}>
                 <TrashIcon />
                 <span>Limpar tudo</span>
-              </button>
+              </Button>
             ) : null
           }
         />

@@ -1,6 +1,7 @@
 import type { HistoryEntry } from '../../../types/prompt';
-import { CopyButton } from '../../../shared/components/CopyButton/CopyButton';
-import { Modal } from '../../../shared/components/Modal/Modal';
+import { Button } from '../../../shared/components/atoms/Button/Button';
+import { CopyButton } from '../../../shared/components/molecules/CopyButton/CopyButton';
+import { Modal } from '../../../shared/components/organisms/Modal/Modal';
 import './HistoryDetailModal.css';
 
 function formatTimestamp(iso: string): string {
@@ -54,9 +55,8 @@ export function HistoryDetailModal({
             {words} palavras · {entry.prompt.length} caracteres
           </span>
           <div className="modal-actions">
-            <button
-              type="button"
-              className="secondary-btn modal-delete-btn"
+            <Button
+              className="modal-delete-btn"
               onClick={() => {
                 onDelete(entry.id);
                 onClose();
@@ -76,10 +76,8 @@ export function HistoryDetailModal({
                 <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
               </svg>
               <span>Remover</span>
-            </button>
-            <button
-              type="button"
-              className="secondary-btn"
+            </Button>
+            <Button
               onClick={() => {
                 onLoad(entry);
                 onClose();
@@ -98,7 +96,7 @@ export function HistoryDetailModal({
                 <path d="M3 3v5h5" />
               </svg>
               <span>Reutilizar</span>
-            </button>
+            </Button>
             <CopyButton
               copied={copied}
               className="copy-btn modal-copy-btn"

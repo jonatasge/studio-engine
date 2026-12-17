@@ -1,5 +1,5 @@
 import type { PickerFieldConfig } from '../../../core/catalog';
-import { Panel } from '../../../shared/components/Panel/Panel';
+import { Panel } from '../../../shared/components/organisms/Panel/Panel';
 import type { CustomFieldKey, PromptDirectorState } from '../../../types/prompt';
 import { FieldSection } from '../FieldSection/FieldSection';
 

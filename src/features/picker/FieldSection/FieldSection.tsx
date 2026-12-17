@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react';
 import './FieldSection.css';
 import type { PickerFieldConfig } from '../../../core/catalog';
-import { FieldGroup } from '../../../shared/components/FieldGroup/FieldGroup';
-import { Input } from '../../../shared/components/Input/Input';
-import { OptionGrid } from '../../../shared/components/OptionGrid/OptionGrid';
-import { PanelHeader } from '../../../shared/components/PanelHeader/PanelHeader';
-import { PanelSection } from '../../../shared/components/PanelSection/PanelSection';
-import { TrashIcon } from '../../../shared/components/TrashIcon/TrashIcon';
+import { Button } from '../../../shared/components/atoms/Button/Button';
+import { FieldGroup } from '../../../shared/components/molecules/FieldGroup/FieldGroup';
+import { Input } from '../../../shared/components/atoms/Input/Input';
+import { OptionGrid } from '../../../shared/components/organisms/OptionGrid/OptionGrid';
+import { PanelHeader } from '../../../shared/components/organisms/PanelHeader/PanelHeader';
+import { PanelSection } from '../../../shared/components/organisms/PanelSection/PanelSection';
+import { TrashIcon } from '../../../shared/components/atoms/TrashIcon/TrashIcon';
 import type { CustomFieldKey, PromptDirectorState } from '../../../types/prompt';
 import { isFieldSelected, isPickerFieldDisabled } from '../../director/usePromptDirector';
 
@@ -81,15 +82,13 @@ export function FieldSection({
         subtitle={note || undefined}
         action={
           selected ? (
-            <button
-              type="button"
-              className="secondary-btn"
+            <Button
               title="Deixar este campo para a IA (Outro)"
               onClick={() => onClearField(config.key)}
             >
               <TrashIcon />
               <span>Limpar campo</span>
-            </button>
+            </Button>
           ) : null
         }
       />

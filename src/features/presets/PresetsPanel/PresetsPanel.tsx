@@ -1,9 +1,9 @@
 import { DIRECTION_PRESETS, findPreset } from '../../../core/catalog';
 import type { PresetId } from '../../../types/prompt';
-import { CardGrid } from '../../../shared/components/CardGrid/CardGrid';
-import { Panel } from '../../../shared/components/Panel/Panel';
-import { PanelHeader } from '../../../shared/components/PanelHeader/PanelHeader';
-import { PanelSection } from '../../../shared/components/PanelSection/PanelSection';
+import { CardGrid } from '../../../shared/components/molecules/CardGrid/CardGrid';
+import { Panel } from '../../../shared/components/organisms/Panel/Panel';
+import { PanelHeader } from '../../../shared/components/organisms/PanelHeader/PanelHeader';
+import { PanelSection } from '../../../shared/components/organisms/PanelSection/PanelSection';
 import './PresetsPanel.css';
 
 interface PresetsPanelProps {

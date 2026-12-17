@@ -1,5 +1,5 @@
-import { FieldTitle } from '../FieldTitle/FieldTitle';
-import { SwitchControl } from '../SwitchControl/SwitchControl';
+import { FieldTitle } from '../../atoms/FieldTitle/FieldTitle';
+import { SwitchControl } from '../../molecules/SwitchControl/SwitchControl';
 import './ToggleField.css';
 
 interface ToggleFieldProps {

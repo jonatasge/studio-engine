@@ -1,3 +1,4 @@
+import '../../molecules/SegmentedSwitch/SegmentedSwitch.css';
 import './SwitchControl.css';
 
 interface SwitchControlProps {

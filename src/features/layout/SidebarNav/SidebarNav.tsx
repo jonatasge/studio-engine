@@ -4,6 +4,7 @@ import { SIDEBAR_PICKER_GROUPS } from '../../../core/catalog';
 import type { NavSectionId } from '../../../core/catalog';
 import { getRouteForNav } from '../../../core/routes';
 import { isFieldSelected, isPickerFieldDisabled } from '../../director/usePromptDirector';
+import { SegmentedSwitch } from '../../../shared/components/molecules/SegmentedSwitch/SegmentedSwitch';
 import type { ModelSubjectType, PromptDirectorState } from '../../../types/prompt';
 import './SidebarNav.css';
 
@@ -208,22 +209,16 @@ export function SidebarNav({
         )}
 
         <div className="picker-sidebar-group">Aparência do Modelo</div>
-        <div className="lang-switch model-type-switch" role="group" aria-label="Tipo de modelo">
-          <button
-            type="button"
-            className={`lang-btn${state.modelSubjectType === 'pessoa' ? ' is-active' : ''}`}
-            onClick={() => onModelSubjectTypeChange('pessoa')}
-          >
-            Pessoa
-          </button>
-          <button
-            type="button"
-            className={`lang-btn${state.modelSubjectType === 'animal' ? ' is-active' : ''}`}
-            onClick={() => onModelSubjectTypeChange('animal')}
-          >
-            Animal
-          </button>
-        </div>
+        <SegmentedSwitch
+          className="model-type-switch"
+          ariaLabel="Tipo de modelo"
+          value={state.modelSubjectType}
+          onChange={onModelSubjectTypeChange}
+          options={[
+            { id: 'pessoa', label: 'Pessoa' },
+            { id: 'animal', label: 'Animal' },
+          ]}
+        />
         {modelGroups.map((g) =>
           renderNavLink(
             g.id,
