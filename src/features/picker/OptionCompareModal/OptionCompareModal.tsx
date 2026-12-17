@@ -1,4 +1,5 @@
 import { useCallback, useEffect } from 'react';
+import './OptionCompareModal.css';
 import { ALL_PICKER_FIELDS, OPTION_PLACEHOLDER_IMAGE } from '../../../core/catalog';
 import {
   getOptionPromptText,

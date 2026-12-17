@@ -1,0 +1,27 @@
+.custom-outro-wrap {
+  margin-top: 1.35rem;
+  padding: 1.1rem 1.2rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.custom-outro-wrap[hidden] {
+  display: none;
+}
+
+.custom-outro-input {
+  width: 100%;
+  font-size: 0.86rem;
+  padding: 0.72rem 0.9rem;
+}
+
+.still-note {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}

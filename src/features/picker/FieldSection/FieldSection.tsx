@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import './FieldSection.css';
 import type { PickerFieldConfig } from '../../../core/catalog';
 import { OptionGrid } from '../../../shared/components/OptionGrid/OptionGrid';
 import { TrashIcon } from '../../../shared/components/TrashIcon/TrashIcon';

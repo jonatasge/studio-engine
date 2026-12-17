@@ -1,6 +1,7 @@
 import { MAX_HISTORY_ITEMS } from '../../../services/storage';
 import type { HistoryEntry } from '../../../types/prompt';
 import { TrashIcon } from '../../../shared/components/TrashIcon/TrashIcon';
+import './HistoryPanel.css';
 
 function formatTimestamp(iso: string): string {
   const date = new Date(iso);

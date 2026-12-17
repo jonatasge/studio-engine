@@ -1,5 +1,6 @@
 import { useEffect, useId } from 'react';
 import type { ReactNode } from 'react';
+import './Modal.css';
 
 interface ModalProps {
   open: boolean;

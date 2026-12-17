@@ -1,3 +1,4 @@
+import './ProductPanel.css';
 import {
   DEFAULT_STATE,
   MAX_REFERENCES,

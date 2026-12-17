@@ -1,3 +1,5 @@
+import './ZoomControls.css';
+
 interface ZoomControlsProps {
   scale: number;
   canZoomIn: boolean;

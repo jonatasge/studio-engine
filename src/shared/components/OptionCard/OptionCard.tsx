@@ -1,5 +1,6 @@
 import { OPTION_PLACEHOLDER_IMAGE } from '../../../core/catalog';
 import type { CatalogOption } from '../../../types/prompt';
+import './OptionCard.css';
 
 interface OptionCardProps {
   option: CatalogOption<string>;

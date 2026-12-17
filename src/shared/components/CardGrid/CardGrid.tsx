@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import './CardGrid.css';
 
 interface CardGridProps {
   children: ReactNode;

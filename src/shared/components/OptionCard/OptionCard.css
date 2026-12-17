@@ -1,0 +1,126 @@
+.option-card {
+  height: auto;
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+  background: rgba(10, 10, 10, 0.72);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    transform 0.12s ease;
+}
+
+.option-card:hover {
+  border-color: rgba(212, 175, 55, 0.55);
+  background: rgba(212, 175, 55, 0.04);
+}
+
+.option-card:focus-visible {
+  outline: 1px solid rgba(212, 175, 55, 0.75);
+  outline-offset: 2px;
+}
+
+.option-card.is-active {
+  border-color: var(--amber-lux);
+  background: rgba(212, 175, 55, 0.11);
+  box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.2);
+}
+
+.option-thumb-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #0d0d0d;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+}
+
+.option-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition:
+    transform 0.25s ease,
+    filter 0.2s ease;
+}
+
+.option-thumb-wrap:hover .option-thumb {
+  transform: scale(1.04);
+  filter: brightness(1.06);
+}
+
+.option-zoom-btn {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(10, 10, 10, 0.76);
+  backdrop-filter: blur(6px);
+  color: var(--text);
+  display: grid;
+  place-items: center;
+  opacity: 0.85;
+  transition:
+    opacity 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.14s ease;
+}
+
+.option-zoom-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.option-thumb-wrap:hover .option-zoom-btn {
+  opacity: 1;
+  border-color: rgba(212, 175, 55, 0.75);
+  color: var(--amber-light);
+  transform: scale(1.06);
+}
+
+.option-body {
+  padding: 0.44rem 0.48rem;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.3rem;
+  flex: 1;
+}
+
+.option-name {
+  font-size: 0.69rem;
+  font-weight: 500;
+  line-height: 1.28;
+  color: var(--text-secondary);
+}
+
+.option-card.is-active .option-name {
+  color: var(--amber-light);
+  font-weight: 600;
+}
+
+.option-indicator {
+  width: 6px;
+  height: 6px;
+  margin-top: 0.24rem;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  flex-shrink: 0;
+}
+
+.option-card.is-active .option-indicator {
+  background: var(--amber-lux);
+  border-color: var(--amber-lux);
+  box-shadow: 0 0 7px rgba(212, 175, 55, 0.75);
+}

@@ -3,6 +3,7 @@ import { DIRECTION_PRESETS, findPreset } from '../../../core/catalog';
 import { usePanZoom } from '../../../shared/hooks/usePanZoom';
 import type { PresetId } from '../../../types/prompt';
 import { Modal } from '../../../shared/components/Modal/Modal';
+import './PresetZoomModal.css';
 import { ZoomableSurface } from '../../../shared/components/ZoomableSurface/ZoomableSurface';
 import { ZoomControls } from '../../../shared/components/ZoomControls/ZoomControls';
 

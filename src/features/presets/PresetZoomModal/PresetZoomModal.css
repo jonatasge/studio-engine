@@ -1,0 +1,6 @@
+.preset-modal-tagline {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+  flex: 1 1 260px;
+}

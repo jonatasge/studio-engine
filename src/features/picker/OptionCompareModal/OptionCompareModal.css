@@ -1,0 +1,43 @@
+.option-compare-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.option-compare-grid.is-single {
+  grid-template-columns: 1fr;
+}
+
+.option-compare-pane[hidden] {
+  display: none;
+}
+
+.option-compare-pane {
+  margin: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.option-compare-caption {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.option-compare-caption.is-accent {
+  color: var(--amber-light);
+}
+
+@media (max-width: 560px) {
+  .option-compare-grid {
+    grid-template-columns: 1fr;
+  }
+}

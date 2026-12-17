@@ -1,3 +1,43 @@
+.chips-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.chip {
+  appearance: none;
+  background: rgba(10, 10, 10, 0.75);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 0.79rem;
+  font-weight: 500;
+  padding: 0.42rem 0.74rem;
+  line-height: 1.25;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    color 0.14s ease,
+    transform 0.12s ease;
+}
+
+.chip:hover {
+  border-color: rgba(212, 175, 55, 0.5);
+  background: var(--surface-raised);
+  color: #ffffff;
+}
+
+.chip:active {
+  transform: scale(0.98);
+}
+
+.chip.is-active {
+  background-color: rgba(212, 175, 55, 0.14);
+  border-color: var(--amber-lux);
+  color: var(--amber-light);
+  font-weight: 600;
+}
+
 .chip.has-icon {
   display: inline-flex;
   align-items: center;

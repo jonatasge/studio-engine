@@ -1,3 +1,5 @@
+import './AppHeader.css';
+
 interface AppHeaderProps {
   mobileMenuOpen: boolean;
   onToggleMobileMenu: () => void;
