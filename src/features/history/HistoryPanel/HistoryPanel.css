@@ -94,6 +94,7 @@
 .history-actions {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 0.4rem;
   margin-top: 0.15rem;
 }
@@ -138,14 +139,4 @@
   background: var(--amber-lux);
   border-color: var(--amber-lux);
   color: var(--accent-ink);
-}
-
-.history-btn.is-danger {
-  margin-left: auto;
-  color: var(--text-dim);
-}
-
-.history-btn.is-danger:hover {
-  color: #fecaca;
-  border-color: rgba(239, 68, 68, 0.45);
 }

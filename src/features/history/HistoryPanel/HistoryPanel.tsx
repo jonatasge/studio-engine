@@ -89,7 +89,31 @@ export function HistoryPanel({
                   <div className="history-actions">
                     <button
                       type="button"
-                      className="history-btn is-primary"
+                      className="history-btn"
+                      aria-label="Remover do histórico"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onDeleteEntry(entry.id);
+                      }}
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <polyline points="3 6 5 6 21 6" />
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                      </svg>
+                      <span>Remover</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="history-btn"
                       onClick={(event) => {
                         event.stopPropagation();
                         onLoadEntry(entry);
@@ -111,7 +135,7 @@ export function HistoryPanel({
                     </button>
                     <button
                       type="button"
-                      className="history-btn"
+                      className="history-btn is-primary"
                       onClick={(event) => {
                         event.stopPropagation();
                         onCopyEntry(entry);
@@ -136,30 +160,6 @@ export function HistoryPanel({
                         )}
                       </svg>
                       <span>{copied ? 'Copiado!' : 'Copiar'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      className="history-btn is-danger"
-                      aria-label="Remover do histórico"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        onDeleteEntry(entry.id);
-                      }}
-                    >
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                      >
-                        <polyline points="3 6 5 6 21 6" />
-                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
-                      </svg>
-                      <span>Remover</span>
                     </button>
                   </div>
                 </div>
