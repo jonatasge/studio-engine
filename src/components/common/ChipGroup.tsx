@@ -11,7 +11,7 @@ export function ChipGroup<T extends string>({
   options,
   selectedValue,
   onSelect,
-  className = 'chips-grid',
+  className = 'chips-wrap',
 }: ChipGroupProps<T>) {
   return (
     <div className={className}>

@@ -17,7 +17,7 @@ export function OptionGrid({
   onZoom,
 }: OptionGridProps) {
   return (
-    <div className={`options-grid${disabled ? ' is-disabled' : ''}`}>
+    <div className={`option-cards-grid${disabled ? ' is-disabled' : ''}`}>
       {options.map((opt) => (
         <OptionCard
           key={opt.id}
