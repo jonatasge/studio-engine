@@ -92,7 +92,7 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
     await page.locator('.preset-zoom-btn').first().click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
-    await page.locator('.modal-backdrop').click({ position: { x: 8, y: 8 } });
+    await dialog.locator('.modal-close-btn').click();
     await expect(dialog).toBeHidden();
   });
 

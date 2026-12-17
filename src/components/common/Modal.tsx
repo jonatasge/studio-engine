@@ -86,7 +86,7 @@ export function Modal({
           </button>
         </div>
 
-        {children}
+        <div className="modal-body">{children}</div>
 
         {footer ? <div className="modal-footer">{footer}</div> : null}
       </div>
