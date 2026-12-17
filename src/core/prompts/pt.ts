@@ -394,9 +394,9 @@ export const PROMPT_PT: PromptLocale = {
       digitalTail: 'e nitidez óptica real.',
       filmTail: 'e grão orgânico.',
       withModel: (tail) =>
-        `[TRAVA ANTI-IA] Proibido pele plástica, brilho CGI e pose estática artificial. Exigido poros reais, mãos naturais, vincos reais de tecido ${tail}`,
+        `[TRAVA ANTI-IA] Proibido pele plástica/alisada, brilho CGI, iluminação HDR artificial, cenários genéricos estéreis e pose estática de catálogo. Exigido em toda a cena: pele com poros reais e fios soltos naturais, mãos anatômicas, roupas e tecidos com caimento e vincos reais de uso, objetos e superfícies do cenário com micro-imperfeições físicas, desgaste natural e sombras de contato firmes ${tail}`,
       still: (tail) =>
-        `[TRAVA ANTI-IA] Proibido render 3D/CGI plástico e objeto flutuante. Exigido micro-imperfeições reais de superfície, sombra de contato firme ${tail}`,
+        `[TRAVA ANTI-IA] Proibido render 3D/CGI plástico, iluminação sintética, cenários estéreis de banco de imagem e objetos flutuantes. Exigido em toda a cena: superfícies, cenários e objetos com micro-imperfeições reais, textura tátil de materiais, desgaste orgânico sutil, reflexos fisicamente coerentes e sombras de contato firmes ${tail}`,
     },
   },
 };

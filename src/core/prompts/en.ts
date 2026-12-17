@@ -394,9 +394,9 @@ export const PROMPT_EN: PromptLocale = {
       digitalTail: 'and crisp optical realism.',
       filmTail: 'and organic film grain.',
       withModel: (tail) =>
-        `[ANTI-AI LOCK] No plastic/airbrushed skin, no CGI gloss, no stiff stock poses. Require real skin pores, natural hands, authentic fabric creases, ${tail}`,
+        `[ANTI-AI LOCK] No plastic/airbrushed skin, no CGI gloss, no synthetic HDR lighting, no sterile stock backdrops, and no stiff catalog poses. Require across the entire scene: real skin pores and natural stray hairs, natural hand anatomy, clothing and fabrics with authentic gravitational drape and wear creases, environment surfaces and props with real physical micro-imperfections, subtle organic wear, and solid contact shadows ${tail}`,
       still: (tail) =>
-        `[ANTI-AI LOCK] No CGI/3D render polish, no floating objects. Require real surface micro-imperfections, solid contact shadows, ${tail}`,
+        `[ANTI-AI LOCK] No CGI/3D render polish, no synthetic lighting, no sterile stock environments, and no floating objects. Require across the entire scene: environment surfaces, props, and objects with real physical micro-imperfections, tactile material grain, subtle organic wear, physically coherent reflections, and solid contact shadows ${tail}`,
     },
   },
 };
