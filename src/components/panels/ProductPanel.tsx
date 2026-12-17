@@ -32,7 +32,7 @@ export function ProductPanel({
         </div>
       </div>
 
-      <div className="anti-ai-box">
+      <div className="product-mode-box">
         <label className={`anti-ai-toggle${state.includeProduct ? ' is-active' : ''}`}>
           <input
             type="checkbox"

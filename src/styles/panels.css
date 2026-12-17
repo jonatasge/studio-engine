@@ -457,6 +457,10 @@
   gap: 0.58rem;
 }
 
+.product-mode-box {
+  margin-bottom: 1.25rem;
+}
+
 .product-fields-group {
   display: flex;
   flex-direction: column;
