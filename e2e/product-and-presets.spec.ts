@@ -49,13 +49,17 @@ test.describe('Produto, Referências & Presets', () => {
     await expect(page.getByText('0 referências travadas')).toBeVisible();
   });
 
-  test('alterna Trava Anti-IA entre ATIVA e INATIVA', async ({ page }) => {
+  test('alterna Trava Anti-IA entre ON e OFF', async ({ page }) => {
     const preview = page.getByLabel('Preview do prompt gerado');
-    await expect(page.locator('.anti-ai-tag').first()).toHaveText('ATIVA');
+    const toggleGroup = page.getByRole('group', { name: 'Trava Anti-IA' });
+    const onBtn = toggleGroup.getByRole('button', { name: 'ON', exact: true });
+    const offBtn = toggleGroup.getByRole('button', { name: 'OFF', exact: true });
+
+    await expect(onBtn).toHaveAttribute('aria-pressed', 'true');
     await expect(preview).toContainText('[TRAVA ANTI-IA]');
 
-    await page.locator('.anti-ai-toggle').first().click();
-    await expect(page.locator('.anti-ai-tag').first()).toHaveText('INATIVA');
+    await offBtn.click();
+    await expect(offBtn).toHaveAttribute('aria-pressed', 'true');
     await expect(preview).not.toContainText('[TRAVA ANTI-IA]');
   });
 
@@ -67,7 +71,7 @@ test.describe('Produto, Referências & Presets', () => {
     await expect(preview).toContainText('[PRODUTO]');
 
     await page.getByText('Incluir Produto no Prompt').click();
-    await expect(page.locator('.anti-ai-tag').nth(1)).toHaveText('INATIVA');
+    await expect(page.locator('.anti-ai-tag').first()).toHaveText('INATIVA');
     await expect(page.locator('.product-fields-group')).toHaveClass(/is-disabled/);
     await expect(preview).not.toContainText('[TRAVA DE FIDELIDADE 100%]');
     await expect(preview).not.toContainText('[PRODUTO]');

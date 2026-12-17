@@ -33,16 +33,10 @@ export function ProductPanel({
           </div>
         </div>
 
-        <label className={`anti-ai-toggle${state.antiAiLock ? ' is-active' : ''}`}>
-          <input
-            type="checkbox"
-            checked={state.antiAiLock}
-            onChange={(e) => onToggleAntiAi(e.target.checked)}
-          />
+        <div className="anti-ai-row">
           <div>
             <div className="anti-ai-title">
               <span>Trava Anti-IA</span>
-              <span className="anti-ai-tag">{state.antiAiLock ? 'ATIVA' : 'INATIVA'}</span>
             </div>
             <p className="anti-ai-desc">
               Proíbe pele plástica, luz difusa chapada, cenários genéricos de banco de imagem e
@@ -50,7 +44,25 @@ export function ProductPanel({
               grão orgânico.
             </p>
           </div>
-        </label>
+          <div className="lang-switch" role="group" aria-label="Trava Anti-IA">
+            <button
+              type="button"
+              className={`lang-btn${state.antiAiLock ? ' is-active' : ''}`}
+              aria-pressed={state.antiAiLock}
+              onClick={() => onToggleAntiAi(true)}
+            >
+              ON
+            </button>
+            <button
+              type="button"
+              className={`lang-btn${!state.antiAiLock ? ' is-active' : ''}`}
+              aria-pressed={!state.antiAiLock}
+              onClick={() => onToggleAntiAi(false)}
+            >
+              OFF
+            </button>
+          </div>
+        </div>
       </section>
 
       <div className="panel-header">
