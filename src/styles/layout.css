@@ -102,10 +102,8 @@
   gap: 0.48rem;
 }
 
-.output-randomize-bar .randomize-btn {
+.output-randomize-bar .secondary-btn {
   justify-content: center;
-  padding: 0.48rem 0.65rem;
-  font-size: 0.72rem;
 }
 
 .flow-center {

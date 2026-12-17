@@ -215,7 +215,7 @@ export function PreviewPanel({
         <div className="output-randomize-bar">
           <button
             type="button"
-            className="randomize-btn"
+            className="secondary-btn"
             title="Sortear direção"
             onClick={onRandomizeDirection}
           >
@@ -223,7 +223,7 @@ export function PreviewPanel({
           </button>
           <button
             type="button"
-            className="randomize-btn"
+            className="secondary-btn"
             title="Sortear modelo"
             onClick={onRandomizeModel}
           >
