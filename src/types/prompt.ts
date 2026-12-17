@@ -258,8 +258,6 @@ export interface CatalogOption<T extends string> {
   label: string;
   shortLabel?: string;
   imageUrl?: string;
-  promptPt: string;
-  promptEn: string;
 }
 
 export interface DirectionPreset {
@@ -282,8 +280,6 @@ export interface DirectionPreset {
     film: FilmStockId;
     attitude: AttitudeId;
   };
-  directivePt: string;
-  directiveEn: string;
 }
 
 export interface PromptDirectorState {

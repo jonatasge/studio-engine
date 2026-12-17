@@ -12,8 +12,6 @@ export function withOutroAndLivre<T extends string>(
       label: 'Outro',
       shortLabel: 'Outro',
       imageUrl: './options/common/outro.jpg',
-      promptPt: '',
-      promptEn: '',
     },
   ];
 }

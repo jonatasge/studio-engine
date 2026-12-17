@@ -1,5 +1,4 @@
 import type { DirectionPreset, PresetId, PromptDirectorState } from '../../types/prompt';
-
 /**
  * Presets only declare the incremental optical/compositional signature NOT already
  * stated by the individual chips, eliminating repetition in the final prompt.
@@ -25,8 +24,6 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       film: 'kodak-portra-400',
       attitude: 'flagrante-movimento',
     },
-    directivePt: 'disparo paparazzi cru em 1/60s, ponto quente de flash no sujeito e fundo urbano mergulhado no breu',
-    directiveEn: 'raw 1/60s paparazzi snap, bright frontal flash hot-spot on subject, urban background plunging into pitch black',
   },
   {
     id: 'sol-brutal',
@@ -48,8 +45,6 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       film: 'kodak-ektar-100',
       attitude: 'olhar-dominante',
     },
-    directivePt: 'contraste gráfico seco sem preenchimento e leitura limpa do produto',
-    directiveEn: 'stark graphic contrast with zero fill and crisp product legibility',
   },
   {
     id: 'cinema-35mm',
@@ -71,8 +66,6 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       film: 'cinestill-800t',
       attitude: 'ignorando-camera',
     },
-    directivePt: 'atmosfera voyeurística noturna com ritmo narrativo pausado dentro da cabine',
-    directiveEn: 'nocturnal voyeuristic atmosphere with unhurried narrative pacing inside the cabin',
   },
   {
     id: 'arquitetonico-cru',
@@ -94,8 +87,6 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       film: 'medio-formato-cru',
       attitude: 'enquadramento-assimetrico',
     },
-    directivePt: 'sombra geométrica diagonal cortando o quadro em dois blocos tonais, verticais arquitetônicas rigorosas',
-    directiveEn: 'hard diagonal geometric shadow bisecting the frame into two tonal blocks, strict architectural verticals',
   },
   {
     id: 'ecommerce-packshot',
@@ -117,8 +108,6 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       film: 'medio-formato-cru',
       attitude: 'enquadramento-assimetrico',
     },
-    directivePt: 'balanço de branco neutro calibrado e zero props decorativos',
-    directiveEn: 'neutral calibrated white balance and zero decorative props',
   },
   {
     id: 'elevador-pb',
@@ -140,8 +129,6 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       film: 'pb-35mm-puxado',
       attitude: 'enquadramento-assimetrico',
     },
-    directivePt: 'estética monocromática crua em cabine metálica fechada, reflexo estourado no inox escovado e grão de prata evidente',
-    directiveEn: 'raw monochrome aesthetic inside a tight stainless cabin, hot flash specular on brushed metal, pronounced silver grain',
   },
   {
     id: 'escultura-mineral',
@@ -163,8 +150,6 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       film: 'medio-formato-cru',
       attitude: 'enquadramento-assimetrico',
     },
-    directivePt: 'still escultórico com feixe lateral rasante destacando porosidade da pedra mineral e relevo físico do produto',
-    directiveEn: 'sculptural macro still with raking side beam carving raw mineral stone porosity and physical product micro-relief',
   },
   {
     id: 'contraluz-silhueta',
@@ -186,8 +171,6 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       film: 'kodak-portra-400',
       attitude: 'ignorando-camera',
     },
-    directivePt: 'recorte luminoso contínuo na silhueta com frente em penumbra legível e compressão telefoto limpa',
-    directiveEn: 'continuous crisp rim light tracing the silhouette with readable moody front shadow and clean telephoto compression',
   },
   {
     id: 'flat-lay-grafico',
@@ -209,16 +192,12 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       film: 'kodak-ektar-100',
       attitude: 'enquadramento-assimetrico',
     },
-    directivePt: 'alinhamento ortogonal absoluto a 90° com sombra projetada longa e seca criando grafismo geométrico sobre a pedra',
-    directiveEn: 'strict 90-degree orthogonal alignment with long razor-edged shadows forming bold geometric graphics across the stone',
   },
 ];
-
 export function findPreset(id: PresetId | null): DirectionPreset | null {
   if (!id) return null;
   return DIRECTION_PRESETS.find((preset) => preset.id === id) ?? null;
 }
-
 export function detectMatchingPreset(state: PromptDirectorState): PresetId | null {
   for (const preset of DIRECTION_PRESETS) {
     const v = preset.values;
@@ -234,7 +213,6 @@ export function detectMatchingPreset(state: PromptDirectorState): PresetId | nul
       state.angleRoll === v.angleRoll &&
       state.framing === v.framing &&
       state.film === v.film;
-
     if (!baseMatch) continue;
     if (state.mode === 'still' || state.attitude === v.attitude) {
       return preset.id;

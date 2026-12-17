@@ -1,6 +1,7 @@
 import { useCallback, useEffect } from 'react';
 import { OPTION_PLACEHOLDER_IMAGE, PICKER_FIELDS } from '../../core/catalog';
 import {
+  getOptionPromptText,
   resolveAnglePrompt,
   resolveCameraEffectPrompt,
   resolveFormatPrompt,
@@ -32,9 +33,7 @@ interface OptionCompareModalProps {
 function getOptionDescription(
   key: CustomFieldKey,
   value: string,
-  state: PromptDirectorState,
-  promptPt: string,
-  promptEn: string
+  state: PromptDirectorState
 ): string {
   const isEn = state.language === 'en';
   if (value === 'outro') {
@@ -82,7 +81,7 @@ function getOptionDescription(
       state.lighting
     );
   }
-  return isEn ? promptEn : promptPt;
+  return getOptionPromptText(key, value, state.language);
 }
 
 export function OptionCompareModal({
@@ -141,13 +140,7 @@ export function OptionCompareModal({
         ? `${field.label} // Referência Visual`
         : `${field.label} // Comparação Visual`;
 
-  const description = getOptionDescription(
-    target.key,
-    target.value,
-    state,
-    option.promptPt,
-    option.promptEn
-  );
+  const description = getOptionDescription(target.key, target.value, state);
 
   return (
     <Modal
