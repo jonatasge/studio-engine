@@ -47,7 +47,7 @@ export function OptionCard({ option, isActive, onSelect, onZoom }: OptionCardPro
             }
           }}
         />
-        {onZoom ? (
+        {onZoom && option.id !== 'outro' ? (
           <button
             type="button"
             className="option-zoom-btn"
