@@ -1,0 +1,68 @@
+# STUDIO ENGINE — Guia para Agentes
+
+Aplicação React + TypeScript para construção, sorteio coerente e histórico local de prompts fotográficos comerciais, editoriais e cinematográficos (com ou sem produto, modelo pessoa ou animal).
+
+---
+
+## 1. Stack & Comandos
+
+- **Stack:** React 19, TypeScript (`strict`), Vite 6, React Router 7, Vitest + Testing Library, Playwright.
+- **Comandos principais** (executar na raiz do repositório):
+  - `npm run dev` — servidor de desenvolvimento
+  - `npm run typecheck` — checagem de tipos (`tsc --noEmit`)
+  - `npm test` — testes unitários e de fuzzing (`vitest run`)
+  - `npm run build` — `tsc --noEmit && vite build`
+  - `npm run test:e2e` — testes de interface Playwright (`playwright test`)
+
+---
+
+## 2. Arquitetura por Responsabilidade
+
+- **`src/types/prompt.ts`** — Contratos, union types e `PromptDirectorState`.
+- **`src/core/catalog/`** — Dados puros de opções, presets, campos e defaults:
+  - `direction-options.ts`, `model-options.ts`, `presets.ts`, `picker-fields.ts`, `defaults.ts`, `models.ts`.
+- **`src/core/prompts/`** — Textos dos prompts separados por idioma (`pt.ts`, `en.ts`, `types.ts`, `index.ts`):
+  - Inclui `stillOverrides` (adaptações de modo still) e `noProductOverrides` (adaptações quando `includeProduct === false`).
+- **`src/core/compatibility.ts`** — Fonte única da verdade para regras físicas, ópticas e de modelo (consumida por `randomizer.ts` e `prompt-builder.ts`).
+- **`src/core/prompt-builder.ts`** — Montagem determinística do prompt (`buildPrompt`, `buildDirectionSummary`, `detectCombinationConflicts`).
+- **`src/core/randomizer.ts`** — Sorteio de direção e aparência (`randomizeBoldDirection`, `randomizeModelAppearance`) sem gerar combinações contraditórias.
+- **`src/core/routes.ts`** — Mapeamento de rotas em inglês (`NAV_ROUTES`) e redirecionamentos legados (`LEGACY_ROUTE_REDIRECTS`).
+- **`src/services/storage.ts`** — Persistência defensiva em `localStorage` (rascunho e histórico com fallback seguro).
+- **`src/hooks/`** — Gerenciamento de estado e efeitos (`usePromptDirector.ts`, `useHistory.ts`, `useClipboard.ts`).
+- **`src/components/`** — UI modular:
+  - `common/` — componentes reutilizáveis (`ChipGroup`, `SwitchControl`, `OptionCard`, `OptionGrid`, `ActionIcons`, `ZoomableSurface`).
+  - `layout/` — `AppHeader`, `SidebarNav`.
+  - `panels/` — `ProductPanel` (Ajustes), `PresetsPanel`, `HistoryPanel`, `FieldPickerPanel`, `PreviewPanel`.
+  - `modals/` — `OptionCompareModal`, `PresetZoomModal`, `HistoryDetailModal`.
+
+---
+
+## 3. Padrões & Convenções Obrigatórias
+
+### Separação de Camadas
+- **`src/core/` é 100% puro:** nunca importe React, hooks, `window`, `document` ou APIs de DOM dentro de `src/core/`.
+- **Textos de prompt centralizados:** nunca escreva textos de prompt PT/EN dentro de componentes ou diretamente em `prompt-builder.ts`. Toda string de saída deve viver em `src/core/prompts/pt.ts` e `src/core/prompts/en.ts` respeitando a interface `PromptLocale`.
+- **Sem vazamento de "produto":** se uma descrição em `options` mencionar `"produto"` / `"product"`, adicione a versão agnóstica correspondente em `noProductOverrides` (PT e EN).
+
+### Compatibilidade & Randomização
+- Nunca duplique regras de conflito entre `randomizer.ts` e `prompt-builder.ts`. Toda restrição física/óptica/de modelo deve ser definida em `src/core/compatibility.ts`.
+- O randomizer deve sempre produzir estados com `detectCombinationConflicts(state).warnings.length === 0` (garantido por fuzzing em `tests/compatibility.test.ts`).
+
+### UI, Componentização & CSS
+- **Reutilize componentes comuns:** use `ChipGroup` (aceita `renderIcon` opcional), `SwitchControl`, `OptionGrid` e os ícones SVG de `ActionIcons.tsx` em vez de criar marcações duplicadas.
+- **Painéis multi-campo:** `FieldPickerPanel` suporta múltiplos `configs` na mesma rota (usado em `/angle`, `/model-profile` e `/hair`).
+- **Opção `Outro`:** ao digitar ou apagar o texto personalizado de `Outro`, `explicitOutros` deve preservar a chave para não desselecionar a opção automaticamente.
+- **CSS:** mantenha tokens/variáveis existentes (`--max-page-width: 1640px`, etc.) e layout responsivo com flexbox sem larguras fixas quebrando linhas parciais de cards.
+- **Rotas:** todas as rotas principais ficam em inglês (`/settings`, `/presets`, `/history`, `/angle`, `/hair`, etc.). Se alterar ou agrupar rotas, mantenha entradas em `LEGACY_ROUTE_REDIRECTS`.
+
+### Testes & Verificação
+Antes de considerar qualquer tarefa concluída (e antes de commitar):
+1. `npm run typecheck` deve passar sem erros.
+2. `npm test` deve passar 100% (`tests/compatibility.test.ts` valida 1.000+ rolagens aleatórias sem conflitos e sem vazamento de "produto").
+3. `npm run build` deve gerar o bundle sem erros.
+4. Para mudanças de UI, rotas ou fluxos interativos, `npm run test:e2e` deve passar 100% e ser atualizado caso novos rótulos/rotas sejam introduzidos.
+
+### Git
+- Utilize commits no padrão Conventional Commits (`feat:`, `fix:`, `refactor:`, `style:`, `test:`, `docs:`).
+- Nunca commite se `typecheck`, `test` ou `build` estiverem falhando.
+- **Commit e push por mudança de contexto:** sempre que o usuário mudar de contexto/assunto entre pedidos (por exemplo, estava pedindo ajustes visuais em uma tela e passa a pedir uma nova funcionalidade ou alteração em outra área), finalize e valide as alterações do contexto anterior e faça `commit` + `push` antes de iniciar o novo contexto.
