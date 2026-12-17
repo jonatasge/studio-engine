@@ -64,6 +64,6 @@ Antes de considerar qualquer tarefa concluída (e antes de commitar):
 
 ### Git
 - **Mensagens de commit:** utilize Conventional Commits sempre em **inglês** no formato `<type>: <descrição curta em inglês>` (ex.: `feat: add output aspect ratio selector`, `fix: preserve Outro selection when input is cleared`, `refactor: group angle and hair routes`, `docs: update AGENTS.md`).
-- **Nomes de branches:** utilize o padrão `<type>/<slug-em-kebab-case>` em **inglês** (ex.: `feat/animal-model-mode`, `fix/outro-clear-bug`, `refactor/grouped-navigation`, `chore/cleanup-obsolete-docs`).
+- **Nomes de branches:** sempre em **inglês**, utilizando o padrão `<type>/<english-kebab-case-slug>` (ex.: `feat/animal-model-mode`, `fix/outro-clear-bug`, `refactor/grouped-navigation`, `chore/cleanup-obsolete-docs`).
 - Nunca commite se `typecheck`, `test` ou `build` estiverem falhando.
 - **Commit e push por mudança de contexto:** sempre que o usuário mudar de contexto/assunto entre pedidos (por exemplo, estava pedindo ajustes visuais em uma tela e passa a pedir uma nova funcionalidade ou alteração em outra área), finalize e valide as alterações do contexto anterior e faça `commit` + `push` antes de iniciar o novo contexto.
