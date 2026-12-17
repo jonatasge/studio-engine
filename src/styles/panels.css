@@ -496,6 +496,12 @@
   gap: 1rem;
 }
 
+@media (max-width: 1020px) {
+  .option-cards-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+}
+
 .custom-outro-wrap {
   grid-column: 1 / -1;
   margin-top: 0.25rem;
