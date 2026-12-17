@@ -43,6 +43,7 @@ import type {
   AttitudeId,
   CameraEffectId,
   CatalogOption,
+  CustomFieldKey,
   FilmStockId,
   FormatId,
   FramingCompositionId,
@@ -59,6 +60,7 @@ import type {
   ScenarioId,
   ShootingModeId,
 } from '../types/prompt';
+import { MODE_OPTIONS } from './catalog';
 
 export type RandomFn = () => number;
 
@@ -66,14 +68,31 @@ function isConcreteId(id: string): boolean {
   return id !== 'outro' && id !== 'livre';
 }
 
+function isSelectableId(id: string): boolean {
+  return id !== 'livre';
+}
+
+function clearRolledCustomFields(
+  state: PromptDirectorState,
+  keys: readonly CustomFieldKey[]
+): Pick<PromptDirectorState, 'explicitOutros' | 'customValues'> {
+  const keySet = new Set<CustomFieldKey>(keys);
+  const explicitOutros = state.explicitOutros.filter((k) => !keySet.has(k));
+  const customValues = { ...state.customValues };
+  for (const key of keys) {
+    delete customValues[key];
+  }
+  return { explicitOutros, customValues };
+}
+
 function pickDifferent<T extends string>(
   options: readonly CatalogOption<T>[],
   previous: T,
   rng: RandomFn
 ): T {
-  const concrete = options.filter((opt) => isConcreteId(opt.id));
-  const candidates = concrete.filter((opt) => opt.id !== previous);
-  const pool = candidates.length > 0 ? candidates : concrete.length > 0 ? concrete : options;
+  const selectable = options.filter((opt) => isSelectableId(opt.id));
+  const candidates = selectable.filter((opt) => opt.id !== previous);
+  const pool = candidates.length > 0 ? candidates : selectable.length > 0 ? selectable : options;
   const idx = Math.floor(rng() * pool.length);
   const clamped = Math.min(Math.max(idx, 0), pool.length - 1);
   return pool[clamped]!.id;
@@ -96,17 +115,17 @@ export function randomizeBoldDirection(
   current: PromptDirectorState,
   rng: RandomFn = Math.random
 ): PromptDirectorState {
-  const nextMode: ShootingModeId = rng() < 0.68 ? 'com-modelo' : 'still';
+  const nextMode: ShootingModeId = pickDifferent(MODE_OPTIONS, current.mode, rng);
 
   const allowedFormats: readonly FormatId[] = FORMAT_OPTIONS.filter(
-    (f) => isConcreteId(f.id) && isFormatAllowed(f.id, nextMode)
+    (f) => isSelectableId(f.id) && isFormatAllowed(f.id, nextMode)
   ).map((f) => f.id);
   const nextFormat: FormatId = pickFromIds(allowedFormats, current.format, rng);
 
   const nextScenario: ScenarioId = pickDifferent(SCENARIO_OPTIONS, current.scenario, rng);
 
   const allowedLightings: readonly LightingId[] = LIGHTING_OPTIONS.filter(
-    (l) => isConcreteId(l.id) && isLightingAllowed(l.id, nextScenario)
+    (l) => isSelectableId(l.id) && isLightingAllowed(l.id, nextScenario)
   ).map((l) => l.id);
   const nextLighting: LightingId = pickFromIds(allowedLightings, current.lighting, rng);
 
@@ -114,7 +133,7 @@ export function randomizeBoldDirection(
 
   const allowedCameraEffects: readonly CameraEffectId[] = CAMERA_EFFECT_OPTIONS.filter(
     (e) =>
-      isConcreteId(e.id) &&
+      isSelectableId(e.id) &&
       isCameraEffectAllowed(e.id, {
         lighting: nextLighting,
         lens: nextLens,
@@ -130,7 +149,8 @@ export function randomizeBoldDirection(
 
   const allowedVerticalAngles: readonly AngleVerticalId[] = ANGLE_VERTICAL_OPTIONS.filter(
     (a) =>
-      isConcreteId(a.id) && isAngleVerticalAllowed(a.id, { scenario: nextScenario, lens: nextLens })
+      isSelectableId(a.id) &&
+      isAngleVerticalAllowed(a.id, { scenario: nextScenario, lens: nextLens })
   ).map((a) => a.id);
   const nextAngleVertical: AngleVerticalId = pickFromIds(
     allowedVerticalAngles,
@@ -149,7 +169,7 @@ export function randomizeBoldDirection(
 
   const allowedFramings: readonly FramingCompositionId[] = FRAMING_OPTIONS.filter(
     (f) =>
-      isConcreteId(f.id) &&
+      isSelectableId(f.id) &&
       isFramingAllowed(f.id, {
         mode: nextMode,
         scenario: nextScenario,
@@ -163,7 +183,7 @@ export function randomizeBoldDirection(
 
   const allowedAttitudes: readonly AttitudeId[] = ATTITUDE_OPTIONS.filter(
     (a) =>
-      isConcreteId(a.id) &&
+      isSelectableId(a.id) &&
       isAttitudeAllowed(a.id, {
         includeProduct: current.includeProduct,
         scenario: nextScenario,
@@ -228,8 +248,24 @@ export function randomizeBoldDirection(
     nextModelPose = pickFromIds(allowedPoses, current.modelPose, rng);
   }
 
+  const directionCleared = clearRolledCustomFields(current, [
+    'format',
+    'mode',
+    'scenario',
+    'lighting',
+    'lens',
+    'cameraEffect',
+    'angleVertical',
+    'angleHorizontal',
+    'angleRoll',
+    'framing',
+    'film',
+    'attitude',
+  ]);
+
   const nextState: PromptDirectorState = {
     ...current,
+    ...directionCleared,
     mode: nextMode,
     format: nextFormat,
     scenario: nextScenario,
@@ -252,15 +288,6 @@ export function randomizeBoldDirection(
   return nextState;
 }
 
-function pickConcrete<T extends string>(
-  options: readonly CatalogOption<T>[],
-  previous: T,
-  rng: RandomFn
-): T {
-  const concrete = options.filter((opt) => isConcreteId(opt.id));
-  return pickDifferent(concrete, previous, rng);
-}
-
 export function randomizeModelAppearance(
   current: PromptDirectorState,
   rng: RandomFn = Math.random
@@ -270,7 +297,7 @@ export function randomizeModelAppearance(
   let nextFormat = current.format;
   if (!isFormatAllowed(nextFormat, nextMode)) {
     const allowedFormats: readonly FormatId[] = FORMAT_OPTIONS.filter(
-      (f) => isConcreteId(f.id) && isFormatAllowed(f.id, nextMode)
+      (f) => isSelectableId(f.id) && isFormatAllowed(f.id, nextMode)
     ).map((f) => f.id);
     nextFormat = pickFromIds(allowedFormats, current.format, rng);
   }
@@ -287,7 +314,7 @@ export function randomizeModelAppearance(
   ) {
     const allowedFramings: readonly FramingCompositionId[] = FRAMING_OPTIONS.filter(
       (f) =>
-        isConcreteId(f.id) &&
+        isSelectableId(f.id) &&
         isFramingAllowed(f.id, {
           mode: nextMode,
           scenario: current.scenario,
@@ -312,7 +339,7 @@ export function randomizeModelAppearance(
   ) {
     const allowedAttitudes: readonly AttitudeId[] = ATTITUDE_OPTIONS.filter(
       (a) =>
-        isConcreteId(a.id) &&
+        isSelectableId(a.id) &&
         isAttitudeAllowed(a.id, {
           includeProduct: current.includeProduct,
           scenario: current.scenario,
@@ -329,13 +356,13 @@ export function randomizeModelAppearance(
 
   if (current.modelSubjectType === 'animal') {
     const allowedSpecies: readonly AnimalSpeciesId[] = ANIMAL_SPECIES_OPTIONS.filter(
-      (s) => isConcreteId(s.id) && isAnimalSpeciesAllowed(s.id, current.scenario)
+      (s) => isSelectableId(s.id) && isAnimalSpeciesAllowed(s.id, current.scenario)
     ).map((s) => s.id);
     const animalSpecies: AnimalSpeciesId = pickFromIds(allowedSpecies, current.animalSpecies, rng);
 
     const allowedAnimalPoses: readonly AnimalPoseId[] = ANIMAL_POSE_OPTIONS.filter(
       (p) =>
-        isConcreteId(p.id) &&
+        isSelectableId(p.id) &&
         isAnimalPoseAllowed(p.id, {
           scenario: current.scenario,
           cameraEffect: current.cameraEffect,
@@ -344,8 +371,11 @@ export function randomizeModelAppearance(
     ).map((p) => p.id);
     const animalPose: AnimalPoseId = pickFromIds(allowedAnimalPoses, current.animalPose, rng);
 
+    const cleared = clearRolledCustomFields(current, ['animalSpecies', 'animalPose']);
+
     nextState = {
       ...current,
+      ...cleared,
       mode: nextMode,
       format: nextFormat,
       framing: nextFraming,
@@ -354,25 +384,25 @@ export function randomizeModelAppearance(
       animalPose,
     };
   } else {
-    const modelSex: ModelSexId = pickConcrete(MODEL_SEX_OPTIONS, current.modelSex, rng);
-    const modelEthnicity: ModelEthnicityId = pickConcrete(
+    const modelSex: ModelSexId = pickDifferent(MODEL_SEX_OPTIONS, current.modelSex, rng);
+    const modelEthnicity: ModelEthnicityId = pickDifferent(
       MODEL_ETHNICITY_OPTIONS,
       current.modelEthnicity,
       rng
     );
-    const modelHairColor: ModelHairColorId = pickConcrete(
+    const modelHairColor: ModelHairColorId = pickDifferent(
       MODEL_HAIR_COLOR_OPTIONS,
       current.modelHairColor,
       rng
     );
-    const modelHairCut: ModelHairCutId = pickConcrete(
+    const modelHairCut: ModelHairCutId = pickDifferent(
       MODEL_HAIR_CUT_OPTIONS,
       current.modelHairCut,
       rng
     );
 
     const allowedHairLengths: readonly ModelHairLengthId[] = MODEL_HAIR_LENGTH_OPTIONS.filter(
-      (l) => isConcreteId(l.id) && isHairLengthAllowed(l.id, modelHairCut)
+      (l) => isSelectableId(l.id) && isHairLengthAllowed(l.id, modelHairCut)
     ).map((l) => l.id);
     const modelHairLength: ModelHairLengthId = pickFromIds(
       allowedHairLengths,
@@ -381,7 +411,7 @@ export function randomizeModelAppearance(
     );
 
     const allowedOutfits: readonly ModelOutfitStyleId[] = MODEL_OUTFIT_STYLE_OPTIONS.filter(
-      (o) => isConcreteId(o.id) && isOutfitStyleAllowed(o.id, modelSex)
+      (o) => isSelectableId(o.id) && isOutfitStyleAllowed(o.id, modelSex)
     ).map((o) => o.id);
     const modelOutfitStyle: ModelOutfitStyleId = pickFromIds(
       allowedOutfits,
@@ -391,7 +421,7 @@ export function randomizeModelAppearance(
 
     const allowedPoses: readonly ModelPoseId[] = MODEL_POSE_OPTIONS.filter(
       (p) =>
-        isConcreteId(p.id) &&
+        isSelectableId(p.id) &&
         isModelPoseAllowed(p.id, {
           scenario: current.scenario,
           angleHorizontal: current.angleHorizontal,
@@ -399,8 +429,19 @@ export function randomizeModelAppearance(
     ).map((p) => p.id);
     const modelPose: ModelPoseId = pickFromIds(allowedPoses, current.modelPose, rng);
 
+    const cleared = clearRolledCustomFields(current, [
+      'modelSex',
+      'modelEthnicity',
+      'modelHairColor',
+      'modelHairCut',
+      'modelHairLength',
+      'modelOutfitStyle',
+      'modelPose',
+    ]);
+
     nextState = {
       ...current,
+      ...cleared,
       mode: nextMode,
       format: nextFormat,
       framing: nextFraming,

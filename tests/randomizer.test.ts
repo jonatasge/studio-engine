@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { isFieldSelected } from '../src/features/director/usePromptDirector';
 import { DEFAULT_STATE } from '../src/core/catalog';
 import { randomizeBoldDirection, randomizeModelAppearance } from '../src/core/randomizer';
 import type { PromptDirectorState } from '../src/types/prompt';
@@ -80,11 +81,27 @@ describe('randomizeBoldDirection', () => {
       if (modelState.lighting === 'sol-brutal') {
         expect(modelState.cameraEffect).not.toBe('shutter-drag-flash');
       }
-      expect(modelState.scenario).not.toBe('outro');
       expect(modelState.scenario).not.toBe('livre');
-      expect(stillState.lighting).not.toBe('outro');
       expect(stillState.lighting).not.toBe('livre');
     }
+  });
+
+  it('can roll Outro for fields and leaves Outro unselected/not included when rolled', () => {
+    const stateWithCustom: PromptDirectorState = {
+      ...DEFAULT_STATE,
+      mode: 'com-modelo',
+      format: 'editorial',
+      scenario: 'estudio-cru',
+      explicitOutros: ['format'],
+      customValues: { format: 'Custom format' },
+    };
+    const next = randomizeBoldDirection(stateWithCustom, () => 0.999);
+    expect(next.format).toBe('outro');
+    expect(next.scenario).toBe('outro');
+    expect(next.explicitOutros).not.toContain('format');
+    expect(next.customValues.format).toBeUndefined();
+    expect(isFieldSelected(next, 'format')).toBe(false);
+    expect(isFieldSelected(next, 'scenario')).toBe(false);
   });
 
   it('can roll still mode with full camera and format pool', () => {
@@ -107,7 +124,6 @@ describe('randomizeBoldDirection', () => {
     expect(rolled.modelHairLength).not.toBe('livre');
     expect(rolled.modelOutfitStyle).not.toBe('livre');
     expect(rolled.modelPose).not.toBe('livre');
-    expect(rolled.modelPose).not.toBe('outro');
     if (rolled.modelHairCut === 'raspado-buzz') {
       expect(rolled.modelHairLength).toBe('curto');
     }
@@ -116,6 +132,24 @@ describe('randomizeBoldDirection', () => {
   it('switches mode from still to com-modelo when randomizing model appearance', () => {
     const rolled = randomizeModelAppearance({ ...DEFAULT_STATE, mode: 'still' });
     expect(rolled.mode).toBe('com-modelo');
-    expect(rolled.modelSex).not.toBe('outro');
+    expect(rolled.modelSex).not.toBe('livre');
+  });
+
+  it('can roll Outro for model fields and leaves Outro unselected/not included when rolled', () => {
+    const stateWithModel: PromptDirectorState = {
+      ...DEFAULT_STATE,
+      mode: 'com-modelo',
+      modelSex: 'feminino',
+      modelPose: 'em-pe-reto',
+      explicitOutros: ['modelSex'],
+      customValues: { modelSex: 'Custom sex' },
+    };
+    const rolled = randomizeModelAppearance(stateWithModel, () => 0.999);
+    expect(rolled.modelSex).toBe('outro');
+    expect(rolled.modelPose).toBe('outro');
+    expect(rolled.explicitOutros).not.toContain('modelSex');
+    expect(rolled.customValues.modelSex).toBeUndefined();
+    expect(isFieldSelected(rolled, 'modelSex')).toBe(false);
+    expect(isFieldSelected(rolled, 'modelPose')).toBe(false);
   });
 });

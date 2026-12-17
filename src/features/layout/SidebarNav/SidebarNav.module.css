@@ -18,7 +18,11 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--amber-lux);
-  padding: 0.25rem 0.5rem;
+  padding: 0 0.65rem 0.25rem;
+}
+
+.sidebar-nav__link + .sidebar-nav__group {
+  padding-top: 1rem;
 }
 
 .sidebar-nav__link {
