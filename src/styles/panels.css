@@ -264,51 +264,6 @@
 
 /* Presets */
 
-.presets-grid:not(.is-expanded) .preset-card.is-collapsible {
-  display: none;
-}
-
-.presets-expand-row {
-  margin-top: 0.75rem;
-  display: flex;
-  justify-content: center;
-}
-
-.presets-expand-btn {
-  width: 100%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  padding: 0.56rem 0.9rem;
-  border-radius: var(--radius-md);
-  border: 1px dashed var(--border-hover);
-  background: rgba(10, 10, 10, 0.65);
-  color: var(--text-secondary);
-  font-family: var(--font-mono);
-  font-size: 0.71rem;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
-}
-
-.presets-expand-btn svg {
-  width: 14px;
-  height: 14px;
-  transition: transform 0.2s ease;
-}
-
-.presets-expand-btn:hover {
-  border-color: rgba(212, 175, 55, 0.6);
-  color: var(--amber-light);
-  background: rgba(212, 175, 55, 0.06);
-}
-
-.presets-expand-btn.is-expanded svg {
-  transform: rotate(180deg);
-}
-
 .preset-card {
   height: auto;
   width: 100%;
@@ -347,7 +302,6 @@
   background: #0d0d0d;
   overflow: hidden;
   border-bottom: 1px solid var(--border);
-  cursor: zoom-in;
 }
 
 .preset-thumb {
@@ -553,7 +507,6 @@
   background: #0d0d0d;
   overflow: hidden;
   border-bottom: 1px solid var(--border);
-  cursor: zoom-in;
 }
 
 .option-thumb {

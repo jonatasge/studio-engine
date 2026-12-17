@@ -27,7 +27,7 @@ export function PresetsPanel({
         </span>
       </div>
 
-      <CardGrid className="presets-grid is-expanded">
+      <CardGrid className="presets-grid">
         {DIRECTION_PRESETS.map((preset) => {
           const isActive = activePreset === preset.id;
           return (
