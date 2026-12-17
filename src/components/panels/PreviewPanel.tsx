@@ -93,57 +93,62 @@ export function PreviewPanel({
         </div>
       </div>
 
-      <div className="selected-mini-strip">
-        {selectedFields.length === 0 ? (
-          <span className="mini-strip-empty">
-            Nenhum parâmetro fixado — a IA escolhe livremente.
-          </span>
-        ) : (
-          selectedFields.map((f) => {
-            const val = state[f.key] as string;
-            const opt = f.options.find((o) => o.id === val) ?? f.options[0]!;
-            const imgUrl = opt.imageUrl ?? OPTION_PLACEHOLDER_IMAGE;
-            const customText = (state.customValues[f.key] ?? '').trim();
-            const label =
-              val === 'outro' ? customText || `${f.label}: Outro` : (opt.shortLabel ?? opt.label);
-            const isConflict = conflictingFields.has(f.key);
+      <div className="selected-strip-section">
+        <span className="panel-kicker">
+          Parâmetros Selecionados{selectedFields.length > 0 ? ` (${selectedFields.length})` : ''}
+        </span>
+        <div className="selected-mini-strip">
+          {selectedFields.length === 0 ? (
+            <span className="mini-strip-empty">
+              Nenhum parâmetro fixado — a IA escolhe livremente.
+            </span>
+          ) : (
+            selectedFields.map((f) => {
+              const val = state[f.key] as string;
+              const opt = f.options.find((o) => o.id === val) ?? f.options[0]!;
+              const imgUrl = opt.imageUrl ?? OPTION_PLACEHOLDER_IMAGE;
+              const customText = (state.customValues[f.key] ?? '').trim();
+              const label =
+                val === 'outro' ? customText || `${f.label}: Outro` : (opt.shortLabel ?? opt.label);
+              const isConflict = conflictingFields.has(f.key);
 
-            return (
-              <div
-                key={f.key}
-                className={`mini-chip${isConflict ? ' is-conflict' : ''}`}
-                title={`${f.label}: ${label}`}
-                onClick={() => onJumpToParam(f.key)}
-              >
-                <img
-                  className="mini-chip-img"
-                  src={imgUrl}
-                  alt=""
-                  onError={(event) => {
-                    if (event.currentTarget.src !== OPTION_PLACEHOLDER_IMAGE) {
-                      event.currentTarget.src = OPTION_PLACEHOLDER_IMAGE;
-                    }
-                  }}
-                />
-                <span className="mini-chip-text">
-                  {isConflict ? '⚠ ' : ''}
-                  {label}
-                </span>
-                <button
-                  type="button"
-                  className="mini-chip-remove"
-                  aria-label={`Remover ${f.label}`}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    onRemoveParam(f.key);
-                  }}
+              return (
+                <div
+                  key={f.key}
+                  className={`mini-chip${isConflict ? ' is-conflict' : ''}`}
+                  title={`${f.label}: ${label}`}
+                  onClick={() => onJumpToParam(f.key)}
                 >
-                  ×
-                </button>
-              </div>
-            );
-          })
-        )}
+                  <img
+                    className="mini-chip-img"
+                    src={imgUrl}
+                    alt=""
+                    onError={(event) => {
+                      if (event.currentTarget.src !== OPTION_PLACEHOLDER_IMAGE) {
+                        event.currentTarget.src = OPTION_PLACEHOLDER_IMAGE;
+                      }
+                    }}
+                  />
+                  <span className="mini-chip-text">
+                    {isConflict ? '⚠ ' : ''}
+                    {label}
+                  </span>
+                  <button
+                    type="button"
+                    className="mini-chip-remove"
+                    aria-label={`Remover ${f.label}`}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onRemoveParam(f.key);
+                    }}
+                  >
+                    ×
+                  </button>
+                </div>
+              );
+            })
+          )}
+        </div>
       </div>
 
       <div className="flow-output-body">
@@ -153,15 +158,6 @@ export function PreviewPanel({
             <h2 className="panel-title">Prompt Gerado</h2>
           </div>
           <div className="preview-toolbar">
-            <button
-              type="button"
-              className="secondary-btn"
-              style={{ padding: '0.3rem 0.6rem', fontSize: '0.72rem' }}
-              title="Voltar todos os parâmetros para Outro"
-              onClick={onResetAll}
-            >
-              <span>Limpar Seleções</span>
-            </button>
             <div className="lang-switch" role="group" aria-label="Idioma do prompt">
               <button
                 type="button"

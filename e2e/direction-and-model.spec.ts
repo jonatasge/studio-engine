@@ -94,8 +94,8 @@ test.describe('Direção Fotográfica, Modelo & Regras Contextuais', () => {
     const afterRemoveCount = await page.locator('.mini-chip').count();
     expect(afterRemoveCount).toBe(initialCount - 1);
 
-    // Limpar Seleções reseta tudo
-    await page.getByRole('button', { name: 'Limpar Seleções' }).click();
+    // Resetar limpa tudo
+    await page.getByRole('button', { name: 'Resetar', exact: true }).click();
     await expect(page.locator('.selected-mini-strip')).toContainText('Nenhum parâmetro fixado');
   });
 });

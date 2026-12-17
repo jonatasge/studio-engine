@@ -139,7 +139,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 1rem 1.1rem;
+  padding: 0.75em;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -148,10 +148,11 @@
 }
 
 .flow-output-body {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  overflow-y: auto;
+  overflow: hidden;
   min-height: 0;
 }
 
@@ -159,12 +160,23 @@
   display: none;
 }
 
+.selected-strip-section {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
 .selected-mini-strip {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.42rem;
-  padding-bottom: 0.55rem;
-  border-bottom: 1px solid var(--border);
+  align-content: flex-start;
+  gap: 0.5rem;
+  max-height: 9.2rem;
+  overflow-y: auto;
+  border: none;
 }
 
 .mini-chip {
@@ -210,7 +222,7 @@
   appearance: none;
   border: 0;
   background: transparent;
-  color: var(--text-muted);
+  color: var(--amber-lux);
   cursor: pointer;
   padding: 0 0.12rem;
   font-size: 0.85rem;
