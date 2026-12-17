@@ -8,7 +8,12 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    include: ['tests/**/*.test.ts'],
+    environmentOptions: {
+      jsdom: {
+        url: 'http://localhost/',
+      },
+    },
+    include: ['tests/**/*.test.{ts,tsx}'],
     globals: false,
   },
 });
