@@ -22,7 +22,6 @@ import {
   PRODUCT_CATEGORIES,
   REFERENCE_TYPES,
   SCENARIO_OPTIONS,
-  TARGET_MODELS,
   findOption,
   findPreset,
 } from '../core/catalog';
@@ -130,6 +129,10 @@ export function sanitizeState(raw: unknown): PromptDirectorState {
     ? candidate.cameraEffect
     : DEFAULT_STATE.cameraEffect;
 
+  const explicitOutros: CustomFieldKey[] = Array.isArray(candidate.explicitOutros)
+    ? candidate.explicitOutros.filter((k): k is CustomFieldKey => typeof k === 'string')
+    : [];
+
   return {
     brandName: typeof candidate.brandName === 'string' ? candidate.brandName : DEFAULT_STATE.brandName,
     category: isValidId(PRODUCT_CATEGORIES, candidate.category)
@@ -188,14 +191,13 @@ export function sanitizeState(raw: unknown): PromptDirectorState {
         ? candidate.modelPose
         : DEFAULT_STATE.modelPose,
     customValues,
+    explicitOutros,
     antiAiLock:
       typeof candidate.antiAiLock === 'boolean'
         ? candidate.antiAiLock
         : DEFAULT_STATE.antiAiLock,
     language: candidate.language === 'en' ? 'en' : 'pt',
-    targetModel: isValidId(TARGET_MODELS, candidate.targetModel)
-      ? candidate.targetModel
-      : DEFAULT_STATE.targetModel,
+    targetModel: 'generic',
   };
 }
 
@@ -203,16 +205,16 @@ export function loadDraftState(
   storage: Storage | null = getDefaultStorage()
 ): PromptDirectorState {
   if (!storage) {
-    return { ...DEFAULT_STATE, references: [...DEFAULT_STATE.references], customValues: {} };
+    return { ...DEFAULT_STATE, references: [...DEFAULT_STATE.references], customValues: {}, explicitOutros: [] };
   }
   try {
     const raw = storage.getItem(DRAFT_STORAGE_KEY);
     if (!raw) {
-      return { ...DEFAULT_STATE, references: [...DEFAULT_STATE.references], customValues: {} };
+      return { ...DEFAULT_STATE, references: [...DEFAULT_STATE.references], customValues: {}, explicitOutros: [] };
     }
     return sanitizeState(JSON.parse(raw));
   } catch {
-    return { ...DEFAULT_STATE, references: [...DEFAULT_STATE.references], customValues: {} };
+    return { ...DEFAULT_STATE, references: [...DEFAULT_STATE.references], customValues: {}, explicitOutros: [] };
   }
 }
 

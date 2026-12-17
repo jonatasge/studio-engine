@@ -219,6 +219,14 @@ function cleanText(value: string): string {
   return value.replace(/\s+/g, ' ').trim();
 }
 
+function isFieldActive(key: CustomFieldKey, id: string, state: PromptDirectorState): boolean {
+  if (id !== 'outro' && id !== 'livre') return true;
+  if (id === 'outro') {
+    return cleanText(state.customValues[key] ?? '').length > 0 || state.explicitOutros.includes(key);
+  }
+  return false;
+}
+
 function resolveCustomOrFree(
   key: CustomFieldKey,
   id: string,
@@ -425,7 +433,7 @@ function resolveModelAppearanceLine(
     list: readonly { id: T; promptPt: string; promptEn: string }[],
     id: T
   ): string => {
-    if (id === 'livre') return '';
+    if (!isFieldActive(key, id, state)) return '';
     if (id === 'outro') {
       return resolveCustomOrFree(key, id, state, '', tracker);
     }
@@ -457,157 +465,116 @@ function buildDirectionBlock(state: PromptDirectorState): string {
   const tracker = { hasEmptyOutro: false };
   const preset = findPreset(state.activePreset);
 
-  const formatText = resolveCustomOrFree(
-    'format',
-    state.format,
-    state,
-    resolveFormatPrompt(state.format, state.mode, isEn),
-    tracker
-  );
+  const formatActive = isFieldActive('format', state.format, state);
+  const modeActive = isFieldActive('mode', state.mode, state);
+  const scenarioActive = isFieldActive('scenario', state.scenario, state);
+  const lightingActive = isFieldActive('lighting', state.lighting, state);
+  const lensActive = isFieldActive('lens', state.lens, state);
+  const cameraEffectActive =
+    state.cameraEffect !== 'natural' && isFieldActive('cameraEffect', state.cameraEffect, state);
+  const angleVActive = isFieldActive('angleVertical', state.angleVertical, state);
+  const angleHActive =
+    state.angleVertical !== 'vista-topo' &&
+    state.angleHorizontal !== 'frontal' &&
+    isFieldActive('angleHorizontal', state.angleHorizontal, state);
+  const angleRActive =
+    state.angleVertical !== 'vista-topo' &&
+    state.angleRoll !== 'reto' &&
+    isFieldActive('angleRoll', state.angleRoll, state);
+  const framingActive = isFieldActive('framing', state.framing, state);
+  const filmActive = isFieldActive('film', state.film, state);
+  const attitudeActive = state.mode !== 'still' && isFieldActive('attitude', state.attitude, state);
+
+  const formatText = formatActive
+    ? resolveCustomOrFree('format', state.format, state, resolveFormatPrompt(state.format, state.mode, isEn), tracker)
+    : '';
   const modeOpt = findOption(MODE_OPTIONS, state.mode);
-  const modeText = resolveCustomOrFree(
-    'mode',
-    state.mode,
-    state,
-    isEn ? modeOpt.promptEn : modeOpt.promptPt,
-    tracker
-  );
-  const scenarioText = resolveCustomOrFree(
-    'scenario',
-    state.scenario,
-    state,
-    resolveScenarioForLighting(state.scenario, state.lighting, isEn),
-    tracker
-  );
+  const modeText = modeActive
+    ? resolveCustomOrFree('mode', state.mode, state, isEn ? modeOpt.promptEn : modeOpt.promptPt, tracker)
+    : '';
+  const scenarioText = scenarioActive
+    ? resolveCustomOrFree('scenario', state.scenario, state, resolveScenarioForLighting(state.scenario, state.lighting, isEn), tracker)
+    : '';
   const lightingOpt = findOption(LIGHTING_OPTIONS, state.lighting);
-  const lightingText = resolveCustomOrFree(
-    'lighting',
-    state.lighting,
-    state,
-    isEn ? lightingOpt.promptEn : lightingOpt.promptPt,
-    tracker
-  );
-  const lensText = resolveCustomOrFree(
-    'lens',
-    state.lens,
-    state,
-    resolveLensPrompt(state.lens, state.cameraEffect, state.framing, isEn),
-    tracker
-  );
-  const cameraEffectText =
-    state.cameraEffect === 'natural'
-      ? ''
-      : resolveCustomOrFree(
-          'cameraEffect',
-          state.cameraEffect,
-          state,
-          resolveCameraEffectPrompt(state.cameraEffect, state.mode, isEn, state.scenario, state.lighting),
-          tracker
-        );
+  const lightingText = lightingActive
+    ? resolveCustomOrFree('lighting', state.lighting, state, isEn ? lightingOpt.promptEn : lightingOpt.promptPt, tracker)
+    : '';
+  const lensText = lensActive
+    ? resolveCustomOrFree('lens', state.lens, state, resolveLensPrompt(state.lens, state.cameraEffect, state.framing, isEn), tracker)
+    : '';
+  const cameraEffectText = cameraEffectActive
+    ? resolveCustomOrFree(
+        'cameraEffect',
+        state.cameraEffect,
+        state,
+        resolveCameraEffectPrompt(state.cameraEffect, state.mode, isEn, state.scenario, state.lighting),
+        tracker
+      )
+    : '';
 
-  const angleText = (() => {
+  const angleParts: string[] = [];
+  if (angleVActive) {
     if (state.angleVertical === 'outro') {
-      const v = resolveCustomOrFree('angleVertical', state.angleVertical, state, '', tracker);
-      const extras: string[] = [v];
-      if (state.angleHorizontal !== 'frontal') {
-        extras.push(
-          resolveCustomOrFree(
-            'angleHorizontal',
-            state.angleHorizontal,
-            state,
-            isEn
-              ? findOption(ANGLE_HORIZONTAL_OPTIONS, state.angleHorizontal).promptEn
-              : findOption(ANGLE_HORIZONTAL_OPTIONS, state.angleHorizontal).promptPt,
-            tracker
-          )
-        );
-      }
-      if (state.angleRoll !== 'reto') {
-        extras.push(
-          resolveCustomOrFree(
-            'angleRoll',
-            state.angleRoll,
-            state,
-            isEn
-              ? findOption(ANGLE_ROLL_OPTIONS, state.angleRoll).promptEn
-              : findOption(ANGLE_ROLL_OPTIONS, state.angleRoll).promptPt,
-            tracker
-          )
-        );
-      }
-      return extras.filter(Boolean).join(', ');
+      angleParts.push(resolveCustomOrFree('angleVertical', state.angleVertical, state, '', tracker));
+    } else {
+      angleParts.push(resolveAnglePrompt(state.angleVertical, 'frontal', 'reto', state.mode, isEn));
     }
-
-    const base = resolveAnglePrompt(
-      state.angleVertical,
-      state.angleHorizontal,
-      state.angleRoll,
-      state.mode,
-      isEn
-    );
-    if (state.angleVertical === 'vista-topo') return base;
-
-    const parts = [base];
+  }
+  if (angleHActive) {
     if (state.angleHorizontal === 'outro') {
-      parts[0] = parts[0]!.replace(
-        `, ${isEn ? findOption(ANGLE_HORIZONTAL_OPTIONS, state.angleHorizontal).promptEn : findOption(ANGLE_HORIZONTAL_OPTIONS, state.angleHorizontal).promptPt}`,
-        ''
-      );
-      parts.push(resolveCustomOrFree('angleHorizontal', state.angleHorizontal, state, '', tracker));
+      angleParts.push(resolveCustomOrFree('angleHorizontal', state.angleHorizontal, state, '', tracker));
+    } else {
+      const hOpt = findOption(ANGLE_HORIZONTAL_OPTIONS, state.angleHorizontal);
+      const hOverride = state.mode === 'still' ? ANGLE_STILL_OVERRIDES[state.angleHorizontal] : undefined;
+      angleParts.push(hOverride ? (isEn ? hOverride.en : hOverride.pt) : isEn ? hOpt.promptEn : hOpt.promptPt);
     }
+  }
+  if (angleRActive) {
     if (state.angleRoll === 'outro') {
-      parts[0] = parts[0]!.replace(
-        `, ${isEn ? findOption(ANGLE_ROLL_OPTIONS, state.angleRoll).promptEn : findOption(ANGLE_ROLL_OPTIONS, state.angleRoll).promptPt}`,
-        ''
-      );
-      parts.push(resolveCustomOrFree('angleRoll', state.angleRoll, state, '', tracker));
+      angleParts.push(resolveCustomOrFree('angleRoll', state.angleRoll, state, '', tracker));
+    } else {
+      const rOpt = findOption(ANGLE_ROLL_OPTIONS, state.angleRoll);
+      angleParts.push(isEn ? rOpt.promptEn : rOpt.promptPt);
     }
-    return parts.filter(Boolean).join(', ');
-  })();
+  }
+  const angleText = angleParts.join(', ');
 
-  const framingText = resolveCustomOrFree(
-    'framing',
-    state.framing,
-    state,
-    resolveFramingPrompt(state.framing, state.mode, isEn),
-    tracker
-  );
+  const framingText = framingActive
+    ? resolveCustomOrFree('framing', state.framing, state, resolveFramingPrompt(state.framing, state.mode, isEn), tracker)
+    : '';
   const filmOpt = findOption(FILM_OPTIONS, state.film);
-  const filmText = resolveCustomOrFree(
-    'film',
-    state.film,
-    state,
-    isEn ? filmOpt.promptEn : filmOpt.promptPt,
-    tracker
-  );
-  const attitudeText = resolveCustomOrFree(
-    'attitude',
-    state.attitude,
-    state,
-    resolveAttitudePrompt(state.attitude, state.angleHorizontal, state.framing, isEn),
-    tracker
-  );
+  const filmText = filmActive
+    ? resolveCustomOrFree('film', state.film, state, isEn ? filmOpt.promptEn : filmOpt.promptPt, tracker)
+    : '';
+  const attitudeText = attitudeActive
+    ? resolveCustomOrFree(
+        'attitude',
+        state.attitude,
+        state,
+        resolveAttitudePrompt(state.attitude, state.angleHorizontal, state.framing, isEn),
+        tracker
+      )
+    : '';
   const modelAppearanceLine = resolveModelAppearanceLine(state, tracker);
 
   const lines: string[] = [];
+  const headerParts = [formatText, modeText].filter(Boolean);
 
   if (isEn) {
-    lines.push(`[DIRECTION] ${formatText}. ${modeText}.`);
-    lines.push(`Set: ${scenarioText}.`);
-    lines.push(`Lighting: ${lightingText}.`);
-    lines.push(`Lens & Optics: ${lensText}${preset ? `; ${preset.directiveEn}` : ''}.`);
-    if (cameraEffectText) {
-      lines.push(`Camera & Shutter Effect: ${cameraEffectText}.`);
-    }
-    lines.push(`Camera Angle: ${angleText}.`);
-    lines.push(`Framing & Composition: ${framingText}.`);
-    lines.push(`Film/Finish: ${filmText}.`);
-    if (modelAppearanceLine) {
-      lines.push(modelAppearanceLine);
-    }
-    if (state.mode !== 'still') {
-      lines.push(`Subject Action: ${attitudeText}.`);
-    }
+    lines.push(
+      headerParts.length > 0
+        ? `[DIRECTION] ${headerParts.join('. ')}.`
+        : '[DIRECTION] Open creative direction — AI freely chooses unspecified parameters.'
+    );
+    if (scenarioText) lines.push(`Set: ${scenarioText}.`);
+    if (lightingText) lines.push(`Lighting: ${lightingText}.`);
+    if (lensText) lines.push(`Lens & Optics: ${lensText}${preset ? `; ${preset.directiveEn}` : ''}.`);
+    if (cameraEffectText) lines.push(`Camera & Shutter Effect: ${cameraEffectText}.`);
+    if (angleText) lines.push(`Camera Angle: ${angleText}.`);
+    if (framingText) lines.push(`Framing & Composition: ${framingText}.`);
+    if (filmText) lines.push(`Film/Finish: ${filmText}.`);
+    if (modelAppearanceLine) lines.push(modelAppearanceLine);
+    if (attitudeText) lines.push(`Subject Action: ${attitudeText}.`);
     if (tracker.hasEmptyOutro && state.targetModel === 'gemini-nano-banana') {
       lines.push(
         'Required action: for any field marked [PROPOSE NON-TRADITIONAL OPTIONS], propose 3 unconventional creative options and ask for my choice before generating the image.'
@@ -617,22 +584,20 @@ function buildDirectionBlock(state: PromptDirectorState): string {
       lines.push('Output: single full-bleed photograph, zero overlaid text, borders, or watermarks.');
     }
   } else {
-    lines.push(`[DIREÇÃO] ${formatText}. ${modeText}.`);
-    lines.push(`Cenário: ${scenarioText}.`);
-    lines.push(`Iluminação: ${lightingText}.`);
-    lines.push(`Lente & Óptica: ${lensText}${preset ? `; ${preset.directivePt}` : ''}.`);
-    if (cameraEffectText) {
-      lines.push(`Efeito de Câmera & Obturador: ${cameraEffectText}.`);
-    }
-    lines.push(`Ângulo de Câmera: ${angleText}.`);
-    lines.push(`Plano & Composição: ${framingText}.`);
-    lines.push(`Película/Acabamento: ${filmText}.`);
-    if (modelAppearanceLine) {
-      lines.push(modelAppearanceLine);
-    }
-    if (state.mode !== 'still') {
-      lines.push(`Atitude/Ação: ${attitudeText}.`);
-    }
+    lines.push(
+      headerParts.length > 0
+        ? `[DIREÇÃO] ${headerParts.join('. ')}.`
+        : '[DIREÇÃO] Direção aberta — escolha criativa livre da IA para os parâmetros não especificados.'
+    );
+    if (scenarioText) lines.push(`Cenário: ${scenarioText}.`);
+    if (lightingText) lines.push(`Iluminação: ${lightingText}.`);
+    if (lensText) lines.push(`Lente & Óptica: ${lensText}${preset ? `; ${preset.directivePt}` : ''}.`);
+    if (cameraEffectText) lines.push(`Efeito de Câmera & Obturador: ${cameraEffectText}.`);
+    if (angleText) lines.push(`Ângulo de Câmera: ${angleText}.`);
+    if (framingText) lines.push(`Plano & Composição: ${framingText}.`);
+    if (filmText) lines.push(`Película/Acabamento: ${filmText}.`);
+    if (modelAppearanceLine) lines.push(modelAppearanceLine);
+    if (attitudeText) lines.push(`Atitude/Ação: ${attitudeText}.`);
     if (tracker.hasEmptyOutro && state.targetModel === 'gemini-nano-banana') {
       lines.push(
         'Ação obrigatória: para os itens marcados como [PROPOR OPÇÕES FORA DO PADRÃO], proponha 3 opções criativas fora do padrão tradicional e pergunte minha escolha antes de gerar a imagem.'
@@ -666,23 +631,54 @@ function buildAntiAiLock(state: PromptDirectorState): string {
   return `[TRAVA ANTI-IA] Proibido render 3D/CGI plástico e objeto flutuante. Exigido micro-imperfeições reais de superfície, sombra de contato firme ${textureTailPt}`;
 }
 
-export function detectCombinationWarnings(state: PromptDirectorState): string[] {
+export function detectCombinationConflicts(state: PromptDirectorState): {
+  warnings: string[];
+  conflictingFields: Set<CustomFieldKey>;
+} {
   const warnings: string[] = [];
+  const conflictingFields = new Set<CustomFieldKey>();
 
   if (state.mode === 'com-modelo' && state.format === 'ecommerce-still') {
     warnings.push('E-commerce / Still combina melhor com o modo Still / Produto Isolado.');
+    conflictingFields.add('mode');
+    conflictingFields.add('format');
   }
   if (state.lens === 'macro-detalhes' && (state.framing === 'corpo-inteiro' || state.framing === 'plano-aberto')) {
     warnings.push('Macro 100mm conflita com Plano Aberto/Corpo Inteiro (adaptado no prompt para 100mm à distância).');
+    conflictingFields.add('lens');
+    conflictingFields.add('framing');
   }
   if (state.angleHorizontal === 'ponto-de-vista-pov' && state.framing === 'sobre-ombro') {
     warnings.push('POV (1ª pessoa) e Sobre o Ombro (3ª pessoa) são perspectivas opostas.');
+    conflictingFields.add('angleHorizontal');
+    conflictingFields.add('framing');
   }
   if (state.mode === 'com-modelo' && state.angleHorizontal === 'vista-costas' && state.framing === 'close-up') {
     warnings.push('Close-up no rosto conflita com Vista de costas.');
+    conflictingFields.add('angleHorizontal');
+    conflictingFields.add('framing');
+  }
+  if (state.mode !== 'still' && state.framing === 'simetrico' && state.attitude === 'enquadramento-assimetrico') {
+    warnings.push('Composição Simétrica conflita com Corte Assimétrico.');
+    conflictingFields.add('framing');
+    conflictingFields.add('attitude');
+  }
+  if (state.mode !== 'still' && state.angleHorizontal === 'vista-costas' && state.attitude === 'olhar-dominante') {
+    warnings.push('Vista de costas conflita com Olhar dominante para a lente.');
+    conflictingFields.add('angleHorizontal');
+    conflictingFields.add('attitude');
+  }
+  if (state.lighting === 'sol-brutal' && state.cameraEffect === 'shutter-drag-flash') {
+    warnings.push('Flash + Arrasto noturno conflita com Sol brutal de meio-dia.');
+    conflictingFields.add('lighting');
+    conflictingFields.add('cameraEffect');
   }
 
-  return warnings;
+  return { warnings, conflictingFields };
+}
+
+export function detectCombinationWarnings(state: PromptDirectorState): string[] {
+  return detectCombinationConflicts(state).warnings;
 }
 
 export function buildPrompt(state: PromptDirectorState): string {
@@ -711,19 +707,26 @@ export function buildDirectionSummary(state: PromptDirectorState): string {
   const film = findOption(FILM_OPTIONS, state.film);
 
   const specs = [
-    lighting.shortLabel ?? lighting.label,
-    lens.shortLabel ?? lens.label,
-    cameraEffect.id !== 'natural' ? (cameraEffect.shortLabel ?? cameraEffect.label) : '',
-    angleVertical.id !== 'nivel-olhos' ? (angleVertical.shortLabel ?? angleVertical.label) : '',
-    angleVertical.id !== 'vista-topo' && angleHorizontal.id !== 'frontal'
+    lighting.id !== 'outro' ? (lighting.shortLabel ?? lighting.label) : '',
+    lens.id !== 'outro' ? (lens.shortLabel ?? lens.label) : '',
+    cameraEffect.id !== 'natural' && cameraEffect.id !== 'outro'
+      ? (cameraEffect.shortLabel ?? cameraEffect.label)
+      : '',
+    angleVertical.id !== 'nivel-olhos' && angleVertical.id !== 'outro'
+      ? (angleVertical.shortLabel ?? angleVertical.label)
+      : '',
+    angleVertical.id !== 'vista-topo' && angleHorizontal.id !== 'frontal' && angleHorizontal.id !== 'outro'
       ? (angleHorizontal.shortLabel ?? angleHorizontal.label)
       : '',
-    angleVertical.id !== 'vista-topo' && angleRoll.id !== 'reto'
+    angleVertical.id !== 'vista-topo' && angleRoll.id !== 'reto' && angleRoll.id !== 'outro'
       ? (angleRoll.shortLabel ?? angleRoll.label)
       : '',
-    framing.id !== 'plano-medio' ? (framing.shortLabel ?? framing.label) : '',
-    film.shortLabel ?? film.label,
+    framing.id !== 'plano-medio' && framing.id !== 'outro'
+      ? (framing.shortLabel ?? framing.label)
+      : '',
+    film.id !== 'outro' ? (film.shortLabel ?? film.label) : '',
   ].filter(Boolean);
 
-  return preset ? `${preset.label} · ${specs.join(' · ')}` : specs.join(' · ');
+  if (preset) return specs.length > 0 ? `${preset.label} · ${specs.join(' · ')}` : preset.label;
+  return specs.length > 0 ? specs.join(' · ') : 'Direção Livre (IA)';
 }

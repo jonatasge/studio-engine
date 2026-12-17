@@ -257,6 +257,7 @@ describe('prompt-builder', () => {
       targetModel: 'gemini-nano-banana',
       lighting: 'outro',
       customValues: {},
+      explicitOutros: ['lighting'],
       activePreset: null,
     });
     expect(emptyOutroGemini).toContain('Iluminação: [PROPOR OPÇÕES FORA DO PADRÃO].');
@@ -267,6 +268,7 @@ describe('prompt-builder', () => {
       targetModel: 'generic',
       lighting: 'outro',
       customValues: {},
+      explicitOutros: ['lighting'],
       activePreset: null,
     });
     expect(emptyOutroGeneric).toContain('escolha criativa não-convencional fora do padrão tradicional');

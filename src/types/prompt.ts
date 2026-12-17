@@ -312,6 +312,7 @@ export interface PromptDirectorState {
   modelOutfitStyle: ModelOutfitStyleId;
   modelPose: ModelPoseId;
   customValues: Partial<Record<CustomFieldKey, string>>;
+  explicitOutros: CustomFieldKey[];
   antiAiLock: boolean;
   language: PromptLanguage;
   targetModel: TargetModelId;

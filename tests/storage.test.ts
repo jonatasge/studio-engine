@@ -87,7 +87,7 @@ describe('storage service', () => {
     );
     const migratedDutch = loadDraftState(storage);
     expect(migratedDutch.angleRoll).toBe('angulo-holandes');
-    expect(migratedDutch.angleVertical).toBe('nivel-olhos');
+    expect(migratedDutch.angleVertical).toBe(DEFAULT_STATE.angleVertical);
   });
 
   it('returns default state when localStorage has corrupted JSON', () => {

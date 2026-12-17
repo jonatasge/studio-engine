@@ -23,14 +23,13 @@ import {
   PRODUCT_CATEGORIES,
   REFERENCE_TYPES,
   SCENARIO_OPTIONS,
-  TARGET_MODELS,
   detectMatchingPreset,
   findOption,
   findPreset,
 } from '../core/catalog';
 import {
   buildPrompt,
-  detectCombinationWarnings,
+  detectCombinationConflicts,
   resolveAnglePrompt,
   resolveCameraEffectPrompt,
   resolveFormatPrompt,
@@ -74,15 +73,7 @@ import type {
   ReferenceTypeId,
   ScenarioId,
   ShootingModeId,
-  TargetModelId,
 } from '../types/prompt';
-
-function renderTargetModelIcon(icon: 'gemini' | 'generic'): string {
-  if (icon === 'gemini') {
-    return `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C12.8 7.2 16.8 11.2 22 12C16.8 12.8 12.8 16.8 12 22C11.2 16.8 7.2 12.8 2 12C7.2 11.2 11.2 7.2 12 2Z"/></svg>`;
-  }
-  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8"/><path d="M3.6 15h16.8"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>`;
-}
 
 function escapeHtml(value: string): string {
   return value
@@ -137,9 +128,43 @@ async function copyTextToClipboard(text: string): Promise<boolean> {
   }
 }
 
+type NavSectionId = 'produto' | 'presets' | 'historico' | CustomFieldKey;
+
+interface PickerFieldConfig {
+  key: CustomFieldKey;
+  label: string;
+  section: 'direction' | 'model';
+  options: readonly CatalogOption<string>[];
+}
+
+const PICKER_FIELDS: readonly PickerFieldConfig[] = [
+  { key: 'format', label: 'Formato', section: 'direction', options: FORMAT_OPTIONS },
+  { key: 'mode', label: 'Modo', section: 'direction', options: MODE_OPTIONS },
+  { key: 'scenario', label: 'Cenário', section: 'direction', options: SCENARIO_OPTIONS },
+  { key: 'lighting', label: 'Iluminação', section: 'direction', options: LIGHTING_OPTIONS },
+  { key: 'lens', label: 'Lente / Óptica', section: 'direction', options: LENS_OPTIONS },
+  { key: 'cameraEffect', label: 'Efeitos de Câmera', section: 'direction', options: CAMERA_EFFECT_OPTIONS },
+  { key: 'angleVertical', label: 'Ângulo — Vertical', section: 'direction', options: ANGLE_VERTICAL_OPTIONS },
+  { key: 'angleHorizontal', label: 'Ângulo — Posição', section: 'direction', options: ANGLE_HORIZONTAL_OPTIONS },
+  { key: 'angleRoll', label: 'Ângulo — Rotação', section: 'direction', options: ANGLE_ROLL_OPTIONS },
+  { key: 'framing', label: 'Plano & Composição', section: 'direction', options: FRAMING_OPTIONS },
+  { key: 'film', label: 'Película / Acabamento', section: 'direction', options: FILM_OPTIONS },
+  { key: 'attitude', label: 'Atitude / Ação', section: 'direction', options: ATTITUDE_OPTIONS },
+  { key: 'modelSex', label: 'Modelo — Sexo', section: 'model', options: MODEL_SEX_OPTIONS },
+  { key: 'modelEthnicity', label: 'Modelo — Etnia', section: 'model', options: MODEL_ETHNICITY_OPTIONS },
+  { key: 'modelHairColor', label: 'Cabelo — Cor', section: 'model', options: MODEL_HAIR_COLOR_OPTIONS },
+  { key: 'modelHairCut', label: 'Cabelo — Corte', section: 'model', options: MODEL_HAIR_CUT_OPTIONS },
+  { key: 'modelHairLength', label: 'Cabelo — Comprimento', section: 'model', options: MODEL_HAIR_LENGTH_OPTIONS },
+  { key: 'modelOutfitStyle', label: 'Estilo da Roupa', section: 'model', options: MODEL_OUTFIT_STYLE_OPTIONS },
+  { key: 'modelPose', label: 'Pose', section: 'model', options: MODEL_POSE_OPTIONS },
+];
+
 export class StudioEngineApp {
   private resetPresetZoom: (() => void) | null = null;
   private resetOptionZoom: (() => void) | null = null;
+  private activeNav: NavSectionId = 'produto';
+  private mobileMenuOpen = false;
+  private mobileSheetExpanded = false;
   private readonly root: HTMLElement;
   private state: PromptDirectorState;
   private history: HistoryEntry[];
@@ -180,70 +205,8 @@ export class StudioEngineApp {
       .join('');
   }
 
-  private renderOptionCardsHtml<T extends string>(
-    group: string,
-    options: readonly CatalogOption<T>[]
-  ): string {
-    const cardsHtml = options
-      .map((opt) => {
-        const imgUrl = opt.imageUrl ?? OPTION_PLACEHOLDER_IMAGE;
-        const isPlaceholder = imgUrl === OPTION_PLACEHOLDER_IMAGE;
-        return `
-          <div
-            class="option-card${isPlaceholder ? ' is-placeholder' : ''}"
-            data-group="${group}"
-            data-value="${opt.id}"
-            role="button"
-            tabindex="0"
-            aria-pressed="false"
-          >
-            <div class="option-thumb-wrap">
-              <img
-                class="option-thumb"
-                src="${imgUrl}"
-                alt="Pré-visualização: ${escapeHtml(opt.label)}"
-                loading="lazy"
-                decoding="async"
-                onerror="this.onerror=null;this.src='${OPTION_PLACEHOLDER_IMAGE}'"
-              />
-              <button
-                type="button"
-                class="option-zoom-btn"
-                data-option-preview="${group}:${opt.id}"
-                aria-label="Ampliar comparação de ${escapeHtml(opt.label)}"
-                title="Comparar com imagem base"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <circle cx="11" cy="11" r="7" />
-                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                  <line x1="11" y1="8" x2="11" y2="14" />
-                  <line x1="8" y1="11" x2="14" y2="11" />
-                </svg>
-              </button>
-            </div>
-            <div class="option-body">
-              <span class="option-name">${escapeHtml(opt.label)}</span>
-              <span class="option-indicator" aria-hidden="true"></span>
-            </div>
-          </div>
-        `;
-      })
-      .join('');
-
-    return `${cardsHtml}
-      <div class="custom-outro-wrap" data-custom-wrap="${group}" hidden>
-        <input
-          type="text"
-          class="text-input custom-outro-input"
-          data-custom-input="${group}"
-          placeholder="Descreva sua opção personalizada (ou deixe vazio para a IA propor opções)..."
-        />
-      </div>`;
-  }
-
   private mountShell(): void {
     const initialVisiblePresets = 3;
-    const hiddenPresetsCount = Math.max(0, DIRECTION_PRESETS.length - initialVisiblePresets);
 
     const presetsHtml = DIRECTION_PRESETS.map(
       (preset, index) => `
@@ -292,24 +255,17 @@ export class StudioEngineApp {
       `
     ).join('');
 
-    const targetModelsHtml = TARGET_MODELS.map(
-      (model) => `
-        <button
-          type="button"
-          class="target-model-btn"
-          data-target-model="${model.id}"
-          title="${escapeHtml(model.description)}"
-        >
-          ${renderTargetModelIcon(model.icon)}
-          <span>${escapeHtml(model.label)}</span>
-        </button>
-      `
-    ).join('');
-
     this.root.innerHTML = `
       <header class="top-header">
         <div class="header-inner">
           <div class="brand-group">
+            <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Abrir menu de categorias" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            </button>
             <div class="brand-mark" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="2.5" y="5" width="19" height="14" rx="2.5" />
@@ -330,10 +286,29 @@ export class StudioEngineApp {
         </div>
       </header>
 
-      <main class="workspace">
-        <section class="controls-column" aria-label="Controles de direção criativa">
-          <!-- 01. PRODUTO E MARCA -->
-          <article class="panel">
+      <div class="mobile-drawer-backdrop" id="mobile-drawer-backdrop"></div>
+
+      <main class="flow-workspace">
+        <!-- ESQUERDA: MENU DE CATEGORIAS -->
+        <aside class="flow-sidebar" id="flow-sidebar" aria-label="Navegação de categorias">
+          <div class="flow-sidebar-actions">
+            <button type="button" class="randomize-btn" id="randomize-btn" title="Sortear direção">
+              <span>🎲 Direção</span>
+            </button>
+            <button type="button" class="randomize-btn" id="randomize-model-btn" title="Sortear modelo">
+              <span>🎲 Modelo</span>
+            </button>
+            <button type="button" class="secondary-btn flow-sidebar-clear" id="clear-params-btn" title="Voltar todos os parâmetros para Outro">
+              <span>Limpar Seleções</span>
+            </button>
+          </div>
+          <nav id="flow-sidebar-nav"></nav>
+        </aside>
+
+        <!-- CENTRO: CONTEÚDO DA CATEGORIA ATIVA -->
+        <section class="flow-center" id="flow-center" aria-label="Opções do item selecionado">
+          <!-- PRODUTO & REFERÊNCIAS -->
+          <article class="panel" id="center-panel-produto">
             <div class="panel-header">
               <div>
                 <span class="panel-kicker">01 // Bloco de Produto &amp; Marca</span>
@@ -390,152 +365,6 @@ export class StudioEngineApp {
                 ${refsHtml}
               </div>
             </div>
-          </article>
-
-          <!-- 02. PRESETS DE DIREÇÃO -->
-          <article class="panel">
-            <div class="panel-header">
-              <div>
-                <span class="panel-kicker">02 // Presets de Direção (1 Clique)</span>
-                <h2 class="panel-title">Direções Autorais</h2>
-              </div>
-              <span class="panel-badge" id="active-preset-badge">Custom</span>
-            </div>
-
-            <div class="presets-grid" id="presets-grid">
-              ${presetsHtml}
-            </div>
-
-            ${
-              hiddenPresetsCount > 0
-                ? `
-              <div class="presets-expand-row">
-                <button type="button" class="presets-expand-btn" id="toggle-presets-btn" aria-expanded="false">
-                  <span id="toggle-presets-label">Ver mais ${hiddenPresetsCount} presets</span>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polyline points="6 9 12 15 18 9" />
-                  </svg>
-                </button>
-              </div>
-            `
-                : ''
-            }
-          </article>
-
-          <!-- 03. SELETORES INDIVIDUAIS + SORTEAR -->
-          <article class="panel">
-            <div class="panel-header">
-              <div>
-                <span class="panel-kicker">03 // Direção Fotográfica Modular</span>
-                <h2 class="panel-title">Parâmetros Individuais</h2>
-              </div>
-              <button type="button" class="randomize-btn" id="randomize-btn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="3" y="3" width="18" height="18" rx="3" />
-                  <circle cx="8.5" cy="8.5" r="1" fill="currentColor" stroke="none" />
-                  <circle cx="15.5" cy="8.5" r="1" fill="currentColor" stroke="none" />
-                  <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none" />
-                  <circle cx="8.5" cy="15.5" r="1" fill="currentColor" stroke="none" />
-                  <circle cx="15.5" cy="15.5" r="1" fill="currentColor" stroke="none" />
-                </svg>
-                <span>Sortear Direção Ousada</span>
-              </button>
-            </div>
-
-            <div class="selector-stack">
-              <div class="selector-block">
-                <span class="field-label">Formato</span>
-                <div class="option-cards-grid">
-                  ${this.renderOptionCardsHtml('format', FORMAT_OPTIONS)}
-                </div>
-              </div>
-
-              <div class="selector-block">
-                <span class="field-label">Modo</span>
-                <div class="option-cards-grid">
-                  ${this.renderOptionCardsHtml('mode', MODE_OPTIONS)}
-                </div>
-              </div>
-
-              <div class="selector-block">
-                <span class="field-label">Cenário</span>
-                <div class="option-cards-grid">
-                  ${this.renderOptionCardsHtml('scenario', SCENARIO_OPTIONS)}
-                </div>
-              </div>
-
-              <div class="selector-block">
-                <span class="field-label">Iluminação</span>
-                <div class="option-cards-grid">
-                  ${this.renderOptionCardsHtml('lighting', LIGHTING_OPTIONS)}
-                </div>
-              </div>
-
-              <div class="selector-block">
-                <span class="field-label">Lente / Óptica</span>
-                <div class="option-cards-grid">
-                  ${this.renderOptionCardsHtml('lens', LENS_OPTIONS)}
-                </div>
-              </div>
-
-              <div class="selector-block">
-                <span class="field-label">Efeitos de Câmera &amp; Profundidade</span>
-                <div class="option-cards-grid">
-                  ${this.renderOptionCardsHtml('cameraEffect', CAMERA_EFFECT_OPTIONS)}
-                </div>
-              </div>
-
-              <div class="selector-block">
-                <span class="field-label">Ângulo — Eixo Vertical (Altura)</span>
-                <div class="option-cards-grid">
-                  ${this.renderOptionCardsHtml('angleVertical', ANGLE_VERTICAL_OPTIONS)}
-                </div>
-              </div>
-
-              <div class="selector-block" id="angle-horizontal-block">
-                <div class="field-label-row">
-                  <span class="field-label">Ângulo — Posição / Perspectiva</span>
-                  <span class="still-note" id="angle-horizontal-note"></span>
-                </div>
-                <div class="option-cards-grid">
-                  ${this.renderOptionCardsHtml('angleHorizontal', ANGLE_HORIZONTAL_OPTIONS)}
-                </div>
-              </div>
-
-              <div class="selector-block" id="angle-roll-block">
-                <div class="field-label-row">
-                  <span class="field-label">Ângulo — Rotação do Horizonte</span>
-                  <span class="still-note" id="angle-roll-note"></span>
-                </div>
-                <div class="option-cards-grid">
-                  ${this.renderOptionCardsHtml('angleRoll', ANGLE_ROLL_OPTIONS)}
-                </div>
-              </div>
-
-              <div class="selector-block">
-                <span class="field-label">Plano &amp; Composição</span>
-                <div class="option-cards-grid">
-                  ${this.renderOptionCardsHtml('framing', FRAMING_OPTIONS)}
-                </div>
-              </div>
-
-              <div class="selector-block">
-                <span class="field-label">Película / Acabamento</span>
-                <div class="option-cards-grid">
-                  ${this.renderOptionCardsHtml('film', FILM_OPTIONS)}
-                </div>
-              </div>
-
-              <div class="selector-block" id="attitude-block">
-                <div class="field-label-row">
-                  <span class="field-label">Atitude / Ação (Com Modelo)</span>
-                  <span class="still-note" id="attitude-note"></span>
-                </div>
-                <div class="option-cards-grid">
-                  ${this.renderOptionCardsHtml('attitude', ATTITUDE_OPTIONS)}
-                </div>
-              </div>
-            </div>
 
             <div class="anti-ai-box">
               <label class="anti-ai-toggle" id="anti-ai-label">
@@ -553,86 +382,88 @@ export class StudioEngineApp {
             </div>
           </article>
 
-          <article class="panel" id="step4-model-panel">
+          <!-- PRESETS -->
+          <article class="panel" id="center-panel-presets" hidden>
             <div class="panel-header">
               <div>
-                <span class="panel-kicker">04 // Aparência do Modelo</span>
-                <h2 class="panel-title">Perfil &amp; Styling do Modelo</h2>
-                <span class="still-note" id="step4-disabled-note"></span>
+                <span class="panel-kicker">02 // Presets de Direção</span>
+                <h2 class="panel-title">Direções Prontas de Campanha</h2>
               </div>
-              <button type="button" class="randomize-btn" id="randomize-model-btn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="3" y="3" width="18" height="18" rx="3" />
-                  <circle cx="8.5" cy="8.5" r="1" fill="currentColor" stroke="none" />
-                  <circle cx="15.5" cy="8.5" r="1" fill="currentColor" stroke="none" />
-                  <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none" />
-                  <circle cx="8.5" cy="15.5" r="1" fill="currentColor" stroke="none" />
-                  <circle cx="15.5" cy="15.5" r="1" fill="currentColor" stroke="none" />
-                </svg>
-                <span>Sortear Modelo</span>
+              <span class="panel-badge is-amber" id="active-preset-badge">Direção Custom</span>
+            </div>
+
+            <div class="presets-grid is-expanded" id="presets-grid">
+              ${presetsHtml}
+            </div>
+          </article>
+
+          <!-- CAMPO ATIVO (DIREÇÃO / MODELO) -->
+          <article class="panel" id="center-panel-field" hidden>
+            <div class="panel-header">
+              <div>
+                <span class="panel-kicker" id="center-field-kicker">Direção</span>
+                <h2 class="panel-title" id="center-field-title">Campo</h2>
+                <span class="still-note" id="center-field-note"></span>
+              </div>
+              <button type="button" class="secondary-btn" id="center-clear-field-btn" title="Deixar este campo para a IA (Outro)">
+                <span>Limpar campo</span>
               </button>
             </div>
 
-            <div class="selectors-stack step4-fields" id="step4-fields">
-              <div class="selector-block">
-                <span class="field-label">Sexo</span>
-                <div class="option-cards-grid">
-                  ${this.renderOptionCardsHtml('modelSex', MODEL_SEX_OPTIONS)}
-                </div>
-              </div>
+            <div class="option-cards-grid" id="center-options-grid"></div>
 
-              <div class="selector-block">
-                <span class="field-label">Etnia</span>
-                <div class="option-cards-grid">
-                  ${this.renderOptionCardsHtml('modelEthnicity', MODEL_ETHNICITY_OPTIONS)}
-                </div>
-              </div>
-
-              <div class="selector-block">
-                <span class="field-label">Cabelo — Cor</span>
-                <div class="option-cards-grid">
-                  ${this.renderOptionCardsHtml('modelHairColor', MODEL_HAIR_COLOR_OPTIONS)}
-                </div>
-              </div>
-
-              <div class="selector-block">
-                <span class="field-label">Cabelo — Corte / Textura</span>
-                <div class="option-cards-grid">
-                  ${this.renderOptionCardsHtml('modelHairCut', MODEL_HAIR_CUT_OPTIONS)}
-                </div>
-              </div>
-
-              <div class="selector-block">
-                <span class="field-label">Cabelo — Comprimento</span>
-                <div class="option-cards-grid">
-                  ${this.renderOptionCardsHtml('modelHairLength', MODEL_HAIR_LENGTH_OPTIONS)}
-                </div>
-              </div>
-
-              <div class="selector-block">
-                <span class="field-label">Estilo da Roupa</span>
-                <div class="option-cards-grid">
-                  ${this.renderOptionCardsHtml('modelOutfitStyle', MODEL_OUTFIT_STYLE_OPTIONS)}
-                </div>
-              </div>
-
-              <div class="selector-block">
-                <span class="field-label">Pose</span>
-                <div class="option-cards-grid">
-                  ${this.renderOptionCardsHtml('modelPose', MODEL_POSE_OPTIONS)}
-                </div>
-              </div>
+            <div class="custom-outro-wrap" id="center-custom-wrap" hidden style="margin-top: 0.75rem;">
+              <input
+                type="text"
+                class="text-input custom-outro-input"
+                id="center-custom-input"
+                placeholder="Descreva sua opção personalizada (ou deixe vazio para a IA propor opções)..."
+              />
             </div>
+          </article>
+
+          <!-- HISTÓRICO -->
+          <article class="panel history-panel" id="center-panel-historico" hidden>
+            <div class="panel-header">
+              <div>
+                <span class="panel-kicker">Histórico Local</span>
+                <h2 class="panel-title">Últimos ${MAX_HISTORY_ITEMS} Prompts</h2>
+              </div>
+              <button type="button" class="inline-link-btn" id="clear-history-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="3 6 5 6 21 6" />
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                  <path d="M10 11v6" />
+                  <path d="M14 11v6" />
+                  <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                </svg>
+                <span>Limpar tudo</span>
+              </button>
+            </div>
+            <div class="history-list" id="history-list"></div>
           </article>
         </section>
 
-        <aside class="output-column" aria-label="Preview do prompt e histórico">
-          <!-- PREVIEW DO PROMPT -->
-          <article class="panel preview-panel">
-            <div class="panel-header">
+        <!-- DIREITA (DESKTOP) / BOTTOM SHEET (MOBILE): RESULTADO DO PROMPT + MINIATURAS -->
+        <aside class="flow-output" id="flow-output" aria-label="Resultado do prompt e seleções">
+          <div class="sheet-handle-bar" id="sheet-handle-bar">
+            <div>
+              <div class="sheet-handle-pill"></div>
+              <span class="sheet-handle-title" id="sheet-handle-title">Prompt &amp; Seleções</span>
+            </div>
+            <div class="sheet-handle-actions">
+              <button type="button" class="copy-btn" id="sheet-copy-btn" style="padding: 0.3rem 0.65rem; font-size: 0.72rem;">Copiar</button>
+              <button type="button" class="sheet-toggle-btn" id="sheet-toggle-btn">Expandir ▲</button>
+            </div>
+          </div>
+
+          <div class="selected-mini-strip" id="selected-mini-strip"></div>
+
+          <div class="flow-output-body">
+            <div class="panel-header" style="margin-bottom: 0;">
               <div>
-                <span class="panel-kicker">04 // Saída Técnica em Tempo Real</span>
-                <h2 class="panel-title" id="preview-title">Prompt Otimizado · Gemini</h2>
+                <span class="panel-kicker">Saída em Tempo Real</span>
+                <h2 class="panel-title" id="preview-title">Prompt Gerado</h2>
               </div>
               <div class="preview-toolbar">
                 <div class="lang-switch" role="group" aria-label="Idioma do prompt">
@@ -642,14 +473,6 @@ export class StudioEngineApp {
               </div>
             </div>
 
-            <div class="target-model-bar" role="group" aria-label="Otimização de IA de destino">
-              <span class="target-model-label">Otimizar para:</span>
-              <div class="target-model-group">
-                ${targetModelsHtml}
-              </div>
-            </div>
-
-            <div class="spec-strip" id="spec-strip"></div>
             <div class="combination-warnings" id="combination-warnings" hidden></div>
 
             <div
@@ -666,23 +489,12 @@ export class StudioEngineApp {
             </div>
 
             <div class="action-bar">
-              <button type="button" class="secondary-btn" id="reset-direction-btn" title="Resetar direção fotográfica">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-                  <path d="M3 3v5h5" />
-                </svg>
+              <button type="button" class="secondary-btn" id="reset-direction-btn" title="Resetar tudo">
                 <span>Resetar</span>
               </button>
-
-              <button type="button" class="secondary-btn" id="save-history-btn" title="Salvar snapshot no histórico local">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
-                  <polyline points="17 21 17 13 7 13 7 21" />
-                  <polyline points="7 3 7 8 15 8" />
-                </svg>
+              <button type="button" class="secondary-btn" id="save-history-btn" title="Salvar no histórico">
                 <span>Salvar</span>
               </button>
-
               <button type="button" class="copy-btn" id="copy-prompt-btn">
                 <svg id="copy-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <rect x="9" y="9" width="13" height="13" rx="2" />
@@ -691,36 +503,9 @@ export class StudioEngineApp {
                 <span id="copy-btn-label">Copiar Prompt</span>
               </button>
             </div>
-          </article>
-
-          <!-- HISTÓRICO LOCAL -->
-          <article class="panel">
-            <div class="panel-header">
-              <div>
-                <span class="panel-kicker">05 // Histórico Local</span>
-                <h2 class="panel-title">Últimos ${MAX_HISTORY_ITEMS} Prompts</h2>
-              </div>
-              <button type="button" class="inline-link-btn" id="clear-history-btn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polyline points="3 6 5 6 21 6" />
-                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                  <path d="M10 11v6" />
-                  <path d="M14 11v6" />
-                  <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
-                </svg>
-                <span>Limpar tudo</span>
-              </button>
-            </div>
-
-            <div class="history-list" id="history-list"></div>
-          </article>
+          </div>
         </aside>
       </main>
-
-      <footer class="site-footer">
-        <span>STUDIO ENGINE // PROMPT DIRECTOR</span>
-        <span>Execução 100% local no navegador · Histórico salvo em localStorage</span>
-      </footer>
 
       <div class="modal-backdrop" id="history-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <div class="modal-card">
@@ -953,6 +738,147 @@ export class StudioEngineApp {
     this.resetPresetZoom = this.setupZoomModal('preset', '#preset-modal-img');
     this.resetOptionZoom = this.setupZoomModal('option', '.option-compare-img');
 
+    const mobileMenuBtn = this.root.querySelector<HTMLButtonElement>('#mobile-menu-btn');
+    const mobileBackdrop = this.root.querySelector<HTMLElement>('#mobile-drawer-backdrop');
+    const sidebarNav = this.root.querySelector<HTMLElement>('#flow-sidebar-nav');
+    const centerOptionsGrid = this.root.querySelector<HTMLElement>('#center-options-grid');
+    const centerClearBtn = this.root.querySelector<HTMLButtonElement>('#center-clear-field-btn');
+    const centerCustomInput = this.root.querySelector<HTMLInputElement>('#center-custom-input');
+    const miniStrip = this.root.querySelector<HTMLElement>('#selected-mini-strip');
+    const sheetHandleBar = this.root.querySelector<HTMLElement>('#sheet-handle-bar');
+    const sheetCopyBtn = this.root.querySelector<HTMLButtonElement>('#sheet-copy-btn');
+
+    mobileMenuBtn?.addEventListener('click', () => {
+      this.mobileMenuOpen = !this.mobileMenuOpen;
+      this.syncMobileDrawer();
+    });
+
+    mobileBackdrop?.addEventListener('click', () => {
+      this.mobileMenuOpen = false;
+      this.syncMobileDrawer();
+    });
+
+    sidebarNav?.addEventListener('click', (event) => {
+      const btn = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-nav-id]');
+      if (!btn) return;
+      this.activeNav = btn.dataset.navId as NavSectionId;
+      this.mobileMenuOpen = false;
+      this.syncMobileDrawer();
+      this.renderSidebarNav();
+      this.renderCenterPanel();
+    });
+
+    centerOptionsGrid?.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement | null;
+      if (!target) return;
+
+      const zoomBtn = target.closest<HTMLElement>('[data-option-preview]');
+      if (zoomBtn) {
+        event.stopPropagation();
+        const [group, value] = (zoomBtn.dataset.optionPreview ?? '').split(':');
+        if (group && value) {
+          this.openOptionCompareModal(group, value);
+        }
+        return;
+      }
+
+      const card = target.closest<HTMLElement>('[data-group][data-value]');
+      if (!card) return;
+      const group = card.dataset.group as CustomFieldKey;
+      const value = card.dataset.value ?? '';
+      this.selectCenterOption(group, value);
+    });
+
+    centerClearBtn?.addEventListener('click', () => {
+      if (this.activeNav === 'produto' || this.activeNav === 'presets' || this.activeNav === 'historico') {
+        return;
+      }
+      this.clearSingleParam(this.activeNav);
+    });
+
+    centerCustomInput?.addEventListener('input', () => {
+      if (this.activeNav === 'produto' || this.activeNav === 'presets' || this.activeNav === 'historico') {
+        return;
+      }
+      const key = this.activeNav;
+      const nextCustom = { ...this.state.customValues, [key]: centerCustomInput.value };
+      this.state.customValues = nextCustom;
+      if (centerCustomInput.value.trim()) {
+        this.state.explicitOutros = this.state.explicitOutros.filter((k) => k !== key);
+      } else if (!this.state.explicitOutros.includes(key)) {
+        this.state.explicitOutros = [...this.state.explicitOutros, key];
+      }
+      this.persistAndSync(false);
+    });
+
+    miniStrip?.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement | null;
+      if (!target) return;
+      const removeBtn = target.closest<HTMLElement>('[data-remove-param]');
+      if (removeBtn) {
+        event.stopPropagation();
+        this.clearSingleParam(removeBtn.dataset.removeParam as CustomFieldKey);
+        return;
+      }
+      const chip = target.closest<HTMLElement>('[data-jump-param]');
+      if (chip) {
+        this.activeNav = chip.dataset.jumpParam as NavSectionId;
+        this.renderSidebarNav();
+        this.renderCenterPanel();
+      }
+    });
+
+    sheetHandleBar?.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('#sheet-copy-btn')) return;
+      this.mobileSheetExpanded = !this.mobileSheetExpanded;
+      this.syncMobileSheet();
+    });
+
+    sheetCopyBtn?.addEventListener('click', async (event) => {
+      event.stopPropagation();
+      const prompt = buildPrompt(this.state);
+      const copied = await copyTextToClipboard(prompt);
+      this.history = recordPromptInHistory(this.state, this.history);
+      this.renderHistory();
+      if (copied) {
+        sheetCopyBtn.textContent = 'Copiado!';
+        window.setTimeout(() => {
+          sheetCopyBtn.textContent = 'Copiar';
+        }, 1600);
+      }
+    });
+
+    const clearParamsBtn = this.root.querySelector<HTMLButtonElement>('#clear-params-btn');
+    clearParamsBtn?.addEventListener('click', () => {
+      this.state = {
+        ...this.state,
+        activePreset: null,
+        format: 'outro',
+        mode: 'outro',
+        scenario: 'outro',
+        lighting: 'outro',
+        lens: 'outro',
+        cameraEffect: 'outro',
+        angleVertical: 'outro',
+        angleHorizontal: 'outro',
+        angleRoll: 'outro',
+        framing: 'outro',
+        film: 'outro',
+        attitude: 'outro',
+        modelSex: 'outro',
+        modelEthnicity: 'outro',
+        modelHairColor: 'outro',
+        modelHairCut: 'outro',
+        modelHairLength: 'outro',
+        modelOutfitStyle: 'outro',
+        modelPose: 'outro',
+        customValues: {},
+        explicitOutros: [],
+      };
+      this.persistAndSync(true);
+    });
+
     const togglePresetsBtn = this.root.querySelector<HTMLButtonElement>('#toggle-presets-btn');
     togglePresetsBtn?.addEventListener('click', () => {
       this.presetsExpanded = !this.presetsExpanded;
@@ -1026,15 +952,6 @@ export class StudioEngineApp {
         if (lang !== 'pt' && lang !== 'en') return;
         this.state.language = lang;
         this.persistAndSync(false);
-      });
-    });
-
-    this.root.querySelectorAll<HTMLButtonElement>('button[data-target-model]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const modelId = btn.dataset.targetModel as TargetModelId;
-        if (!TARGET_MODELS.some((m) => m.id === modelId)) return;
-        this.state.targetModel = modelId;
-        this.persistAndSync(true);
       });
     });
 
@@ -1162,7 +1079,10 @@ export class StudioEngineApp {
 
     document.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape') return;
-      if (this.activeOptionModal !== null) {
+      if (this.mobileMenuOpen) {
+        this.mobileMenuOpen = false;
+        this.syncMobileDrawer();
+      } else if (this.activeOptionModal !== null) {
         this.closeOptionCompareModal();
       } else if (this.activePresetModalId !== null) {
         this.closePresetImageModal();
@@ -1239,7 +1159,7 @@ export class StudioEngineApp {
     return this.state.mode === 'still' || this.state.references.includes('modelo-cenario');
   }
 
-  private setupZoomModal(key: 'preset' | 'option', imgSelector: string): () => void {
+  private setupZoomModal(key: 'preset' | 'option' | 'picker', imgSelector: string): () => void {
     const controls = this.root.querySelector<HTMLElement>(`[data-zoom-controls="${key}"]`);
     const surfaces = Array.from(
       this.root.querySelectorAll<HTMLElement>(`[data-zoom-surface="${key}"]`)
@@ -1587,13 +1507,8 @@ export class StudioEngineApp {
       titleEl.textContent = entry.brandLabel;
     }
     if (metaEl) {
-      const modelLabel =
-        entry.state.targetModel === 'gemini-nano-banana'
-          ? 'Gemini'
-          : 'Não otimizar';
       metaEl.innerHTML = `
         <span class="history-cat">${escapeHtml(entry.categoryLabel)}</span>
-        <span class="history-cat">${escapeHtml(modelLabel)}</span>
         <span class="history-time">${escapeHtml(formatTimestamp(entry.createdAt))}</span>
       `;
     }
@@ -1747,6 +1662,304 @@ export class StudioEngineApp {
     }
   }
 
+  private isFieldSelected(key: CustomFieldKey): boolean {
+    if (this.state.mode === 'still' && (key === 'attitude' || key.startsWith('model'))) {
+      return false;
+    }
+    if (this.state.references.includes('modelo-cenario') && key.startsWith('model')) {
+      return false;
+    }
+    if (
+      this.state.angleVertical === 'vista-topo' &&
+      (key === 'angleHorizontal' || key === 'angleRoll')
+    ) {
+      return false;
+    }
+    const val = this.state[key] as string;
+    if (val !== 'outro' && val !== 'livre') return true;
+    if (val === 'outro') {
+      const custom = (this.state.customValues[key] ?? '').trim();
+      return custom.length > 0 || this.state.explicitOutros.includes(key);
+    }
+    return false;
+  }
+
+  private isPickerFieldDisabled(key: CustomFieldKey): boolean {
+    if (this.state.mode === 'still' && (key === 'attitude' || key.startsWith('model'))) {
+      return true;
+    }
+    if (this.state.references.includes('modelo-cenario') && key.startsWith('model')) {
+      return true;
+    }
+    if (
+      this.state.angleVertical === 'vista-topo' &&
+      (key === 'angleHorizontal' || key === 'angleRoll')
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  private clearSingleParam(key: CustomFieldKey): void {
+    (this.state as unknown as Record<string, unknown>)[key] = 'outro';
+    const nextCustom = { ...this.state.customValues };
+    delete nextCustom[key];
+    this.state.customValues = nextCustom;
+    this.state.explicitOutros = this.state.explicitOutros.filter((k) => k !== key);
+    if (!key.startsWith('model')) {
+      this.state.activePreset = detectMatchingPreset(this.state);
+    }
+    this.persistAndSync(false);
+  }
+
+  private selectCenterOption(key: CustomFieldKey, value: string): void {
+    const current = this.state[key] as string;
+    const isSelected = this.isFieldSelected(key);
+
+    if (value !== 'outro' && current === value && isSelected) {
+      this.clearSingleParam(key);
+      return;
+    }
+
+    (this.state as unknown as Record<string, unknown>)[key] = value;
+
+    const nextCustom = { ...this.state.customValues };
+    let nextExplicit = this.state.explicitOutros.filter((k) => k !== key);
+
+    if (value === 'outro') {
+      const trimmed = (nextCustom[key] ?? '').trim();
+      if (!trimmed) {
+        nextExplicit = [...nextExplicit, key];
+      }
+    } else {
+      delete nextCustom[key];
+    }
+
+    this.state.customValues = nextCustom;
+    this.state.explicitOutros = nextExplicit;
+
+    if (!key.startsWith('model')) {
+      this.state.activePreset = detectMatchingPreset(this.state);
+    }
+
+    this.persistAndSync(false);
+
+    if (value === 'outro') {
+      const input = this.root.querySelector<HTMLInputElement>('#center-custom-input');
+      input?.focus();
+    }
+  }
+
+  private syncMobileDrawer(): void {
+    const sidebar = this.root.querySelector<HTMLElement>('#flow-sidebar');
+    const backdrop = this.root.querySelector<HTMLElement>('#mobile-drawer-backdrop');
+    const btn = this.root.querySelector<HTMLButtonElement>('#mobile-menu-btn');
+    sidebar?.classList.toggle('is-open', this.mobileMenuOpen);
+    backdrop?.classList.toggle('is-open', this.mobileMenuOpen);
+    btn?.setAttribute('aria-expanded', String(this.mobileMenuOpen));
+  }
+
+  private syncMobileSheet(): void {
+    const sheet = this.root.querySelector<HTMLElement>('#flow-output');
+    const toggleBtn = this.root.querySelector<HTMLButtonElement>('#sheet-toggle-btn');
+    sheet?.classList.toggle('is-expanded', this.mobileSheetExpanded);
+    if (toggleBtn) {
+      toggleBtn.textContent = this.mobileSheetExpanded ? 'Recolher ▼' : 'Expandir ▲';
+    }
+  }
+
+  private renderSidebarNav(): void {
+    const nav = this.root.querySelector<HTMLElement>('#flow-sidebar-nav');
+    if (!nav) return;
+
+    const navBtn = (id: NavSectionId, label: string, selected = false, muted = false): string => `
+      <button
+        type="button"
+        class="picker-field-btn${this.activeNav === id ? ' is-active' : ''}${muted ? ' is-muted' : ''}"
+        data-nav-id="${id}"
+      >
+        <span>${escapeHtml(label)}</span>
+        ${selected ? '<span class="picker-field-dot" title="Selecionado"></span>' : ''}
+      </button>
+    `;
+
+    const dirItems = PICKER_FIELDS.filter((f) => f.section === 'direction')
+      .map((f) => navBtn(f.key, f.label, this.isFieldSelected(f.key), this.isPickerFieldDisabled(f.key)))
+      .join('');
+
+    const modelItems = PICKER_FIELDS.filter((f) => f.section === 'model')
+      .map((f) => navBtn(f.key, f.label, this.isFieldSelected(f.key), this.isPickerFieldDisabled(f.key)))
+      .join('');
+
+    nav.innerHTML = `
+      <div class="picker-sidebar-group">Início</div>
+      ${navBtn('produto', 'Produto & Referências', this.state.productDescription.trim().length > 0)}
+      ${navBtn('presets', 'Presets de Direção', this.state.activePreset !== null)}
+      ${navBtn('historico', `Histórico (${this.history.length})`, false)}
+      <div class="picker-sidebar-group">Direção Fotográfica</div>
+      ${dirItems}
+      <div class="picker-sidebar-group">Aparência do Modelo</div>
+      ${modelItems}
+    `;
+  }
+
+  private renderCenterPanel(): void {
+    const pProduto = this.root.querySelector<HTMLElement>('#center-panel-produto');
+    const pPresets = this.root.querySelector<HTMLElement>('#center-panel-presets');
+    const pField = this.root.querySelector<HTMLElement>('#center-panel-field');
+    const pHistorico = this.root.querySelector<HTMLElement>('#center-panel-historico');
+
+    if (pProduto) pProduto.hidden = this.activeNav !== 'produto';
+    if (pPresets) pPresets.hidden = this.activeNav !== 'presets';
+    if (pHistorico) pHistorico.hidden = this.activeNav !== 'historico';
+
+    const isField =
+      this.activeNav !== 'produto' &&
+      this.activeNav !== 'presets' &&
+      this.activeNav !== 'historico';
+    if (pField) pField.hidden = !isField;
+    if (!isField) return;
+
+    const config = PICKER_FIELDS.find((f) => f.key === this.activeNav);
+    if (!config) return;
+
+    const kickerEl = this.root.querySelector<HTMLElement>('#center-field-kicker');
+    const titleEl = this.root.querySelector<HTMLElement>('#center-field-title');
+    const noteEl = this.root.querySelector<HTMLElement>('#center-field-note');
+    const clearBtn = this.root.querySelector<HTMLButtonElement>('#center-clear-field-btn');
+    const grid = this.root.querySelector<HTMLElement>('#center-options-grid');
+    const customWrap = this.root.querySelector<HTMLElement>('#center-custom-wrap');
+    const customInput = this.root.querySelector<HTMLInputElement>('#center-custom-input');
+
+    const isDisabled = this.isPickerFieldDisabled(config.key);
+    const isSelected = this.isFieldSelected(config.key);
+    const activeVal = isSelected ? (this.state[config.key] as string) : '';
+
+    if (kickerEl) {
+      kickerEl.textContent =
+        config.section === 'model' ? 'Aparência do Modelo' : 'Direção Fotográfica';
+    }
+    if (titleEl) {
+      titleEl.textContent = config.label;
+    }
+    if (noteEl) {
+      if (this.state.mode === 'still' && (config.key === 'attitude' || config.section === 'model')) {
+        noteEl.textContent = 'Desativado no modo Still / Produto Isolado';
+      } else if (this.state.references.includes('modelo-cenario') && config.section === 'model') {
+        noteEl.textContent = 'Desativado porque "Ref. de Modelo / Cenário" está marcado';
+      } else if (
+        this.state.angleVertical === 'vista-topo' &&
+        (config.key === 'angleHorizontal' || config.key === 'angleRoll')
+      ) {
+        noteEl.textContent = 'Ignorado em Vista de Topo (90°)';
+      } else {
+        noteEl.textContent = '';
+      }
+    }
+    if (clearBtn) {
+      clearBtn.hidden = !isSelected;
+    }
+
+    if (grid) {
+      grid.classList.toggle('is-disabled', isDisabled);
+      grid.innerHTML = config.options
+        .map((opt) => {
+          const imgUrl = opt.imageUrl ?? OPTION_PLACEHOLDER_IMAGE;
+          const isPlaceholder = imgUrl === OPTION_PLACEHOLDER_IMAGE;
+          const isActive = activeVal === opt.id;
+          return `
+            <div
+              class="option-card${isPlaceholder ? ' is-placeholder' : ''}${isActive ? ' is-active' : ''}"
+              data-group="${config.key}"
+              data-value="${opt.id}"
+              role="button"
+              tabindex="0"
+              aria-pressed="${isActive}"
+            >
+              <div class="option-thumb-wrap">
+                <img
+                  class="option-thumb"
+                  src="${imgUrl}"
+                  alt="Pré-visualização: ${escapeHtml(opt.label)}"
+                  loading="lazy"
+                  decoding="async"
+                  onerror="this.onerror=null;this.src='${OPTION_PLACEHOLDER_IMAGE}'"
+                />
+                <button
+                  type="button"
+                  class="option-zoom-btn"
+                  data-option-preview="${config.key}:${opt.id}"
+                  aria-label="Ampliar ${escapeHtml(opt.label)}"
+                  title="Ampliar / Detalhes"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    <line x1="11" y1="8" x2="11" y2="14" />
+                    <line x1="8" y1="11" x2="14" y2="11" />
+                  </svg>
+                </button>
+              </div>
+              <div class="option-body">
+                <span class="option-name">${escapeHtml(opt.label)}</span>
+                <span class="option-indicator" aria-hidden="true"></span>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    if (customWrap && customInput) {
+      const showCustom = isSelected && activeVal === 'outro';
+      customWrap.hidden = !showCustom;
+      const nextVal = this.state.customValues[config.key] ?? '';
+      if (customInput.value !== nextVal) {
+        customInput.value = nextVal;
+      }
+    }
+  }
+
+  private renderSelectedMiniStrip(conflictingFields: Set<CustomFieldKey>): void {
+    const strip = this.root.querySelector<HTMLElement>('#selected-mini-strip');
+    const sheetTitle = this.root.querySelector<HTMLElement>('#sheet-handle-title');
+    if (!strip) return;
+
+    const selected = PICKER_FIELDS.filter((f) => this.isFieldSelected(f.key));
+    if (sheetTitle) {
+      sheetTitle.textContent =
+        selected.length > 0 ? `Seleções (${selected.length})` : 'Direção Livre (IA)';
+    }
+
+    if (selected.length === 0) {
+      strip.innerHTML =
+        '<span class="mini-strip-empty">Nenhum parâmetro fixado — a IA escolhe livremente.</span>';
+      return;
+    }
+
+    strip.innerHTML = selected
+      .map((f) => {
+        const val = this.state[f.key] as string;
+        const opt = f.options.find((o) => o.id === val) ?? f.options[0]!;
+        const imgUrl = opt.imageUrl ?? OPTION_PLACEHOLDER_IMAGE;
+        const customText = (this.state.customValues[f.key] ?? '').trim();
+        const label =
+          val === 'outro'
+            ? customText || `${f.label}: Outro`
+            : (opt.shortLabel ?? opt.label);
+        const isConflict = conflictingFields.has(f.key);
+
+        return `
+          <div class="mini-chip${isConflict ? ' is-conflict' : ''}" data-jump-param="${f.key}" title="${escapeHtml(f.label)}: ${escapeHtml(label)}">
+            <img class="mini-chip-img" src="${imgUrl}" alt="" onerror="this.onerror=null;this.src='${OPTION_PLACEHOLDER_IMAGE}'" />
+            <span class="mini-chip-text">${isConflict ? '⚠ ' : ''}${escapeHtml(label)}</span>
+            <button type="button" class="mini-chip-remove" data-remove-param="${f.key}" aria-label="Remover ${escapeHtml(f.label)}">×</button>
+          </div>
+        `;
+      })
+      .join('');
+  }
+
   private persistAndSync(flash: boolean): void {
     saveDraftState(this.state);
     this.syncUI(flash);
@@ -1760,8 +1973,6 @@ export class StudioEngineApp {
     const antiAiLabel = this.root.querySelector<HTMLElement>('#anti-ai-label');
     const antiAiStatus = this.root.querySelector<HTMLElement>('#anti-ai-status');
     const activePresetBadge = this.root.querySelector<HTMLElement>('#active-preset-badge');
-    const attitudeBlock = this.root.querySelector<HTMLElement>('#attitude-block');
-    const attitudeNote = this.root.querySelector<HTMLElement>('#attitude-note');
 
     if (brandInput && brandInput.value !== this.state.brandName) {
       brandInput.value = this.state.brandName;
@@ -1840,47 +2051,20 @@ export class StudioEngineApp {
       }
     });
 
-    // Horizontal & Roll axes disabled when Vista de Topo (90°) is active
-    const isOverhead = this.state.angleVertical === 'vista-topo';
-    const horizBlock = this.root.querySelector<HTMLElement>('#angle-horizontal-block');
-    const horizNote = this.root.querySelector<HTMLElement>('#angle-horizontal-note');
-    const rollBlock = this.root.querySelector<HTMLElement>('#angle-roll-block');
-    const rollNote = this.root.querySelector<HTMLElement>('#angle-roll-note');
-    horizBlock?.classList.toggle('is-disabled', isOverhead);
-    rollBlock?.classList.toggle('is-disabled', isOverhead);
-    if (horizNote) {
-      horizNote.textContent = isOverhead ? 'Desativado em Vista de Topo (90°)' : '';
-    }
-    if (rollNote) {
-      rollNote.textContent = isOverhead ? 'Sem horizonte em Vista de Topo (90°)' : '';
+    const { warnings, conflictingFields } = detectCombinationConflicts(this.state);
+    this.renderSidebarNav();
+    this.renderCenterPanel();
+    this.renderSelectedMiniStrip(conflictingFields);
+
+    const warningsEl = this.root.querySelector<HTMLElement>('#combination-warnings');
+    if (warningsEl) {
+      warningsEl.hidden = warnings.length === 0;
+      warningsEl.innerHTML = warnings.map((msg) => `<span>⚠ ${escapeHtml(msg)}</span>`).join('');
     }
 
-    // Attitude active state
-    const isStill = this.state.mode === 'still';
-    attitudeBlock?.classList.toggle('is-disabled', isStill);
-    if (attitudeNote) {
-      attitudeNote.textContent = isStill
-        ? 'Desativado no modo Still / Produto Isolado'
-        : '';
-    }
-
-    // Step 4 Model Appearance disabled state
-    const step4Panel = this.root.querySelector<HTMLElement>('#step4-model-panel');
-    const step4Note = this.root.querySelector<HTMLElement>('#step4-disabled-note');
     const randomizeModelBtn = this.root.querySelector<HTMLButtonElement>('#randomize-model-btn');
-    const step4Disabled = this.isStep4Disabled();
-    step4Panel?.classList.toggle('is-disabled', step4Disabled);
     if (randomizeModelBtn) {
-      randomizeModelBtn.disabled = step4Disabled;
-    }
-    if (step4Note) {
-      if (isStill) {
-        step4Note.textContent = 'Desativado no modo Still / Produto Isolado';
-      } else if (this.state.references.includes('modelo-cenario')) {
-        step4Note.textContent = 'Desativado porque "Ref. de Modelo / Cenário" está marcado no Passo 1';
-      } else {
-        step4Note.textContent = '';
-      }
+      randomizeModelBtn.disabled = this.isStep4Disabled();
     }
 
     // Anti-AI toggle
@@ -1898,21 +2082,6 @@ export class StudioEngineApp {
       btn.classList.toggle('is-active', isActive);
       btn.setAttribute('aria-pressed', String(isActive));
     });
-
-    // Target AI Model switch
-    this.root.querySelectorAll<HTMLButtonElement>('button[data-target-model]').forEach((btn) => {
-      const isActive = btn.dataset.targetModel === this.state.targetModel;
-      btn.classList.toggle('is-active', isActive);
-      btn.setAttribute('aria-pressed', String(isActive));
-    });
-
-    const previewTitle = this.root.querySelector<HTMLElement>('#preview-title');
-    if (previewTitle) {
-      previewTitle.textContent =
-        this.state.targetModel === 'gemini-nano-banana'
-          ? 'Prompt Otimizado · Gemini'
-          : 'Prompt Universal · Não otimizar';
-    }
 
     this.renderPreview();
     this.renderHistory();
@@ -1949,34 +2118,42 @@ export class StudioEngineApp {
 
       const chips = [
         preset ? `<span class="spec-chip is-highlight">${escapeHtml(preset.label)}</span>` : '',
-        `<span class="spec-chip">${escapeHtml(format.shortLabel ?? format.label)}</span>`,
-        `<span class="spec-chip">${escapeHtml(mode.shortLabel ?? mode.label)}</span>`,
-        `<span class="spec-chip">${escapeHtml(lighting.shortLabel ?? lighting.label)}</span>`,
-        `<span class="spec-chip">${escapeHtml(lens.shortLabel ?? lens.label)}</span>`,
-        cameraEffect.id !== 'natural'
+        this.isFieldSelected('format')
+          ? `<span class="spec-chip">${escapeHtml(format.shortLabel ?? format.label)}</span>`
+          : '',
+        this.isFieldSelected('mode')
+          ? `<span class="spec-chip">${escapeHtml(mode.shortLabel ?? mode.label)}</span>`
+          : '',
+        this.isFieldSelected('lighting')
+          ? `<span class="spec-chip">${escapeHtml(lighting.shortLabel ?? lighting.label)}</span>`
+          : '',
+        this.isFieldSelected('lens')
+          ? `<span class="spec-chip">${escapeHtml(lens.shortLabel ?? lens.label)}</span>`
+          : '',
+        cameraEffect.id !== 'natural' && this.isFieldSelected('cameraEffect')
           ? `<span class="spec-chip">${escapeHtml(cameraEffect.shortLabel ?? cameraEffect.label)}</span>`
           : '',
-        `<span class="spec-chip">${escapeHtml(angleVertical.shortLabel ?? angleVertical.label)}</span>`,
-        angleVertical.id !== 'vista-topo' && angleHorizontal.id !== 'frontal'
+        this.isFieldSelected('angleVertical')
+          ? `<span class="spec-chip">${escapeHtml(angleVertical.shortLabel ?? angleVertical.label)}</span>`
+          : '',
+        angleVertical.id !== 'vista-topo' && angleHorizontal.id !== 'frontal' && this.isFieldSelected('angleHorizontal')
           ? `<span class="spec-chip">${escapeHtml(angleHorizontal.shortLabel ?? angleHorizontal.label)}</span>`
           : '',
-        angleVertical.id !== 'vista-topo' && angleRoll.id !== 'reto'
+        angleVertical.id !== 'vista-topo' && angleRoll.id !== 'reto' && this.isFieldSelected('angleRoll')
           ? `<span class="spec-chip">${escapeHtml(angleRoll.shortLabel ?? angleRoll.label)}</span>`
           : '',
-        `<span class="spec-chip">${escapeHtml(framing.shortLabel ?? framing.label)}</span>`,
-        `<span class="spec-chip">${escapeHtml(film.shortLabel ?? film.label)}</span>`,
+        this.isFieldSelected('framing')
+          ? `<span class="spec-chip">${escapeHtml(framing.shortLabel ?? framing.label)}</span>`
+          : '',
+        this.isFieldSelected('film')
+          ? `<span class="spec-chip">${escapeHtml(film.shortLabel ?? film.label)}</span>`
+          : '',
       ].filter(Boolean);
 
-      specStrip.innerHTML = chips.join('');
-    }
-
-    const warningsEl = this.root.querySelector<HTMLElement>('#combination-warnings');
-    if (warningsEl) {
-      const warnings = detectCombinationWarnings(this.state);
-      warningsEl.hidden = warnings.length === 0;
-      warningsEl.innerHTML = warnings
-        .map((msg) => `<span>⚠ ${escapeHtml(msg)}</span>`)
-        .join('');
+      specStrip.innerHTML =
+        chips.length > 0
+          ? chips.join('')
+          : '<span class="spec-chip">Direção Livre (IA)</span>';
     }
 
     if (countsEl) {
