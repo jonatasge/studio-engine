@@ -1,0 +1,200 @@
+import { expect, test } from '@playwright/test';
+import { PICKER_FIELDS } from '../src/core/catalog';
+
+test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobile', () => {
+  test.beforeEach(async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.goto('/');
+    await page.evaluate(() => window.localStorage.clear());
+    await page.reload();
+  });
+
+  test('referência "Ref. de Modelo / Cenário" desativa todos os 7 campos de Modelo', async ({
+    page,
+  }) => {
+    await page.getByLabel('Ref. de Modelo / Cenário').check();
+
+    const modelFields = PICKER_FIELDS.filter((f) => f.section === 'model');
+    for (const field of modelFields) {
+      await expect(page.getByRole('button', { name: field.label, exact: true })).toHaveClass(
+        /is-muted/
+      );
+    }
+
+    await page.getByRole('button', { name: 'Modelo — Sexo', exact: true }).click();
+    await expect(
+      page.getByText('Desativado porque "Ref. de Modelo / Cenário" está marcado')
+    ).toBeVisible();
+    await expect(page.locator('.option-cards-grid')).toHaveClass(/is-disabled/);
+  });
+
+  test('exibe alerta de conflito e marca mini-chips com is-conflict', async ({ page }) => {
+    await page.getByRole('button', { name: 'Formato', exact: true }).click();
+    await page.locator('.option-card', { hasText: 'E-commerce / Still' }).click();
+
+    await page.getByRole('button', { name: 'Modo', exact: true }).click();
+    await page.locator('.option-card', { hasText: 'Com Modelo' }).click();
+
+    const warnings = page.locator('.combination-warnings');
+    await expect(warnings).toBeVisible();
+    await expect(warnings).toContainText('E-commerce / Still combina melhor com o modo Still');
+    await expect(page.locator('.mini-chip.is-conflict')).toHaveCount(2);
+
+    // Remover um dos parâmetros conflitantes limpa o aviso
+    await page.locator('.mini-chip.is-conflict .mini-chip-remove').first().click();
+    await expect(warnings).toBeHidden();
+  });
+
+  test('percorre todas as 19 seções de parâmetros sem erros de console ou página', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        errors.push(msg.text());
+      }
+    });
+
+    for (const field of PICKER_FIELDS) {
+      await page.getByRole('button', { name: field.label, exact: true }).click();
+      await expect(page.locator('.flow-center .panel-title')).toHaveText(field.label);
+      await expect(page.locator('.option-card').first()).toBeVisible();
+    }
+
+    expect(errors).toEqual([]);
+  });
+
+  test('toggle off em opção ativa, navegação por teclado e fechamento por backdrop', async ({
+    page,
+  }) => {
+    // Teclado Enter em OptionCard e toggle off ao clicar novamente
+    await page.getByRole('button', { name: 'Formato', exact: true }).click();
+    const campanhaCard = page.locator('.option-card', { hasText: 'Campanha' }).first();
+    await campanhaCard.focus();
+    await page.keyboard.press('Enter');
+    await expect(campanhaCard).toHaveAttribute('aria-pressed', 'true');
+
+    // Toggle off clicando na mesma opção
+    await campanhaCard.click();
+    await expect(campanhaCard).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('.selected-mini-strip')).toContainText('Nenhum parâmetro fixado');
+
+    // Teclado Space em PresetCard + fechar PresetZoomModal clicando no backdrop
+    await page.getByRole('button', { name: /Presets de Direção/i }).click();
+    const presetCard = page.locator('.preset-card').first();
+    await presetCard.focus();
+    await page.keyboard.press(' ');
+    await expect(presetCard).toHaveAttribute('aria-pressed', 'true');
+
+    await page.locator('.preset-zoom-btn').first().click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await page.locator('.modal-backdrop').click({ position: { x: 8, y: 8 } });
+    await expect(dialog).toBeHidden();
+  });
+
+  test('zoom avançado no ZoomableSurface: clique 200%, wheel, drag/pan e botão reset 100%', async ({
+    page,
+  }) => {
+    await page.getByRole('button', { name: /Presets de Direção/i }).click();
+    await page.locator('.preset-zoom-btn').first().click();
+
+    const dialog = page.getByRole('dialog');
+    const surface = dialog.locator('.preset-modal-image-wrap');
+    const img = dialog.locator('.preset-modal-img');
+    const levelBtn = dialog.locator('.zoom-level-btn');
+
+    await expect(levelBtn).toHaveText('100%');
+
+    // Clique na imagem alterna para 200%
+    await surface.click();
+    await expect(levelBtn).toHaveText('200%');
+    await expect(surface).toHaveClass(/is-zoomed/);
+
+    // Wheel zoom aumenta para 225%
+    const box = await surface.boundingBox();
+    expect(box).not.toBeNull();
+    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+    await page.mouse.wheel(0, -100);
+    await expect(levelBtn).toHaveText('225%');
+
+    // Arraste (pan) altera translate da imagem
+    const beforeTransform = await img.evaluate((el) => el.style.transform);
+    await page.mouse.down();
+    await page.mouse.move(box!.x + box!.width / 2 + 40, box!.y + box!.height / 2 + 25, {
+      steps: 5,
+    });
+    await page.mouse.up();
+    const afterTransform = await img.evaluate((el) => el.style.transform);
+    expect(afterTransform).not.toBe(beforeTransform);
+
+    // Botão 100% reseta zoom e pan
+    await levelBtn.click();
+    await expect(levelBtn).toHaveText('100%');
+    await expect(surface).not.toHaveClass(/is-zoomed/);
+  });
+
+  test('botão Resetar, contadores, ações diretas no histórico, limite de 10 itens e localStorage corrompido', async ({
+    page,
+  }) => {
+    // Contadores e Resetar
+    await page.locator('#brand-input').fill('Studio Test');
+    await page.getByRole('button', { name: 'Formato', exact: true }).click();
+    await page.locator('.option-card', { hasText: 'Editorial' }).first().click();
+
+    await expect(page.locator('.prompt-stats')).toContainText(/\d+ palavras · \d+ caracteres/);
+    await page.getByRole('button', { name: 'Resetar', exact: true }).click();
+    await expect(page.locator('.selected-mini-strip')).toContainText('Nenhum parâmetro fixado');
+
+    await page.getByRole('button', { name: 'Produto & Referências' }).click();
+    await expect(page.locator('#brand-input')).toHaveValue('');
+
+    // Limite de 10 itens no histórico
+    for (let i = 1; i <= 11; i++) {
+      await page.locator('#brand-input').fill(`Brand ${i}`);
+      await page.getByRole('button', { name: 'Salvar', exact: true }).click();
+    }
+    const historyBtn = page.getByRole('button', { name: /Histórico \(10\)/ });
+    await expect(historyBtn).toBeVisible();
+    await historyBtn.click();
+    await expect(page.locator('.history-item')).toHaveCount(10);
+
+    // Ações diretas no card do histórico (Copiar e Reutilizar sem abrir modal)
+    const targetCard = page.locator('.history-item', { hasText: 'Brand 11' });
+    await targetCard.getByRole('button', { name: 'Copiar' }).click();
+    await expect(targetCard.getByRole('button', { name: 'Copiado!' })).toBeVisible();
+
+    const olderCard = page.locator('.history-item', { hasText: 'Brand 2' });
+    await olderCard.getByRole('button', { name: 'Reutilizar' }).click();
+    await page.getByRole('button', { name: 'Produto & Referências' }).click();
+    await expect(page.locator('#brand-input')).toHaveValue('Brand 2');
+
+    // Resiliência a localStorage corrompido
+    await page.evaluate(() => {
+      window.localStorage.setItem('studio-engine:draft:v1', '{invalid-json');
+      window.localStorage.setItem('studio-engine:history:v1', 'not-an-array');
+    });
+    await page.reload();
+    await expect(page.getByText('Trava Estrutural de Fidelidade 100%')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Histórico (0)' })).toBeVisible();
+  });
+
+  test('mobile: fechar drawer pelo backdrop e copiar pelo botão do bottom sheet', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+
+    // Abrir drawer e fechar clicando no backdrop (lado direito fora do drawer de 280px)
+    await page.getByRole('button', { name: 'Abrir menu de categorias' }).click();
+    await expect(page.locator('.flow-sidebar')).toHaveClass(/is-open/);
+    await page.locator('.mobile-drawer-backdrop').click({ position: { x: 350, y: 300 } });
+    await expect(page.locator('.flow-sidebar')).not.toHaveClass(/is-open/);
+
+    // Copiar pelo botão do header do bottom sheet
+    const sheetCopyBtn = page.locator('.sheet-handle-actions .copy-btn');
+    await sheetCopyBtn.click();
+    await expect(sheetCopyBtn).toHaveText('Copiado!');
+  });
+});
