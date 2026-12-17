@@ -83,8 +83,15 @@ export function FieldPickerPanel({
       />
 
       {showCustom ? (
-        <div className="custom-outro-wrap" style={{ marginTop: '0.75rem' }}>
+        <div className="custom-outro-wrap">
+          <div className="field-label-row">
+            <label className="field-label" htmlFor="custom-outro-input">
+              Opção Personalizada — {config.label}
+            </label>
+            <span className="field-hint">Opcional · vazio = IA propõe</span>
+          </div>
           <input
+            id="custom-outro-input"
             ref={customInputRef}
             type="text"
             className="text-input custom-outro-input"
