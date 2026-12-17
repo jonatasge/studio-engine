@@ -70,8 +70,10 @@ test.describe('Produto, Referências & Presets', () => {
     await expect(preview).toContainText('[TRAVA DE FIDELIDADE 100%]');
     await expect(preview).toContainText('[PRODUTO]');
 
-    await page.getByText('Incluir Produto no Prompt').click();
-    await expect(page.locator('.anti-ai-tag').first()).toHaveText('INATIVA');
+    const toggle = page.getByRole('switch', { name: 'Incluir Produto no Prompt' });
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-checked', 'false');
+    await expect(toggle).toContainText('OFF');
     await expect(page.locator('.product-fields-group')).toHaveClass(/is-disabled/);
     await expect(preview).not.toContainText('[TRAVA DE FIDELIDADE 100%]');
     await expect(preview).not.toContainText('[PRODUTO]');

@@ -1,6 +1,7 @@
 import { MAX_REFERENCES, PRODUCT_CATEGORIES, REFERENCE_TYPES } from '../../core/catalog';
 import type { ProductCategoryId, PromptDirectorState, ReferenceTypeId } from '../../types/prompt';
 import { ChipGroup } from '../common/ChipGroup';
+import { SwitchControl } from '../common/SwitchControl';
 
 interface ProductPanelProps {
   state: PromptDirectorState;
@@ -44,21 +45,11 @@ export function ProductPanel({
               grão orgânico.
             </p>
           </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={state.antiAiLock}
-            aria-label="Trava Anti-IA"
-            className="lang-switch anti-ai-switch"
-            onClick={() => onToggleAntiAi(!state.antiAiLock)}
-          >
-            <span className={`lang-btn${state.antiAiLock ? ' is-label' : ' is-thumb-off'}`}>
-              {state.antiAiLock ? 'ON' : ''}
-            </span>
-            <span className={`lang-btn${state.antiAiLock ? ' is-thumb-on' : ' is-label'}`}>
-              {state.antiAiLock ? '' : 'OFF'}
-            </span>
-          </button>
+          <SwitchControl
+            checked={state.antiAiLock}
+            label="Trava Anti-IA"
+            onChange={onToggleAntiAi}
+          />
         </div>
       </section>
 
@@ -69,24 +60,21 @@ export function ProductPanel({
         </div>
       </div>
 
-      <div className="product-mode-box">
-        <label className={`anti-ai-toggle${state.includeProduct ? ' is-active' : ''}`}>
-          <input
-            type="checkbox"
-            checked={state.includeProduct}
-            onChange={(e) => onToggleIncludeProduct(e.target.checked)}
-          />
-          <div>
-            <div className="anti-ai-title">
-              <span>Incluir Produto no Prompt</span>
-              <span className="anti-ai-tag">{state.includeProduct ? 'ATIVA' : 'INATIVA'}</span>
-            </div>
-            <p className="anti-ai-desc">
-              Desative para gerar uma cena livre sem produto específico (apenas pessoa, objeto,
-              cenário ou composição base).
-            </p>
+      <div className="anti-ai-row product-mode-box">
+        <div>
+          <div className="anti-ai-title">
+            <span>Incluir Produto no Prompt</span>
           </div>
-        </label>
+          <p className="anti-ai-desc">
+            Desative para gerar uma cena livre sem produto específico (apenas pessoa, objeto,
+            cenário ou composição base).
+          </p>
+        </div>
+        <SwitchControl
+          checked={state.includeProduct}
+          label="Incluir Produto no Prompt"
+          onChange={onToggleIncludeProduct}
+        />
       </div>
 
       <div className={`product-fields-group${isBaseImageMode ? ' is-disabled' : ''}`}>
