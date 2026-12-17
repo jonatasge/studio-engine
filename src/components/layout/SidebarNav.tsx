@@ -217,7 +217,7 @@ export function SidebarNav({
 
       <nav>
         <div className="picker-sidebar-group">Início</div>
-        {renderNavLink('produto', 'Produto & Referências', state.productDescription.trim().length > 0)}
+        {renderNavLink('produto', 'Preferências', state.productDescription.trim().length > 0)}
         {renderNavLink('presets', 'Presets de Direção', state.activePreset !== null)}
         {renderNavLink('historico', `Histórico (${historyCount})`, false)}
 
