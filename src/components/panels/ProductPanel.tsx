@@ -27,7 +27,7 @@ export function ProductPanel({
     <article className="panel">
       <div className="panel-header">
         <div>
-          <span className="panel-kicker">Produto &amp; Marca</span>
+          <span className="panel-kicker">Preferências &amp; Personalização</span>
           <h2 className="panel-title">Especificações do Produto</h2>
         </div>
       </div>
