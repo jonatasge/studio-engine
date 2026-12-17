@@ -605,7 +605,7 @@ export const PROMPT_PT: PromptLocale = {
       '3:4': '3:4 (editorial vertical)',
       '9:16': '9:16 (vertical tela cheia)',
       '16:9': '16:9 (widescreen horizontal)',
-      '3:2': '3:2 (fotografia clássica 35mm horizontal)',
+      '3:2': '3:2 (paisagem horizontal)',
     },
     antiAi: {
       digitalTail: 'e nitidez óptica real.',
