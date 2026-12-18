@@ -1,13 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { ALL_PICKER_FIELDS, SIDEBAR_PICKER_GROUPS } from './core/catalog';
+import { ALL_PICKER_FIELDS, SIDEBAR_PICKER_GROUPS, findPreset } from './core/catalog';
 import type { NavSectionId } from './core/catalog';
+import { buildPrompt } from './core/prompt-builder';
 import { LEGACY_ROUTE_REDIRECTS, NAV_ROUTES, getRouteForNav } from './core/routes';
 import { useClipboard } from './shared/hooks/useClipboard';
 import { useHistory } from './features/history/useHistory';
 import { ConflictConfirmModal } from './features/director/ConflictConfirmModal/ConflictConfirmModal';
-import { usePromptDirector } from './features/director/usePromptDirector';
+import { getPresetOverwrites, usePromptDirector } from './features/director/usePromptDirector';
 import type { CustomFieldKey, HistoryEntry, PresetId } from './types/prompt';
+import { ConfirmActionModal } from './shared/components/organisms/ConfirmActionModal/ConfirmActionModal';
+import confirmModalStyles from './shared/components/organisms/ConfirmActionModal/ConfirmActionModal.module.css';
 import { AppHeader } from './features/layout/AppHeader/AppHeader';
 import { FlowWorkspace } from './features/layout/FlowWorkspace/FlowWorkspace';
 import { MobileDrawerBackdrop } from './features/layout/MobileDrawerBackdrop/MobileDrawerBackdrop';
@@ -19,6 +22,7 @@ import { PreviewPanel } from './features/preview/PreviewPanel/PreviewPanel';
 import { SelectedParamsBar } from './features/preview/SelectedParamsBar/SelectedParamsBar';
 import { ProductPanel } from './features/settings/ProductPanel/ProductPanel';
 import { HistoryDetailModal } from './features/history/HistoryDetailModal/HistoryDetailModal';
+import { SavedMemoryFullModal } from './features/history/SavedMemoryFullModal/SavedMemoryFullModal';
 import { OptionCompareModal } from './features/picker/OptionCompareModal/OptionCompareModal';
 import { PresetZoomModal } from './features/presets/PresetZoomModal/PresetZoomModal';
 
@@ -51,12 +55,22 @@ export function App() {
     cancelPendingConflict,
   } = usePromptDirector();
 
-  const { history, recordEntry, removeEntry, clearAll: clearHistoryAll } = useHistory();
+  const {
+    history,
+    savedEntries,
+    copiedEntries,
+    saveEntry,
+    recordCopyEntry,
+    removeEntry,
+    clearAll: clearHistoryAll,
+  } = useHistory();
   const { isCopied, copy } = useClipboard();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSheetExpanded, setMobileSheetExpanded] = useState(false);
   const [flashPreview, setFlashPreview] = useState(false);
+  const [savedMemoryFullOpen, setSavedMemoryFullOpen] = useState(false);
+  const [pendingPresetId, setPendingPresetId] = useState<PresetId | null>(null);
   const flashTimerRef = useRef<number | null>(null);
 
   const [presetModalId, setPresetModalId] = useState<PresetId | null>(null);
@@ -113,16 +127,30 @@ export function App() {
     async (prompt: string) => {
       const ok = await copy(prompt, 'main');
       if (ok) {
-        recordEntry(state);
+        recordCopyEntry(state);
       }
     },
-    [copy, recordEntry, state]
+    [copy, recordCopyEntry, state]
+  );
+
+  const handleCopyHistoryEntry = useCallback(
+    async (entry: HistoryEntry, feedbackKey: string) => {
+      const ok = await copy(entry.prompt, feedbackKey);
+      if (ok) {
+        recordCopyEntry(entry.state);
+      }
+    },
+    [copy, recordCopyEntry]
   );
 
   const handleSaveHistory = useCallback(() => {
-    recordEntry(state);
+    const status = saveEntry(state);
+    if (status === 'full') {
+      setSavedMemoryFullOpen(true);
+      return;
+    }
     triggerFlash();
-  }, [recordEntry, state, triggerFlash]);
+  }, [saveEntry, state, triggerFlash]);
 
   const handleLoadHistoryEntry = useCallback(
     (entry: HistoryEntry) => {
@@ -132,13 +160,24 @@ export function App() {
     [loadState, triggerFlash]
   );
 
-  const handleApplyPreset = useCallback(
+  const handleRequestApplyPreset = useCallback(
     (id: PresetId) => {
-      applyPreset(id);
-      triggerFlash();
+      const overwrites = getPresetOverwrites(state, id);
+      if (overwrites.length === 0) {
+        applyPreset(id);
+        triggerFlash();
+        return;
+      }
+      setPendingPresetId(id);
     },
-    [applyPreset, triggerFlash]
+    [applyPreset, state, triggerFlash]
   );
+
+  const handleConfirmApplyPreset = useCallback(() => {
+    if (!pendingPresetId) return;
+    applyPreset(pendingPresetId);
+    triggerFlash();
+  }, [applyPreset, pendingPresetId, triggerFlash]);
 
   const handleRandomizeDirection = useCallback(() => {
     randomizeDirection();
@@ -154,6 +193,18 @@ export function App() {
     ? (history.find((e) => e.id === historyModalId) ?? null)
     : null;
 
+  const currentPrompt = useMemo(() => buildPrompt(state), [state]);
+  const isCurrentPromptSaved = useMemo(
+    () => savedEntries.some((entry) => entry.prompt === currentPrompt),
+    [savedEntries, currentPrompt]
+  );
+
+  const pendingPreset = findPreset(pendingPresetId);
+  const pendingPresetOverwrites = useMemo(
+    () => (pendingPresetId ? getPresetOverwrites(state, pendingPresetId) : []),
+    [pendingPresetId, state]
+  );
+
   return (
     <>
       <AppHeader
@@ -168,7 +219,7 @@ export function App() {
         sidebar={
           <SidebarNav
             state={state}
-            historyCount={history.length}
+            historyCount={savedEntries.length}
             mobileOpen={mobileMenuOpen}
             onNavigate={() => setMobileMenuOpen(false)}
             onRandomizeDirection={handleRandomizeDirection}
@@ -179,6 +230,7 @@ export function App() {
           <PreviewPanel
             state={state}
             copied={isCopied('main')}
+            saved={isCurrentPromptSaved}
             flash={flashPreview}
             mobileExpanded={mobileSheetExpanded}
             onSetMobileExpanded={setMobileSheetExpanded}
@@ -215,7 +267,7 @@ export function App() {
             element={
               <PresetsPanel
                 activePreset={state.activePreset}
-                onSelectPreset={handleApplyPreset}
+                onSelectPreset={handleRequestApplyPreset}
                 onZoomPreset={(id) => setPresetModalId(id)}
               />
             }
@@ -225,10 +277,12 @@ export function App() {
             element={
               <HistoryPanel
                 history={history}
+                savedCount={savedEntries.length}
+                copiedCount={copiedEntries.length}
                 isCopied={isCopied}
                 onOpenEntry={(entry) => setHistoryModalId(entry.id)}
                 onLoadEntry={handleLoadHistoryEntry}
-                onCopyEntry={(entry) => copy(entry.prompt, `history:${entry.id}`)}
+                onCopyEntry={(entry) => handleCopyHistoryEntry(entry, `history:${entry.id}`)}
                 onDeleteEntry={removeEntry}
                 onClearAll={clearHistoryAll}
               />
@@ -277,17 +331,54 @@ export function App() {
         entry={activeHistoryEntry}
         copied={activeHistoryEntry ? isCopied(`modal:${activeHistoryEntry.id}`) : false}
         onClose={() => setHistoryModalId(null)}
-        onCopy={(entry) => copy(entry.prompt, `modal:${entry.id}`)}
+        onCopy={(entry) => handleCopyHistoryEntry(entry, `modal:${entry.id}`)}
         onLoad={handleLoadHistoryEntry}
         onDelete={removeEntry}
+      />
+
+      <SavedMemoryFullModal
+        open={savedMemoryFullOpen}
+        savedCount={savedEntries.length}
+        onClose={() => setSavedMemoryFullOpen(false)}
+        onManageSaved={() => navigate(NAV_ROUTES.historico)}
       />
 
       <PresetZoomModal
         presetId={presetModalId}
         onClose={() => setPresetModalId(null)}
-        onApply={handleApplyPreset}
+        onApply={handleRequestApplyPreset}
         onNavigate={setPresetModalId}
       />
+
+      <ConfirmActionModal
+        open={Boolean(pendingPreset)}
+        kicker="Confirmar Preset"
+        title="Aplicar preset de direção?"
+        description={
+          <>
+            O preset <strong>{pendingPreset?.label}</strong> alterará{' '}
+            {pendingPresetOverwrites.length === 1
+              ? 'o seguinte parâmetro já selecionado:'
+              : 'os seguintes parâmetros já selecionados:'}
+          </>
+        }
+        confirmLabel="Aplicar preset"
+        onConfirm={handleConfirmApplyPreset}
+        onClose={() => setPendingPresetId(null)}
+      >
+        <ul className={confirmModalStyles['confirm-action-modal__list']}>
+          {pendingPresetOverwrites.map((item) => (
+            <li key={item.key} className={confirmModalStyles['confirm-action-modal__item']}>
+              <span className={confirmModalStyles['confirm-action-modal__field']}>
+                {item.fieldLabel}
+              </span>
+              <span className={confirmModalStyles['confirm-action-modal__value']}>
+                {item.currentLabel} → {item.nextLabel}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </ConfirmActionModal>
 
       <OptionCompareModal
         target={optionModal}

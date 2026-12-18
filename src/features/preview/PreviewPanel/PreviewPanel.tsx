@@ -14,6 +14,7 @@ import styles from './PreviewPanel.module.css';
 interface PreviewPanelProps {
   state: PromptDirectorState;
   copied: boolean;
+  saved: boolean;
   flash: boolean;
   mobileExpanded: boolean;
   onSetMobileExpanded: (expanded: boolean) => void;
@@ -41,6 +42,7 @@ function renderHighlightedPrompt(prompt: string) {
 export function PreviewPanel({
   state,
   copied,
+  saved,
   flash,
   mobileExpanded,
   onSetMobileExpanded,
@@ -227,9 +229,28 @@ export function PreviewPanel({
           </div>
 
           <div className={styles['preview-panel__action-bar']}>
-            <Button size="sm" title="Salvar no histórico" onClick={onSaveHistory}>
-              <SaveIcon />
-              <span>Salvar</span>
+            <Button
+              size="sm"
+              className={cn(saved && styles['preview-panel__save-btn--saved'])}
+              title={saved ? 'Prompt já salvo no histórico' : 'Salvar no histórico'}
+              onClick={onSaveHistory}
+            >
+              {saved ? (
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              ) : (
+                <SaveIcon />
+              )}
+              <span>{saved ? 'Salvo' : 'Salvar'}</span>
             </Button>
             <CopyButton size="sm" copied={copied} onClick={() => onCopyPrompt(prompt)} />
           </div>

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { cn } from '../../../shared/utils/cn';
 import styles from './ProductPanel.module.css';
 import {
@@ -19,6 +20,7 @@ import { Checkbox } from '../../../shared/components/atoms/Checkbox/Checkbox';
 import { ChipGroup } from '../../../shared/components/molecules/ChipGroup/ChipGroup';
 import { FieldGroup } from '../../../shared/components/molecules/FieldGroup/FieldGroup';
 import { Input } from '../../../shared/components/atoms/Input/Input';
+import { ConfirmActionModal } from '../../../shared/components/organisms/ConfirmActionModal/ConfirmActionModal';
 import { Panel } from '../../../shared/components/organisms/Panel/Panel';
 import { PanelHeader } from '../../../shared/components/organisms/PanelHeader/PanelHeader';
 import { PanelSection } from '../../../shared/components/organisms/PanelSection/PanelSection';
@@ -51,6 +53,7 @@ export function ProductPanel({
   onResetGeneral,
   onResetProduct,
 }: ProductPanelProps) {
+  const [pendingReset, setPendingReset] = useState<'general' | 'product' | null>(null);
   const isBaseImageMode = !state.includeProduct;
   const hasGeneralChanges =
     state.antiAiLock !== DEFAULT_STATE.antiAiLock ||
@@ -75,7 +78,7 @@ export function ProductPanel({
                 iconOnlyMobile
                 aria-label="Limpar tudo"
                 title="Restaurar Configurações Gerais para o padrão"
-                onClick={onResetGeneral}
+                onClick={() => setPendingReset('general')}
               >
                 <TrashIcon />
                 <span>Limpar tudo</span>
@@ -112,7 +115,7 @@ export function ProductPanel({
                 iconOnlyMobile
                 aria-label="Limpar tudo"
                 title="Restaurar Especificações para o padrão"
-                onClick={onResetProduct}
+                onClick={() => setPendingReset('product')}
               >
                 <TrashIcon />
                 <span>Limpar tudo</span>
@@ -199,6 +202,30 @@ export function ProductPanel({
           </FieldGroup>
         </div>
       </PanelSection>
+
+      <ConfirmActionModal
+        open={pendingReset !== null}
+        kicker="Confirmar Limpeza"
+        title={
+          pendingReset === 'general'
+            ? 'Limpar configurações gerais?'
+            : 'Limpar especificações do produto?'
+        }
+        description={
+          pendingReset === 'general'
+            ? 'Esta ação restaurará a Trava Anti-IA e o Formato da Imagem de Saída para os valores padrão. Esta ação não pode ser desfeita.'
+            : 'Esta ação limpará marca, descrição, categoria e referências do produto para os valores padrão. Esta ação não pode ser desfeita.'
+        }
+        confirmLabel="Limpar tudo"
+        onConfirm={() => {
+          if (pendingReset === 'general') {
+            onResetGeneral();
+          } else if (pendingReset === 'product') {
+            onResetProduct();
+          }
+        }}
+        onClose={() => setPendingReset(null)}
+      />
     </Panel>
   );
 }

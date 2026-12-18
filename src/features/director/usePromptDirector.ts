@@ -48,6 +48,51 @@ export function isFieldSelected(state: PromptDirectorState, key: CustomFieldKey)
   return false;
 }
 
+export interface PresetOverwriteItem {
+  key: CustomFieldKey;
+  fieldLabel: string;
+  currentLabel: string;
+  nextLabel: string;
+}
+
+/**
+ * Returns pre-selected parameters that would actually change when applying a preset.
+ * Unselected fields ('livre') and fields already matching the preset are excluded.
+ */
+export function getPresetOverwrites(
+  state: PromptDirectorState,
+  presetId: PresetId
+): PresetOverwriteItem[] {
+  const preset = findPreset(presetId);
+  if (!preset) return [];
+
+  const keys = Object.keys(preset.values) as Array<keyof typeof preset.values>;
+  const overwrites: PresetOverwriteItem[] = [];
+
+  for (const key of keys) {
+    if (!isFieldSelected(state, key)) continue;
+    const currentValue = state[key];
+    const nextValue = preset.values[key];
+    if (currentValue === nextValue) continue;
+
+    const fieldConfig = ALL_PICKER_FIELDS.find((f) => f.key === key);
+    const fieldLabel = fieldConfig?.label ?? key;
+    const currentLabel =
+      currentValue === 'outro'
+        ? state.customValues[key]?.trim() || 'Outro'
+        : fieldConfig
+          ? findOption(fieldConfig.options, currentValue).label
+          : String(currentValue);
+    const nextLabel = fieldConfig
+      ? findOption(fieldConfig.options, nextValue).label
+      : String(nextValue);
+
+    overwrites.push({ key, fieldLabel, currentLabel, nextLabel });
+  }
+
+  return overwrites;
+}
+
 export interface ConflictItem {
   key: CustomFieldKey;
   fieldLabel: string;

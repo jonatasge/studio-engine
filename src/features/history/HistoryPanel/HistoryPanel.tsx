@@ -1,11 +1,15 @@
-import { MAX_HISTORY_ITEMS } from '../../../services/storage';
-import type { HistoryEntry } from '../../../types/prompt';
+import { useState } from 'react';
+import { MAX_COPIED_ITEMS, MAX_SAVED_ITEMS } from '../../../services/storage';
+import type { HistoryEntry, HistoryEntrySource } from '../../../types/prompt';
 import { Button } from '../../../shared/components/atoms/Button/Button';
+import { SegmentedSwitch } from '../../../shared/components/molecules/SegmentedSwitch/SegmentedSwitch';
+import { ConfirmActionModal } from '../../../shared/components/organisms/ConfirmActionModal/ConfirmActionModal';
 import { Panel } from '../../../shared/components/organisms/Panel/Panel';
 import { PanelHeader } from '../../../shared/components/organisms/PanelHeader/PanelHeader';
 import { PanelSection } from '../../../shared/components/organisms/PanelSection/PanelSection';
 import { TrashIcon } from '../../../shared/components/atoms/TrashIcon/TrashIcon';
 import { cn } from '../../../shared/utils/cn';
+import { HistorySourceBadge } from '../HistorySourceBadge/HistorySourceBadge';
 import styles from './HistoryPanel.module.css';
 
 function formatTimestamp(iso: string): string {
@@ -21,16 +25,20 @@ function formatTimestamp(iso: string): string {
 
 interface HistoryPanelProps {
   history: HistoryEntry[];
+  savedCount: number;
+  copiedCount: number;
   isCopied: (key: string) => boolean;
   onOpenEntry: (entry: HistoryEntry) => void;
   onLoadEntry: (entry: HistoryEntry) => void;
   onCopyEntry: (entry: HistoryEntry) => void;
-  onDeleteEntry: (id: string) => void;
-  onClearAll: () => void;
+  onDeleteEntry: (id: string, source?: HistoryEntrySource) => void;
+  onClearAll: (scope?: 'all' | HistoryEntrySource) => void;
 }
 
 export function HistoryPanel({
   history,
+  savedCount,
+  copiedCount,
   isCopied,
   onOpenEntry,
   onLoadEntry,
@@ -38,6 +46,12 @@ export function HistoryPanel({
   onDeleteEntry,
   onClearAll,
 }: HistoryPanelProps) {
+  const [filter, setFilter] = useState<'all' | HistoryEntrySource>('all');
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
+
+  const filteredHistory =
+    filter === 'all' ? history : history.filter((entry) => entry.source === filter);
+
   return (
     <Panel plain>
       <PanelSection>
@@ -50,7 +64,7 @@ export function HistoryPanel({
                 iconOnlyMobile
                 aria-label="Limpar tudo"
                 title="Limpar tudo"
-                onClick={onClearAll}
+                onClick={() => setConfirmClearOpen(true)}
               >
                 <TrashIcon />
                 <span>Limpar tudo</span>
@@ -59,23 +73,49 @@ export function HistoryPanel({
           }
         />
 
+        {history.length > 0 ? (
+          <div className={styles['history-panel__filters']}>
+            <SegmentedSwitch
+              ariaLabel="Filtrar histórico por origem"
+              value={filter}
+              onChange={setFilter}
+              options={[
+                { id: 'all', label: `Todos (${history.length})` },
+                { id: 'saved', label: `Salvos (${savedCount}/${MAX_SAVED_ITEMS})` },
+                { id: 'copied', label: `Copiados (${copiedCount}/${MAX_COPIED_ITEMS})` },
+              ]}
+            />
+          </div>
+        ) : null}
+
         <div className={styles['history-panel__list']}>
           {history.length === 0 ? (
             <div className={styles['history-panel__empty']}>
-              Nenhum prompt salvo ainda. Clique em <strong>Copiar</strong> ou{' '}
-              <strong>Salvar</strong> para guardar até {MAX_HISTORY_ITEMS} prompts.
+              Nenhum prompt salvo ainda. Clique em <strong>Copiar</strong> (até {MAX_COPIED_ITEMS}{' '}
+              copiados) ou <strong>Salvar</strong> (até {MAX_SAVED_ITEMS} salvos).
+            </div>
+          ) : filteredHistory.length === 0 ? (
+            <div className={styles['history-panel__empty']}>
+              {filter === 'saved'
+                ? 'Nenhum prompt salvo no histórico.'
+                : 'Nenhum prompt copiado no histórico.'}
             </div>
           ) : (
-            history.map((entry) => {
+            filteredHistory.map((entry) => {
               const copied = isCopied(`history:${entry.id}`);
               return (
                 <div
                   key={entry.id}
-                  className={styles['history-panel__item']}
+                  className={cn(
+                    styles['history-panel__item'],
+                    entry.source === 'saved' && styles['history-panel__item--saved'],
+                    entry.source === 'copied' && styles['history-panel__item--copied']
+                  )}
                   role="button"
                   tabIndex={0}
                   title="Clique para visualizar o prompt completo"
                   data-testid="history-item"
+                  data-source={entry.source}
                   onClick={() => onOpenEntry(entry)}
                   onKeyDown={(event) => {
                     if (event.key === 'Enter' || event.key === ' ') {
@@ -88,6 +128,7 @@ export function HistoryPanel({
                     <div className={styles['history-panel__item-meta']}>
                       <span className={styles['history-panel__brand']}>{entry.brandLabel}</span>
                       <span className={styles['history-panel__cat']}>{entry.categoryLabel}</span>
+                      <HistorySourceBadge source={entry.source} />
                     </div>
                     <span className={styles['history-panel__time']}>
                       {formatTimestamp(entry.createdAt)}
@@ -102,7 +143,7 @@ export function HistoryPanel({
                       aria-label="Remover do histórico"
                       onClick={(event) => {
                         event.stopPropagation();
-                        onDeleteEntry(entry.id);
+                        onDeleteEntry(entry.id, entry.source);
                       }}
                     >
                       <svg
@@ -180,6 +221,22 @@ export function HistoryPanel({
           )}
         </div>
       </PanelSection>
+
+      <ConfirmActionModal
+        open={confirmClearOpen}
+        kicker="Confirmar Limpeza"
+        title="Limpar todo o histórico?"
+        description={
+          <>
+            Esta ação removerá permanentemente <strong>{savedCount}</strong> prompt(s) salvo(s) e{' '}
+            <strong>{copiedCount}</strong> prompt(s) copiado(s) do histórico local. Esta ação não
+            pode ser desfeita.
+          </>
+        }
+        confirmLabel="Limpar tudo"
+        onConfirm={() => onClearAll('all')}
+        onClose={() => setConfirmClearOpen(false)}
+      />
     </Panel>
   );
 }

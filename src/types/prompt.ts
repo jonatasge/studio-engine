@@ -331,6 +331,8 @@ export interface PromptDirectorState {
   targetModel: TargetModelId;
 }
 
+export type HistoryEntrySource = 'saved' | 'copied';
+
 export interface HistoryEntry {
   id: string;
   createdAt: string;
@@ -339,5 +341,6 @@ export interface HistoryEntry {
   brandLabel: string;
   categoryLabel: string;
   presetLabel: string | null;
+  source?: HistoryEntrySource;
   state: PromptDirectorState;
 }

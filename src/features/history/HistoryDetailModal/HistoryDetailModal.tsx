@@ -1,7 +1,8 @@
-import type { HistoryEntry } from '../../../types/prompt';
+import type { HistoryEntry, HistoryEntrySource } from '../../../types/prompt';
 import { Button } from '../../../shared/components/atoms/Button/Button';
 import { CopyButton } from '../../../shared/components/molecules/CopyButton/CopyButton';
 import { Modal } from '../../../shared/components/organisms/Modal/Modal';
+import { HistorySourceBadge } from '../HistorySourceBadge/HistorySourceBadge';
 import styles from './HistoryDetailModal.module.css';
 
 function formatTimestamp(iso: string): string {
@@ -21,7 +22,7 @@ interface HistoryDetailModalProps {
   onClose: () => void;
   onCopy: (entry: HistoryEntry) => void;
   onLoad: (entry: HistoryEntry) => void;
-  onDelete: (id: string) => void;
+  onDelete: (id: string, source?: HistoryEntrySource) => void;
 }
 
 export function HistoryDetailModal({
@@ -35,6 +36,8 @@ export function HistoryDetailModal({
   if (!entry) return null;
 
   const words = entry.prompt.trim() ? entry.prompt.trim().split(/\s+/).length : 0;
+  const charCount = entry.prompt.length;
+  const refsCount = entry.state.includeProduct ? entry.state.references.length : 0;
 
   return (
     <Modal
@@ -47,11 +50,19 @@ export function HistoryDetailModal({
           <span>{entry.categoryLabel}</span>
           <span>·</span>
           <span>{formatTimestamp(entry.createdAt)}</span>
+          {entry.source ? (
+            <>
+              <span>·</span>
+              <HistorySourceBadge source={entry.source} />
+            </>
+          ) : null}
         </>
       }
       footer={
         <span className={styles['history-detail-modal__stats']}>
-          {words} palavras · {entry.prompt.length} caracteres
+          {words} {words === 1 ? 'palavra' : 'palavras'} · {charCount}{' '}
+          {charCount === 1 ? 'caractere' : 'caracteres'} · {refsCount}{' '}
+          {refsCount === 1 ? 'referência travada' : 'referências'}
         </span>
       }
       footerActions={
@@ -59,7 +70,7 @@ export function HistoryDetailModal({
           <Button
             className={styles['history-detail-modal__delete-btn']}
             onClick={() => {
-              onDelete(entry.id);
+              onDelete(entry.id, entry.source);
               onClose();
             }}
           >

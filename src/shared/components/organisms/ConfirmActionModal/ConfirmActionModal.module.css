@@ -1,0 +1,55 @@
+.confirm-action-modal__card {
+  width: min(460px, calc(100vw - 2rem));
+  height: auto;
+  max-height: calc(100vh - 2rem);
+  margin: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+}
+
+.confirm-action-modal__desc {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.confirm-action-modal__btn {
+  min-height: 40px;
+  font-size: 0.72rem;
+}
+
+.confirm-action-modal__list {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  background: rgba(10, 10, 10, 0.72);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  border-radius: var(--radius-md);
+}
+
+.confirm-action-modal__item {
+  font-size: 0.8rem;
+  color: var(--text);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.confirm-action-modal__field {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--amber-light);
+  flex-shrink: 0;
+}
+
+.confirm-action-modal__value {
+  color: var(--text-secondary);
+  text-align: right;
+}

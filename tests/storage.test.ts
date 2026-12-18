@@ -1,12 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_STATE } from '../src/core/catalog';
 import {
-  MAX_HISTORY_ITEMS,
-  clearHistory,
-  deleteHistoryEntry,
+  COPIED_STORAGE_KEY,
+  HISTORY_STORAGE_KEY,
+  MAX_COPIED_ITEMS,
+  MAX_SAVED_ITEMS,
+  SAVED_STORAGE_KEY,
+  clearHistoryBySource,
+  createHistoryEntry,
+  deleteHistoryEntryBySource,
   loadDraftState,
-  loadHistory,
-  recordPromptInHistory,
+  loadSeparateHistory,
+  recordCopiedPrompt,
+  recordSavedPrompt,
   saveDraftState,
 } from '../src/services/storage';
 import type { HistoryEntry, PromptDirectorState } from '../src/types/prompt';
@@ -99,50 +105,158 @@ describe('storage service', () => {
     expect(loaded.antiAiLock).toBe(true);
   });
 
-  it('keeps at most 10 unique prompts in history and deduplicates identical prompts', () => {
+  it('keeps at most 50 copied prompts, evicts oldest copied when full, and deduplicates', () => {
     const storage = createMemoryStorage();
-    let history: HistoryEntry[] = [];
+    let copied: HistoryEntry[] = [];
 
-    for (let i = 1; i <= 14; i += 1) {
-      history = recordPromptInHistory(
+    for (let i = 1; i <= MAX_COPIED_ITEMS + 4; i += 1) {
+      copied = recordCopiedPrompt(
         {
           ...DEFAULT_STATE,
           brandName: `MARCA ${i}`,
           productDescription: `Descrição única do item ${i}`,
         },
-        history,
+        copied,
         storage
       );
     }
 
-    expect(history).toHaveLength(MAX_HISTORY_ITEMS);
-    expect(history[0]?.brandLabel).toBe('MARCA 14');
-    expect(history[MAX_HISTORY_ITEMS - 1]?.brandLabel).toBe('MARCA 5');
+    expect(copied).toHaveLength(MAX_COPIED_ITEMS);
+    expect(copied[0]?.brandLabel).toBe(`MARCA ${MAX_COPIED_ITEMS + 4}`);
+    expect(copied[MAX_COPIED_ITEMS - 1]?.brandLabel).toBe('MARCA 5');
 
-    // Recording an identical prompt again deduplicates rather than adding a duplicate row
-    const duplicateState = history[3]!.state;
-    history = recordPromptInHistory(duplicateState, history, storage);
-    expect(history).toHaveLength(MAX_HISTORY_ITEMS);
-    expect(history[0]?.brandLabel).toBe(duplicateState.brandName);
+    // Recording an identical copied prompt bumps it to top without adding a duplicate
+    const duplicateState = copied[3]!.state;
+    copied = recordCopiedPrompt(duplicateState, copied, storage);
+    expect(copied).toHaveLength(MAX_COPIED_ITEMS);
+    expect(copied[0]?.brandLabel).toBe(duplicateState.brandName);
 
-    // Reload from storage
-    const reloaded = loadHistory(storage);
-    expect(reloaded).toHaveLength(MAX_HISTORY_ITEMS);
-    expect(reloaded[0]?.brandLabel).toBe(duplicateState.brandName);
+    const reloaded = loadSeparateHistory(storage);
+    expect(reloaded.copied).toHaveLength(MAX_COPIED_ITEMS);
+    expect(reloaded.copied[0]?.brandLabel).toBe(duplicateState.brandName);
   });
 
-  it('deletes individual entries and clears history', () => {
+  it('keeps at most 50 saved prompts, blocks new saves when full, and allows updating existing', () => {
     const storage = createMemoryStorage();
-    let history = recordPromptInHistory({ ...DEFAULT_STATE, brandName: 'A' }, [], storage);
-    history = recordPromptInHistory({ ...DEFAULT_STATE, brandName: 'B' }, history, storage);
+    let saved: HistoryEntry[] = [];
 
-    expect(history).toHaveLength(2);
-    history = deleteHistoryEntry(history[0]!.id, history, storage);
-    expect(history).toHaveLength(1);
-    expect(history[0]?.brandLabel).toBe('A');
+    for (let i = 1; i <= MAX_SAVED_ITEMS; i += 1) {
+      const res = recordSavedPrompt(
+        {
+          ...DEFAULT_STATE,
+          brandName: `SALVA ${i}`,
+          productDescription: `Produto salvo ${i}`,
+        },
+        saved,
+        storage
+      );
+      expect(res.status).toBe('added');
+      saved = res.saved;
+    }
 
-    history = clearHistory(storage);
-    expect(history).toHaveLength(0);
-    expect(loadHistory(storage)).toHaveLength(0);
+    expect(saved).toHaveLength(MAX_SAVED_ITEMS);
+
+    // Attempting to save a 51st new prompt returns 'full' and keeps existing 50 intact
+    const fullRes = recordSavedPrompt(
+      {
+        ...DEFAULT_STATE,
+        brandName: 'SALVA 51',
+        productDescription: 'Produto extra',
+      },
+      saved,
+      storage
+    );
+    expect(fullRes.status).toBe('full');
+    expect(fullRes.saved).toHaveLength(MAX_SAVED_ITEMS);
+    expect(fullRes.saved[0]?.brandLabel).toBe(`SALVA ${MAX_SAVED_ITEMS}`);
+
+    // Re-saving an already saved prompt succeeds with 'updated'
+    const existingState = saved[5]!.state;
+    const updateRes = recordSavedPrompt(existingState, saved, storage);
+    expect(updateRes.status).toBe('updated');
+    expect(updateRes.saved).toHaveLength(MAX_SAVED_ITEMS);
+    expect(updateRes.saved[0]?.brandLabel).toBe(existingState.brandName);
+  });
+
+  it('handles localStorage quota errors safely for saved and copied memories', () => {
+    const inner = createMemoryStorage();
+    let failWrites = false;
+    const quotaStorage: Storage = {
+      get length() {
+        return inner.length;
+      },
+      clear: () => inner.clear(),
+      getItem: (k) => inner.getItem(k),
+      key: (i) => inner.key(i),
+      removeItem: (k) => inner.removeItem(k),
+      setItem: (k, v) => {
+        if (failWrites) {
+          throw new Error('QuotaExceededError');
+        }
+        inner.setItem(k, v);
+      },
+    };
+
+    const s1 = { ...DEFAULT_STATE, brandName: 'A' };
+    const s2 = { ...DEFAULT_STATE, brandName: 'B' };
+    const s3 = { ...DEFAULT_STATE, brandName: 'C' };
+
+    const saved = recordSavedPrompt(s1, [], quotaStorage).saved;
+    let copied = recordCopiedPrompt(s1, [], quotaStorage);
+    copied = recordCopiedPrompt(s2, copied, quotaStorage);
+
+    // Simulate quota error on next write: saved refuses without losing s1; copied trims oldest
+    failWrites = true;
+    const savedFail = recordSavedPrompt(s2, saved, quotaStorage);
+    expect(savedFail.status).toBe('full');
+    expect(savedFail.saved).toHaveLength(1);
+    expect(savedFail.saved[0]?.brandLabel).toBe('A');
+
+    // Allow writes again only when payload has <= 1 item
+    const trimmedQuotaStorage: Storage = {
+      ...quotaStorage,
+      setItem: (k, v) => {
+        if (k === COPIED_STORAGE_KEY && (JSON.parse(v) as unknown[]).length > 1) {
+          throw new Error('QuotaExceededError');
+        }
+        inner.setItem(k, v);
+      },
+    };
+    const copiedTrimmed = recordCopiedPrompt(s3, copied, trimmedQuotaStorage);
+    expect(copiedTrimmed).toHaveLength(1);
+    expect(copiedTrimmed[0]?.brandLabel).toBe('C');
+  });
+
+  it('deletes individual entries, clears by source, and migrates legacy history', () => {
+    const storage = createMemoryStorage();
+    const legacySaved = createHistoryEntry(
+      { ...DEFAULT_STATE, brandName: 'LEGACY SAVED' },
+      'saved'
+    );
+    const legacyCopied = createHistoryEntry(
+      { ...DEFAULT_STATE, brandName: 'LEGACY COPIED' },
+      'copied'
+    );
+    storage.setItem(HISTORY_STORAGE_KEY, JSON.stringify([legacySaved, legacyCopied]));
+
+    const migrated = loadSeparateHistory(storage);
+    expect(migrated.saved).toHaveLength(1);
+    expect(migrated.saved[0]?.brandLabel).toBe('LEGACY SAVED');
+    expect(migrated.copied).toHaveLength(1);
+    expect(migrated.copied[0]?.brandLabel).toBe('LEGACY COPIED');
+    expect(storage.getItem(SAVED_STORAGE_KEY)).toBeTruthy();
+    expect(storage.getItem(COPIED_STORAGE_KEY)).toBeTruthy();
+
+    const afterDelete = deleteHistoryEntryBySource(
+      migrated.saved[0]!.id,
+      'saved',
+      migrated.saved,
+      storage
+    );
+    expect(afterDelete).toHaveLength(0);
+
+    const afterClear = clearHistoryBySource('copied', storage);
+    expect(afterClear).toHaveLength(0);
+    expect(loadSeparateHistory(storage)).toEqual({ saved: [], copied: [] });
   });
 });

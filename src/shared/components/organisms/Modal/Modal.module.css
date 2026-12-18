@@ -81,7 +81,7 @@
 
 .modal__header-actions {
   display: inline-flex;
-  align-items: center;
+  align-items: stretch;
   gap: 0.65rem;
   flex-shrink: 0;
 }
@@ -153,6 +153,13 @@
 .modal__actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: stretch;
   gap: 0.48rem;
+  margin-left: auto;
+}
+
+@media (max-width: 1020px) {
+  .modal__footer {
+    align-items: stretch;
+  }
 }

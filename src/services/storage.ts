@@ -33,6 +33,7 @@ import { buildDirectionSummary, buildPrompt } from '../core/prompt-builder';
 import type {
   CustomFieldKey,
   HistoryEntry,
+  HistoryEntrySource,
   PresetId,
   PromptDirectorState,
   ReferenceTypeId,
@@ -40,7 +41,10 @@ import type {
 
 export const DRAFT_STORAGE_KEY = 'studio-engine:draft:v1';
 export const HISTORY_STORAGE_KEY = 'studio-engine:history:v1';
-export const MAX_HISTORY_ITEMS = 10;
+export const SAVED_STORAGE_KEY = 'studio-engine:saved:v1';
+export const COPIED_STORAGE_KEY = 'studio-engine:copied:v1';
+export const MAX_SAVED_ITEMS = 50;
+export const MAX_COPIED_ITEMS = 50;
 
 function getDefaultStorage(): Storage | null {
   try {
@@ -248,11 +252,13 @@ export function saveDraftState(
   }
 }
 
-export function loadHistory(storage: Storage | null = getDefaultStorage()): HistoryEntry[] {
-  if (!storage) return [];
+function parseHistoryEntries(
+  raw: string | null,
+  limit: number,
+  forcedSource?: HistoryEntrySource
+): HistoryEntry[] {
+  if (!raw) return [];
   try {
-    const raw = storage.getItem(HISTORY_STORAGE_KEY);
-    if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
     return parsed
@@ -267,24 +273,59 @@ export function loadHistory(storage: Storage | null = getDefaultStorage()): Hist
       })
       .map((item) => ({
         ...item,
+        source:
+          forcedSource ??
+          (item.source === 'saved' || item.source === 'copied' ? item.source : undefined),
         state: sanitizeState(item.state),
       }))
-      .slice(0, MAX_HISTORY_ITEMS);
+      .slice(0, limit);
   } catch {
     return [];
   }
 }
 
-export function saveHistory(
-  entries: HistoryEntry[],
-  storage: Storage | null = getDefaultStorage()
-): void {
-  if (!storage) return;
+function tryWriteEntries(key: string, entries: HistoryEntry[], storage: Storage | null): boolean {
+  if (!storage) return true;
   try {
-    storage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(entries.slice(0, MAX_HISTORY_ITEMS)));
+    storage.setItem(key, JSON.stringify(entries));
+    return true;
   } catch {
-    // Ignore storage quota or privacy-mode errors
+    return false;
   }
+}
+
+export function loadSeparateHistory(storage: Storage | null = getDefaultStorage()): {
+  saved: HistoryEntry[];
+  copied: HistoryEntry[];
+} {
+  if (!storage) return { saved: [], copied: [] };
+
+  const rawSaved = storage.getItem(SAVED_STORAGE_KEY);
+  const rawCopied = storage.getItem(COPIED_STORAGE_KEY);
+
+  if (rawSaved === null && rawCopied === null) {
+    const rawLegacy = storage.getItem(HISTORY_STORAGE_KEY);
+    if (rawLegacy) {
+      const legacyEntries = parseHistoryEntries(rawLegacy, MAX_SAVED_ITEMS + MAX_COPIED_ITEMS);
+      const saved = legacyEntries
+        .filter((item) => item.source !== 'copied')
+        .map((item) => ({ ...item, source: 'saved' as const }))
+        .slice(0, MAX_SAVED_ITEMS);
+      const copied = legacyEntries
+        .filter((item) => item.source === 'copied')
+        .map((item) => ({ ...item, source: 'copied' as const }))
+        .slice(0, MAX_COPIED_ITEMS);
+
+      tryWriteEntries(SAVED_STORAGE_KEY, saved, storage);
+      tryWriteEntries(COPIED_STORAGE_KEY, copied, storage);
+      return { saved, copied };
+    }
+  }
+
+  return {
+    saved: parseHistoryEntries(rawSaved, MAX_SAVED_ITEMS, 'saved'),
+    copied: parseHistoryEntries(rawCopied, MAX_COPIED_ITEMS, 'copied'),
+  };
 }
 
 function generateId(): string {
@@ -294,7 +335,10 @@ function generateId(): string {
   return `se-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-export function createHistoryEntry(state: PromptDirectorState): HistoryEntry {
+export function createHistoryEntry(
+  state: PromptDirectorState,
+  source: HistoryEntrySource = 'saved'
+): HistoryEntry {
   const prompt = buildPrompt(state);
   const category = findOption(PRODUCT_CATEGORIES, state.category);
   const preset = findPreset(state.activePreset);
@@ -308,6 +352,7 @@ export function createHistoryEntry(state: PromptDirectorState): HistoryEntry {
     brandLabel: brandClean || 'Sem marca',
     categoryLabel: category.label,
     presetLabel: preset ? preset.label : null,
+    source,
     state: {
       ...state,
       references: [...state.references],
@@ -316,32 +361,79 @@ export function createHistoryEntry(state: PromptDirectorState): HistoryEntry {
 }
 
 /**
- * Prepends a new entry (deduplicating identical prompt text so repeated copies
- * bump the prompt to the top without flooding the 10-item history).
+ * Records a copied prompt in the dedicated copied memory (up to MAX_COPIED_ITEMS).
+ * Evicts the oldest copied entries when full or if localStorage quota is exceeded.
  */
-export function recordPromptInHistory(
+export function recordCopiedPrompt(
   state: PromptDirectorState,
   existing: HistoryEntry[],
   storage: Storage | null = getDefaultStorage()
 ): HistoryEntry[] {
-  const nextEntry = createHistoryEntry(state);
+  const nextEntry = createHistoryEntry(state, 'copied');
   const deduplicated = existing.filter((item) => item.prompt !== nextEntry.prompt);
-  const updated = [nextEntry, ...deduplicated].slice(0, MAX_HISTORY_ITEMS);
-  saveHistory(updated, storage);
-  return updated;
+  let candidate = [nextEntry, ...deduplicated].slice(0, MAX_COPIED_ITEMS);
+
+  while (candidate.length > 0) {
+    if (tryWriteEntries(COPIED_STORAGE_KEY, candidate, storage)) {
+      return candidate;
+    }
+    candidate = candidate.slice(0, candidate.length - 1);
+  }
+
+  return existing;
 }
 
-export function deleteHistoryEntry(
+export interface SavePromptResult {
+  saved: HistoryEntry[];
+  status: 'added' | 'updated' | 'full';
+}
+
+/**
+ * Records a saved prompt in the dedicated saved memory (up to MAX_SAVED_ITEMS).
+ * Never evicts existing saved prompts when full or when localStorage quota is exceeded.
+ */
+export function recordSavedPrompt(
+  state: PromptDirectorState,
+  existing: HistoryEntry[],
+  storage: Storage | null = getDefaultStorage()
+): SavePromptResult {
+  const nextEntry = createHistoryEntry(state, 'saved');
+  const alreadySaved = existing.some((item) => item.prompt === nextEntry.prompt);
+
+  if (!alreadySaved && existing.length >= MAX_SAVED_ITEMS) {
+    return { saved: existing, status: 'full' };
+  }
+
+  const deduplicated = existing.filter((item) => item.prompt !== nextEntry.prompt);
+  const updated = [nextEntry, ...deduplicated].slice(0, MAX_SAVED_ITEMS);
+
+  if (!tryWriteEntries(SAVED_STORAGE_KEY, updated, storage)) {
+    return { saved: existing, status: 'full' };
+  }
+
+  return {
+    saved: updated,
+    status: alreadySaved ? 'updated' : 'added',
+  };
+}
+
+export function deleteHistoryEntryBySource(
   id: string,
+  source: HistoryEntrySource,
   existing: HistoryEntry[],
   storage: Storage | null = getDefaultStorage()
 ): HistoryEntry[] {
   const updated = existing.filter((item) => item.id !== id);
-  saveHistory(updated, storage);
+  const key = source === 'saved' ? SAVED_STORAGE_KEY : COPIED_STORAGE_KEY;
+  tryWriteEntries(key, updated, storage);
   return updated;
 }
 
-export function clearHistory(storage: Storage | null = getDefaultStorage()): HistoryEntry[] {
-  saveHistory([], storage);
+export function clearHistoryBySource(
+  source: HistoryEntrySource,
+  storage: Storage | null = getDefaultStorage()
+): HistoryEntry[] {
+  const key = source === 'saved' ? SAVED_STORAGE_KEY : COPIED_STORAGE_KEY;
+  tryWriteEntries(key, [], storage);
   return [];
 }

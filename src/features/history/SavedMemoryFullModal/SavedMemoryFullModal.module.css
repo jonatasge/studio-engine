@@ -1,0 +1,29 @@
+.saved-memory-full-modal__card {
+  width: min(460px, calc(100vw - 2rem));
+  height: auto;
+  max-height: calc(100vh - 2rem);
+  margin: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+}
+
+.saved-memory-full-modal__desc {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.saved-memory-full-modal__hint {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.saved-memory-full-modal__btn {
+  min-height: 40px;
+  font-size: 0.72rem;
+}
