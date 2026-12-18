@@ -234,16 +234,7 @@ export function SidebarNav({
         <Button size="sm" title="Sortear direção" onClick={onRandomizeDirection}>
           <span>🎲 Direção</span>
         </Button>
-        <Button
-          size="sm"
-          disabled={state.modelReference}
-          title={
-            state.modelReference
-              ? 'Desativado porque "Referência de Modelo / Pessoa" está ativo'
-              : 'Sortear modelo'
-          }
-          onClick={onRandomizeModel}
-        >
+        <Button size="sm" title="Sortear modelo" onClick={onRandomizeModel}>
           <span>🎲 Modelo</span>
         </Button>
       </div>

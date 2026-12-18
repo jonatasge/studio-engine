@@ -118,6 +118,34 @@ export const PROMPT_EN: PromptLocale = {
         'Raw porous mineral stone surface or block with natural fractured texture and tactile grain',
       'estudio-cru':
         'Minimalist raw photography studio with matte neutral seamless backdrop and clean set architecture, zero decorative props',
+      'praia-areia-pedras':
+        'Minimalist natural beach with textured pale sand, dark coastal rocks, and open sea horizon with zero crowds',
+      'piscina-arquitetonica':
+        'Minimalist architectural swimming pool with concrete/travertine deck, crystal-clear teal water, and crisp sunlight reflections',
+      'apartamento-classico':
+        'Classic European apartment with pale boiserie wall moldings, natural herringbone hardwood floors, and tall windows with soft daylight',
+      'hotel-lobby-marmore':
+        'Sophisticated hotel lobby or corridor in travertine marble, dark wood paneling, and brushed brass accents with moody ambient lighting',
+      'cafe-bistro':
+        'Urban European sidewalk café / bistro with a minimalist round table, bentwood chairs, and understated storefront backdrop',
+      'escadaria-concreto':
+        'Expansive architectural concrete or limestone staircase with crisp steps, minimalist handrail, and geometric light and shadow',
+      'quadra-tenis':
+        'Outdoor terracotta clay or matte hardcourt tennis court with crisp white court lines and net in the background',
+      'galpao-industrial':
+        'Raw industrial warehouse loft with exposed concrete and weathered brick walls, steel beams, and tall factory windows casting directional light',
+      'gramado-parque':
+        'Natural green lawn in an urban park with mature trees in the background and dappled sunlight filtering through the canopy',
+      'jardim-botanico':
+        'Lush botanical garden with deep tropical and green foliage, natural stone pathway, and soft organic filtered daylight',
+      'campo-dourado':
+        'Open natural meadow with tall golden dry grass under a wide sky and crisp natural daylight',
+      'floresta-natural':
+        'Natural woodland forest with tall tree trunks, mossy leaf-covered ground, and sunbeams filtering through the canopy',
+      'mirante-montanha':
+        'Elevated rocky mountain overlook with raw stone, sparse alpine vegetation, and a vast open horizon in the background',
+      'campo-flores':
+        'Open natural wildflower or lavender field with rich organic texture, vivid natural colors, and soft outdoor daylight',
       outro: '',
     },
     lighting: {
@@ -240,8 +268,6 @@ export const PROMPT_EN: PromptLocale = {
       outro: '',
     },
     attitude: {
-      'flagrante-movimento':
-        'Caught mid-stride/mid-motion, slight motion blur limited to background or garment edge, product locked tack-sharp',
       'interagindo-produto':
         'Hand/body interacting with the product in a natural functional gesture, never presenting it artificially toward the lens',
       'olhar-dominante':
@@ -250,6 +276,48 @@ export const PROMPT_EN: PromptLocale = {
         'Subject completely oblivious to the camera, gaze directed off-frame, unobserved candid moment',
       'enquadramento-assimetrico':
         'Bold cropped asymmetric framing (face or body partially cut off by frame edge), shifting full visual weight onto the product',
+      'serio-estoico':
+        'Relaxed serious face, firm jawline, and restrained stoic expression with zero artificial tension',
+      'olhar-sedutor':
+        'Intense magnetic gaze directly into the lens with softly relaxed eyelids and slightly parted lips',
+      'sorriso-sutil':
+        'Subtle enigmatic smile with gently upturned lip corners, warm and understated expression',
+      'melancolico-pensativo':
+        'Melancholic introspective expression with a distant gaze and soft contemplative mood',
+      'surpreso-flagrado':
+        'Genuine candid expression of someone who just noticed the camera mid-moment',
+      'olhos-fechados':
+        'Eyes gently closed in a serene sensory moment soaking in the natural light or breeze',
+      'olhos-semicerrados': 'Eyes naturally squinting against real bright ambient sunlight',
+      'olhar-por-cima-oculos':
+        'Direct expressive gaze peering over the rim of glasses with sharp editorial attitude',
+      'despojado-relaxado':
+        'Laid-back relaxed energy with unforced body language and effortless authentic attitude',
+      'confiante-imponente':
+        'Confident commanding presence with open posture and bold campaign authority',
+      'vulneravel-intimista':
+        'Raw intimate emotional closeness with soft expression and unguarded vulnerability',
+      'rebelde-provocador':
+        'Rebellious provocative attitude, raw urban edge, completely anti-catalog',
+      'elegante-aristocratico':
+        'Refined aristocratic composure with restrained gestures and elevated poise',
+      'tomando-cafe':
+        'Holding a coffee cup near the lips or resting on a table during an unscripted pause',
+      'lendo-livro':
+        'Focused naturally on reading a book, newspaper, or magazine, absorbed in the pages',
+      'ouvindo-musica':
+        'Wearing headphones, immersed in their own rhythm and detached from the surroundings',
+      'usando-celular':
+        'Naturally glancing at or using a smartphone in an everyday candid moment without posing',
+      'colocando-casaco':
+        'Captured mid-motion putting on a jacket or draping a coat effortlessly over the shoulders',
+      'arrumando-gola': 'Quick natural gesture adjusting a shirt collar, lapel, or scarf',
+      'protegendo-vento': 'Holding coat lapels or collar closed against real wind or chill',
+      'cabelo-ao-vento':
+        'Loose hair strands blowing organically in a real breeze while staying in the moment',
+      'conversando-offscreen':
+        'Talking or laughing spontaneously with someone off-frame in an unposed candid moment',
+      'carregando-sacolas': 'Carrying shopping bags or a tote naturally at an everyday street pace',
       outro: '',
     },
     modelSex: {
@@ -264,6 +332,17 @@ export const PROMPT_EN: PromptLocale = {
       'parda-latina': 'Latin/mixed-heritage ethnicity with natural warm skin tone',
       asiatica: 'East Asian ethnicity',
       'indigena-mista': 'Indigenous / South Asian heritage features',
+      outro: '',
+    },
+    modelBodyType: {
+      'esbelto-magro': 'slender slim build with light natural proportions',
+      'atletico-definido': 'toned athletic build with defined physique',
+      'forte-musculoso': 'strong muscular build with broad shoulders and powerful presence',
+      'curvilineo-sexy':
+        'dramatic accentuated hourglass curvy figure with a very narrow waist, full large bust, and wide hips',
+      'medio-natural': 'average natural everyday build with realistic proportions',
+      'plus-size-gordo': 'plus-size full-figured build with natural volume and curves',
+      'alto-longilineo': 'tall lean long-limbed runway-style frame',
       outro: '',
     },
     modelHairColor: {
@@ -493,8 +572,6 @@ export const PROMPT_EN: PromptLocale = {
         'Layered depth framing with a soft out-of-focus foreground edge leading directly into the tack-sharp subject',
     },
     attitude: {
-      'flagrante-movimento':
-        'Candid mid-stride/motion capture with subtle natural motion blur only on background or garment edge, keeping the main subject sharp',
       'enquadramento-assimetrico':
         'Bold asymmetric edge-crop (face or body partially cropped by the frame border), creating graphic tension and intentional negative space',
     },
@@ -565,7 +642,7 @@ export const PROMPT_EN: PromptLocale = {
       modelPrefix: (parts) => `Model: ${parts}.`,
       animalPrefix: (parts) => `Animal Model: ${parts}.`,
       modelReferenceLine:
-        'Model/person reference: use the person/model from the attached chat reference image, preserving facial features and appearance.',
+        'Model/person reference (MANDATORY): faithfully preserve the exact same person from the attached chat reference image — keep 100% of their facial identity, features, bone structure, skin tone, and apparent age, changing only hair, outfit, or pose if specified below.',
       baseModelLine:
         '[SUBJECT] Subject/model photograph strictly following the direction, appearance, and atmosphere defined below.',
       baseAnimalLine:

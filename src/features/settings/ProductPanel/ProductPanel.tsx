@@ -109,7 +109,7 @@ export function ProductPanel({
 
         <ToggleField
           title="Referência de Modelo / Pessoa"
-          description="Ative quando anexar uma foto de referência da pessoa/modelo no chat. Desativa as opções de aparência física e pose do Passo 4."
+          description="Ative quando anexar uma foto de referência da pessoa/modelo no chat. Mantém fielmente a pessoa da imagem e desativa os campos de Perfil do Modelo (sexo, etnia e biotipo); cabelo, roupa e pose continuam editáveis."
           checked={state.modelReference}
           onChange={onToggleModelReference}
         />

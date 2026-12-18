@@ -316,8 +316,14 @@ describe('prompt-builder', () => {
       ...customModelState,
       modelReference: true,
     });
-    expect(withModelRef).not.toContain('Modelo:');
-    expect(withModelRef).toContain('Referência de modelo/pessoa:');
+    expect(withModelRef).not.toContain('modelo feminina');
+    expect(withModelRef).not.toContain('etnia negra');
+    expect(withModelRef).toContain(
+      'cabelo preto, cachos/crespo volumoso natural, comprimento médio'
+    );
+    expect(withModelRef).toContain('vestindo alfaiataria minimalista');
+    expect(withModelRef).toContain('encostado lateralmente ou de costas na parede');
+    expect(withModelRef).toContain('Referência de modelo/pessoa (OBRIGATÓRIO):');
 
     const stillMode = buildPrompt({
       ...customModelState,

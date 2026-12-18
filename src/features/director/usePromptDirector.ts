@@ -26,7 +26,10 @@ export function isPickerFieldDisabled(state: PromptDirectorState, key: CustomFie
   if (state.mode === 'still' && (key === 'attitude' || isModelKey)) {
     return true;
   }
-  if (state.modelReference && isModelKey) {
+  if (
+    state.modelReference &&
+    (key === 'modelSex' || key === 'modelEthnicity' || key === 'modelBodyType')
+  ) {
     return true;
   }
   if (state.angleVertical === 'vista-topo' && (key === 'angleHorizontal' || key === 'angleRoll')) {

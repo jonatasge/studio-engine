@@ -14,6 +14,7 @@ import {
   LENS_OPTIONS,
   MAX_REFERENCES,
   LIGHTING_OPTIONS,
+  MODEL_BODY_TYPE_OPTIONS,
   MODEL_ETHNICITY_OPTIONS,
   MODEL_HAIR_COLOR_OPTIONS,
   MODEL_HAIR_CUT_OPTIONS,
@@ -183,6 +184,9 @@ export function sanitizeState(raw: unknown): PromptDirectorState {
     modelEthnicity: isValidId(MODEL_ETHNICITY_OPTIONS, candidate.modelEthnicity)
       ? candidate.modelEthnicity
       : DEFAULT_STATE.modelEthnicity,
+    modelBodyType: isValidId(MODEL_BODY_TYPE_OPTIONS, candidate.modelBodyType)
+      ? candidate.modelBodyType
+      : DEFAULT_STATE.modelBodyType,
     modelHairColor: isValidId(MODEL_HAIR_COLOR_OPTIONS, candidate.modelHairColor)
       ? candidate.modelHairColor
       : DEFAULT_STATE.modelHairColor,

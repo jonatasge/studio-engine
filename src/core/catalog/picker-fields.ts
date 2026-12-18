@@ -16,6 +16,7 @@ import {
 import {
   ANIMAL_POSE_OPTIONS,
   ANIMAL_SPECIES_OPTIONS,
+  MODEL_BODY_TYPE_OPTIONS,
   MODEL_ETHNICITY_OPTIONS,
   MODEL_HAIR_COLOR_OPTIONS,
   MODEL_HAIR_CUT_OPTIONS,
@@ -75,13 +76,19 @@ export const PICKER_FIELDS: readonly PickerFieldConfig[] = [
   },
   { key: 'framing', label: 'Plano & Composição', section: 'direction', options: FRAMING_OPTIONS },
   { key: 'film', label: 'Película / Acabamento', section: 'direction', options: FILM_OPTIONS },
-  { key: 'attitude', label: 'Atitude / Ação', section: 'direction', options: ATTITUDE_OPTIONS },
+  { key: 'attitude', label: 'Atitude / Ação', section: 'model', options: ATTITUDE_OPTIONS },
   { key: 'modelSex', label: 'Modelo — Sexo', section: 'model', options: MODEL_SEX_OPTIONS },
   {
     key: 'modelEthnicity',
     label: 'Modelo — Etnia',
     section: 'model',
     options: MODEL_ETHNICITY_OPTIONS,
+  },
+  {
+    key: 'modelBodyType',
+    label: 'Modelo — Biotipo',
+    section: 'model',
+    options: MODEL_BODY_TYPE_OPTIONS,
   },
   {
     key: 'modelHairColor',
@@ -144,12 +151,11 @@ export const SIDEBAR_PICKER_GROUPS: readonly PickerNavGroup[] = [
   },
   { id: 'framing', label: 'Plano & Composição', section: 'direction', fieldKeys: ['framing'] },
   { id: 'film', label: 'Película / Acabamento', section: 'direction', fieldKeys: ['film'] },
-  { id: 'attitude', label: 'Atitude / Ação', section: 'direction', fieldKeys: ['attitude'] },
   {
     id: 'modelProfile',
     label: 'Perfil do Modelo',
     section: 'model',
-    fieldKeys: ['modelSex', 'modelEthnicity'],
+    fieldKeys: ['modelSex', 'modelEthnicity', 'modelBodyType'],
   },
   {
     id: 'modelHair',
@@ -164,6 +170,7 @@ export const SIDEBAR_PICKER_GROUPS: readonly PickerNavGroup[] = [
     fieldKeys: ['modelOutfitStyle'],
   },
   { id: 'modelPose', label: 'Pose', section: 'model', fieldKeys: ['modelPose'] },
+  { id: 'attitude', label: 'Atitude / Ação', section: 'model', fieldKeys: ['attitude'] },
   {
     id: 'animalSpecies',
     label: 'Animal — Espécie',

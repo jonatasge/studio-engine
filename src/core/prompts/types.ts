@@ -12,6 +12,7 @@ import type {
   LensId,
   LightingId,
   OutputAspectRatioId,
+  ModelBodyTypeId,
   ModelEthnicityId,
   ModelHairColorId,
   ModelHairCutId,
@@ -46,6 +47,7 @@ export interface PromptLocale {
     attitude: Record<AttitudeId, string>;
     modelSex: Record<Exclude<ModelSexId, 'livre'>, string>;
     modelEthnicity: Record<Exclude<ModelEthnicityId, 'livre'>, string>;
+    modelBodyType: Record<Exclude<ModelBodyTypeId, 'livre'>, string>;
     modelHairColor: Record<Exclude<ModelHairColorId, 'livre'>, string>;
     modelHairCut: Record<Exclude<ModelHairCutId, 'livre'>, string>;
     modelHairLength: Record<Exclude<ModelHairLengthId, 'livre'>, string>;

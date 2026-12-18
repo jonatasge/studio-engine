@@ -23,6 +23,7 @@ import {
   FRAMING_OPTIONS,
   LENS_OPTIONS,
   LIGHTING_OPTIONS,
+  MODEL_BODY_TYPE_OPTIONS,
   MODEL_ETHNICITY_OPTIONS,
   MODEL_HAIR_COLOR_OPTIONS,
   MODEL_HAIR_CUT_OPTIONS,
@@ -48,6 +49,7 @@ import type {
   FramingCompositionId,
   LensId,
   LightingId,
+  ModelBodyTypeId,
   ModelEthnicityId,
   ModelHairColorId,
   ModelHairCutId,
@@ -359,12 +361,15 @@ export function randomizeModelAppearance(
   ).map((p) => p.id);
   const animalPose: AnimalPoseId = pickFromIds(allowedAnimalPoses, current.animalPose, rng);
 
-  const modelSex: ModelSexId = pickDifferent(MODEL_SEX_OPTIONS, current.modelSex, rng);
-  const modelEthnicity: ModelEthnicityId = pickDifferent(
-    MODEL_ETHNICITY_OPTIONS,
-    current.modelEthnicity,
-    rng
-  );
+  const modelSex: ModelSexId = current.modelReference
+    ? current.modelSex
+    : pickDifferent(MODEL_SEX_OPTIONS, current.modelSex, rng);
+  const modelEthnicity: ModelEthnicityId = current.modelReference
+    ? current.modelEthnicity
+    : pickDifferent(MODEL_ETHNICITY_OPTIONS, current.modelEthnicity, rng);
+  const modelBodyType: ModelBodyTypeId = current.modelReference
+    ? current.modelBodyType
+    : pickDifferent(MODEL_BODY_TYPE_OPTIONS, current.modelBodyType, rng);
   const modelHairColor: ModelHairColorId = pickDifferent(
     MODEL_HAIR_COLOR_OPTIONS,
     current.modelHairColor,
@@ -405,8 +410,7 @@ export function randomizeModelAppearance(
   const modelPose: ModelPoseId = pickFromIds(allowedPoses, current.modelPose, rng);
 
   const cleared = clearRolledCustomFields(current, [
-    'modelSex',
-    'modelEthnicity',
+    ...(current.modelReference ? [] : (['modelSex', 'modelEthnicity', 'modelBodyType'] as const)),
     'modelHairColor',
     'modelHairCut',
     'modelHairLength',
@@ -424,6 +428,7 @@ export function randomizeModelAppearance(
     attitude: nextAttitude,
     modelSex,
     modelEthnicity,
+    modelBodyType,
     modelHairColor,
     modelHairCut,
     modelHairLength,

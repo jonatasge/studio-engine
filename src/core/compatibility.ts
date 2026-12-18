@@ -136,8 +136,23 @@ export function isLightingAllowed(lighting: LightingId, scenario: ScenarioId): b
   if (scenario === 'interior-carro') return !CAR_DISALLOWED_LIGHTINGS.has(lighting);
   if (scenario === 'elevador-inox') return !ELEVATOR_DISALLOWED_LIGHTINGS.has(lighting);
   if (scenario === 'asfalto-molhado-noite') return !WET_ASPHALT_DISALLOWED_LIGHTINGS.has(lighting);
-  if (scenario === 'fachada-brutalista' || scenario === 'ceu-azul-chapado') {
+  if (
+    scenario === 'fachada-brutalista' ||
+    scenario === 'ceu-azul-chapado' ||
+    scenario === 'praia-areia-pedras' ||
+    scenario === 'piscina-arquitetonica' ||
+    scenario === 'quadra-tenis' ||
+    scenario === 'gramado-parque' ||
+    scenario === 'jardim-botanico' ||
+    scenario === 'campo-dourado' ||
+    scenario === 'floresta-natural' ||
+    scenario === 'mirante-montanha' ||
+    scenario === 'campo-flores'
+  ) {
     return !OUTDOOR_DISALLOWED_LIGHTINGS.has(lighting);
+  }
+  if (scenario === 'hotel-lobby-marmore' && lighting === 'sol-brutal') {
+    return false;
   }
   return true;
 }
@@ -236,16 +251,14 @@ export function isAttitudeAllowed(
     return false;
   }
   if (
-    attitude === 'olhar-dominante' &&
+    (attitude === 'olhar-dominante' ||
+      attitude === 'olhar-sedutor' ||
+      attitude === 'sorriso-sutil' ||
+      attitude === 'olhar-por-cima-oculos' ||
+      attitude === 'surpreso-flagrado') &&
     (ctx.angleHorizontal === 'vista-costas' ||
       ctx.angleVertical === 'vista-topo' ||
       ctx.framing === 'sobre-ombro')
-  ) {
-    return false;
-  }
-  if (
-    attitude === 'flagrante-movimento' &&
-    (CONFINED_SCENARIOS.has(ctx.scenario) || ctx.cameraEffect === 'longa-exposicao-fluxo')
   ) {
     return false;
   }
@@ -461,17 +474,6 @@ export function evaluateStateConflicts(state: PromptDirectorState): ConflictRepo
         'Dominant gaze to lens conflicts with Back view, Top-down view, or Over-the-shoulder.',
         'attitude',
         'angleHorizontal'
-      );
-    }
-    if (
-      state.attitude === 'flagrante-movimento' &&
-      (CONFINED_SCENARIOS.has(state.scenario) || state.cameraEffect === 'longa-exposicao-fluxo')
-    ) {
-      addConflict(
-        'Flagrante em movimento conflita com espaço confinado ou Longa exposição (que exige sujeito imóvel).',
-        'Candid motion conflicts with confined spaces or Long exposure (which requires a still subject).',
-        'attitude',
-        'scenario'
       );
     }
   }

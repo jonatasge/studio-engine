@@ -49,6 +49,7 @@ export const DEFAULT_STATE: PromptDirectorState = {
   modelSubjectType: 'pessoa',
   modelSex: 'outro',
   modelEthnicity: 'outro',
+  modelBodyType: 'outro',
   modelHairColor: 'outro',
   modelHairCut: 'outro',
   modelHairLength: 'outro',

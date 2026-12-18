@@ -27,7 +27,10 @@ function getFieldNote(config: PickerFieldConfig, state: PromptDirectorState): st
   ) {
     return 'Desativado no modo Still / Produto Isolado';
   }
-  if (state.modelReference && (config.section === 'model' || config.section === 'animal')) {
+  if (
+    state.modelReference &&
+    (config.key === 'modelSex' || config.key === 'modelEthnicity' || config.key === 'modelBodyType')
+  ) {
     return 'Desativado porque "Referência de Modelo / Pessoa" está ativo';
   }
   if (

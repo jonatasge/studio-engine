@@ -2,6 +2,7 @@ import type {
   AnimalPoseId,
   AnimalSpeciesId,
   CatalogOption,
+  ModelBodyTypeId,
   ModelEthnicityId,
   ModelHairColorId,
   ModelHairCutId,
@@ -59,6 +60,53 @@ export const MODEL_ETHNICITY_OPTIONS: readonly CatalogOption<ModelEthnicityId>[]
       imageUrl: './options/model/ethnicity/indigena-mista.jpg',
     },
   ]);
+
+export const MODEL_BODY_TYPE_OPTIONS: readonly CatalogOption<ModelBodyTypeId>[] = withOutroAndLivre(
+  [
+    {
+      id: 'esbelto-magro',
+      label: 'Esbelto / Magro',
+      shortLabel: 'Esbelto',
+      imageUrl: './options/model/body-type/esbelto-magro.jpg',
+    },
+    {
+      id: 'atletico-definido',
+      label: 'Atlético / Definido',
+      shortLabel: 'Atlético',
+      imageUrl: './options/model/body-type/atletico-definido.jpg',
+    },
+    {
+      id: 'forte-musculoso',
+      label: 'Forte / Musculoso',
+      shortLabel: 'Forte',
+      imageUrl: './options/model/body-type/forte-musculoso.jpg',
+    },
+    {
+      id: 'curvilineo-sexy',
+      label: 'Curvilíneo / Sexy',
+      shortLabel: 'Curvilíneo',
+      imageUrl: './options/model/body-type/curvilineo-sexy.jpg',
+    },
+    {
+      id: 'medio-natural',
+      label: 'Médio / Natural',
+      shortLabel: 'Natural',
+      imageUrl: './options/model/body-type/medio-natural.jpg',
+    },
+    {
+      id: 'plus-size-gordo',
+      label: 'Plus Size / Robusto',
+      shortLabel: 'Plus Size',
+      imageUrl: './options/model/body-type/plus-size-gordo.jpg',
+    },
+    {
+      id: 'alto-longilineo',
+      label: 'Alto / Longilíneo',
+      shortLabel: 'Longilíneo',
+      imageUrl: './options/model/body-type/alto-longilineo.jpg',
+    },
+  ]
+);
 export const MODEL_HAIR_COLOR_OPTIONS: readonly CatalogOption<ModelHairColorId>[] =
   withOutroAndLivre([
     {

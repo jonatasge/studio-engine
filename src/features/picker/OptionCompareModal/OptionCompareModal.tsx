@@ -133,7 +133,7 @@ export function OptionCompareModal({
 
   if (!target || !field || !option) return null;
 
-  const isModelGroup = target.key.startsWith('model');
+  const isModelGroup = field.section === 'model' || field.section === 'animal';
   const isSinglePreview = target.key === 'scenario' || isModelGroup;
   const kicker =
     target.key === 'scenario'

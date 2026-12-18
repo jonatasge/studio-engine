@@ -31,6 +31,20 @@ export type ScenarioId =
   | 'fachada-brutalista'
   | 'pedra-mineral'
   | 'estudio-cru'
+  | 'praia-areia-pedras'
+  | 'piscina-arquitetonica'
+  | 'apartamento-classico'
+  | 'hotel-lobby-marmore'
+  | 'cafe-bistro'
+  | 'escadaria-concreto'
+  | 'quadra-tenis'
+  | 'galpao-industrial'
+  | 'gramado-parque'
+  | 'jardim-botanico'
+  | 'campo-dourado'
+  | 'floresta-natural'
+  | 'mirante-montanha'
+  | 'campo-flores'
   | 'outro';
 
 export type LightingId =
@@ -102,17 +116,50 @@ export type FilmStockId =
   | 'outro';
 
 export type AttitudeId =
-  | 'flagrante-movimento'
   | 'interagindo-produto'
   | 'olhar-dominante'
   | 'ignorando-camera'
   | 'enquadramento-assimetrico'
+  | 'serio-estoico'
+  | 'olhar-sedutor'
+  | 'sorriso-sutil'
+  | 'melancolico-pensativo'
+  | 'surpreso-flagrado'
+  | 'olhos-fechados'
+  | 'olhos-semicerrados'
+  | 'olhar-por-cima-oculos'
+  | 'despojado-relaxado'
+  | 'confiante-imponente'
+  | 'vulneravel-intimista'
+  | 'rebelde-provocador'
+  | 'elegante-aristocratico'
+  | 'tomando-cafe'
+  | 'lendo-livro'
+  | 'ouvindo-musica'
+  | 'usando-celular'
+  | 'colocando-casaco'
+  | 'arrumando-gola'
+  | 'protegendo-vento'
+  | 'cabelo-ao-vento'
+  | 'conversando-offscreen'
+  | 'carregando-sacolas'
   | 'outro';
 
 export type ModelSexId = 'livre' | 'feminino' | 'masculino' | 'androgino' | 'outro';
 
 export type ModelEthnicityId =
   'livre' | 'branca' | 'negra' | 'parda-latina' | 'asiatica' | 'indigena-mista' | 'outro';
+
+export type ModelBodyTypeId =
+  | 'livre'
+  | 'esbelto-magro'
+  | 'atletico-definido'
+  | 'forte-musculoso'
+  | 'curvilineo-sexy'
+  | 'medio-natural'
+  | 'plus-size-gordo'
+  | 'alto-longilineo'
+  | 'outro';
 
 export type ModelHairColorId =
   'livre' | 'preto' | 'castanho' | 'loiro' | 'ruivo' | 'grisalho-platinado' | 'outro';
@@ -235,6 +282,7 @@ export type CustomFieldKey =
   | 'attitude'
   | 'modelSex'
   | 'modelEthnicity'
+  | 'modelBodyType'
   | 'modelHairColor'
   | 'modelHairCut'
   | 'modelHairLength'
@@ -312,6 +360,7 @@ export interface PromptDirectorState {
   modelSubjectType: ModelSubjectType;
   modelSex: ModelSexId;
   modelEthnicity: ModelEthnicityId;
+  modelBodyType: ModelBodyTypeId;
   modelHairColor: ModelHairColorId;
   modelHairCut: ModelHairCutId;
   modelHairLength: ModelHairLengthId;

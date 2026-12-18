@@ -116,6 +116,34 @@ export const PROMPT_PT: PromptLocale = {
         'Superfície ou bloco de pedra mineral bruta porosa com textura natural lascada e grão tátil',
       'estudio-cru':
         'Estúdio fotográfico cru minimalista com fundo infinito fosco neutro e arquitetura de set limpa, sem objetos decorativos',
+      'praia-areia-pedras':
+        'Praia natural minimalista com areia clara texturizada, rochas costeiras escuras e mar aberto ao fundo sem banhistas',
+      'piscina-arquitetonica':
+        'Piscina arquitetônica minimalista com deck de concreto/travertino, água cristalina azul-petróleo e reflexos solares limpos',
+      'apartamento-classico':
+        'Apartamento clássico europeu com paredes em boiserie clara, piso de taco em madeira natural e janelas altas com luz natural suave',
+      'hotel-lobby-marmore':
+        'Lobby ou corredor de hotel sofisticado em mármore travertino, madeira escura e metais em latão escovado com iluminação ambiente elegante',
+      'cafe-bistro':
+        'Calçada de café / bistrô urbano europeu com mesa redonda minimalista, cadeiras de madeira e fachada discreta ao fundo',
+      'escadaria-concreto':
+        'Escadaria arquitetônica ampla em concreto ou pedra clara com degraus marcados, guarda-corpo minimalista e jogos geométricos de luz e sombra',
+      'quadra-tenis':
+        'Quadra de tênis ao ar livre em saibro terracota ou piso rígido fosco com linhas brancas nítidas e rede ao fundo',
+      'galpao-industrial':
+        'Galpão industrial / loft cru com paredes de concreto e tijolo aparente, vigas metálicas e janelões industriais com feixes de luz',
+      'gramado-parque':
+        'Gramado verde natural em parque urbano arborizado com árvores maduras ao fundo e luz solar filtrada pelas copas',
+      'jardim-botanico':
+        'Jardim botânico exuberante com folhagens tropicais e verdes profundos, caminho de pedra natural e luz orgânica difusa',
+      'campo-dourado':
+        'Campo aberto natural com capim alto e vegetação seca dourada sob céu amplo e luz natural limpa',
+      'floresta-natural':
+        'Floresta natural com troncos altos, solo com folhas e musgo, e raios de luz solar filtrados entre as copas das árvores',
+      'mirante-montanha':
+        'Mirante elevado em rocha natural e montanha aberta com vegetação rasteira e horizonte amplo ao fundo',
+      'campo-flores':
+        'Campo aberto de flores naturais silvestres ou lavanda com textura orgânica rica, cores vivas e luz natural suave ao ar livre',
       outro: '',
     },
     lighting: {
@@ -239,8 +267,6 @@ export const PROMPT_PT: PromptLocale = {
       outro: '',
     },
     attitude: {
-      'flagrante-movimento':
-        'Flagrante no meio de um passo/movimento real, leve motion blur apenas no fundo ou borda da roupa, produto cravado em foco',
       'interagindo-produto':
         'Mão/corpo interagindo com o produto em gesto funcional espontâneo, sem exibi-lo artificialmente para a lente',
       'olhar-dominante':
@@ -249,6 +275,45 @@ export const PROMPT_PT: PromptLocale = {
         'Sujeito completamente alheio à câmera, olhar fora de quadro, momento observado sem consciência de estar sendo fotografado',
       'enquadramento-assimetrico':
         'Corte assimétrico ousado (rosto ou corpo parcialmente cortado pela borda do quadro), deslocando o peso visual para o produto',
+      'serio-estoico':
+        'Rosto relaxado e sério, mandíbula firme e expressão estoica contida sem tensão artificial',
+      'olhar-sedutor':
+        'Olhar intenso e magnético direto para a lente com pálpebras levemente relaxadas e lábios entreabertos',
+      'sorriso-sutil':
+        'Sorriso sutil e enigmático com o canto dos lábios levemente erguido, expressão calorosa e contida',
+      'melancolico-pensativo':
+        'Expressão melancólica e introspectiva com olhar perdido e clima contemplativo suave',
+      'surpreso-flagrado':
+        'Expressão genuína de quem acabou de notar a câmera no meio de um momento espontâneo',
+      'olhos-fechados':
+        'Olhos fechados em momento sensorial sereno aproveitando a luz ou a brisa natural',
+      'olhos-semicerrados': 'Olhos naturalmente semicerrados reagindo à luz forte real do ambiente',
+      'olhar-por-cima-oculos':
+        'Olhar direto e expressivo por cima da armação dos óculos com atitude editorial',
+      'despojado-relaxado':
+        'Energia despojada e corpo solto sem rigidez, atitude despreocupada e autêntica',
+      'confiante-imponente':
+        'Presença confiante e imponente com postura aberta e energia dominante de campanha',
+      'vulneravel-intimista':
+        'Proximidade emocional crua e intimista com expressão suave e postura vulnerável natural',
+      'rebelde-provocador': 'Atitude rebelde e provocadora, energia urbana crua e anti-catálogo',
+      'elegante-aristocratico':
+        'Compostura elegante e aristocrática com gestos contidos e presença refinada',
+      'tomando-cafe':
+        'Segurando xícara ou copo de café perto dos lábios ou sobre a mesa em pausa natural',
+      'lendo-livro': 'Focado na leitura de livro, jornal ou revista de forma espontânea e imersa',
+      'ouvindo-musica': 'Usando fones de ouvido imerso no próprio ritmo e alheio ao entorno',
+      'usando-celular':
+        'Olhando ou interagindo naturalmente com o celular em cena cotidiana sem posar',
+      'colocando-casaco':
+        'Capturado no meio do gesto de vestir ou apoiar jaqueta/casaco sobre os ombros',
+      'arrumando-gola': 'Gesto rápido e natural ajustando colarinho, lapela ou cachecol',
+      'protegendo-vento': 'Segurando a gola ou barra do casaco protegendo-se do vento ou frio real',
+      'cabelo-ao-vento':
+        'Fios de cabelo movendo-se organicamente com brisa real enquanto o sujeito mantém o momento',
+      'conversando-offscreen':
+        'Conversando ou rindo espontaneamente para alguém fora de quadro em registro candid',
+      'carregando-sacolas': 'Carregando sacolas de compras ou bolsa no ritmo natural da rua',
       outro: '',
     },
     modelSex: {
@@ -263,6 +328,17 @@ export const PROMPT_PT: PromptLocale = {
       'parda-latina': 'etnia parda/latina, pele bronzeada natural',
       asiatica: 'etnia asiática (Leste Asiático)',
       'indigena-mista': 'traços indígenas/sul-asiáticos autênticos',
+      outro: '',
+    },
+    modelBodyType: {
+      'esbelto-magro': 'biotipo esbelto e magro com proporções leves',
+      'atletico-definido': 'biotipo atlético definido com musculatura tonalizada',
+      'forte-musculoso': 'biotipo forte e musculoso com ombros largos e presença física marcante',
+      'curvilineo-sexy':
+        'biotipo ampulheta acentuado e bem curvilíneo, cintura bem fina, busto bem volumoso e quadril largo',
+      'medio-natural': 'biotipo médio natural com proporções cotidianas realistas',
+      'plus-size-gordo': 'biotipo plus size / corpo cheio com curvas e volume naturais',
+      'alto-longilineo': 'biotipo alto e longilíneo de estatura alongada estilo passarela',
       outro: '',
     },
     modelHairColor: {
@@ -500,8 +576,6 @@ export const PROMPT_PT: PromptLocale = {
         'Enquadramento com elemento desfocado na borda do primeiro plano criando profundidade e foco seletivo no sujeito',
     },
     attitude: {
-      'flagrante-movimento':
-        'Flagrante no meio de um passo/movimento real, leve motion blur apenas no fundo ou borda da roupa, sujeito cravado em foco',
       'enquadramento-assimetrico':
         'Corte assimétrico ousado (rosto ou corpo parcialmente cortado pela borda do quadro), criando tensão gráfica e espaço negativo intencional',
     },
@@ -572,7 +646,7 @@ export const PROMPT_PT: PromptLocale = {
       modelPrefix: (parts) => `Modelo: ${parts}.`,
       animalPrefix: (parts) => `Modelo Animal: ${parts}.`,
       modelReferenceLine:
-        'Referência de modelo/pessoa: usar a pessoa/modelo da imagem de referência anexada no chat mantendo fidelidade de traços e aparência.',
+        'Referência de modelo/pessoa (OBRIGATÓRIO): mantenha fielmente a mesma pessoa da imagem de referência anexada no chat — preserve 100% da identidade facial, traços do rosto, estrutura óssea, tom de pele e idade aparente, alterando apenas cabelo, roupa ou pose se especificados abaixo.',
       baseModelLine:
         '[SUJEITO] Fotografia de sujeito/modelo seguindo fielmente a direção, aparência e atmosfera definidas abaixo.',
       baseAnimalLine:

@@ -11,6 +11,7 @@ import {
   FRAMING_OPTIONS,
   LENS_OPTIONS,
   LIGHTING_OPTIONS,
+  MODEL_BODY_TYPE_OPTIONS,
   MODEL_ETHNICITY_OPTIONS,
   MODEL_HAIR_COLOR_OPTIONS,
   MODEL_HAIR_CUT_OPTIONS,
@@ -315,6 +316,7 @@ function hasActiveHumanModel(state: PromptDirectorState): boolean {
   return (
     isFieldActive('modelSex', state.modelSex, state) ||
     isFieldActive('modelEthnicity', state.modelEthnicity, state) ||
+    isFieldActive('modelBodyType', state.modelBodyType, state) ||
     isFieldActive('modelHairColor', state.modelHairColor, state) ||
     isFieldActive('modelHairCut', state.modelHairCut, state) ||
     isFieldActive('modelHairLength', state.modelHairLength, state) ||
@@ -385,7 +387,7 @@ function resolveModelAppearanceLines(
   tracker: { hasEmptyOutro: boolean },
   locale: PromptLocale
 ): string[] {
-  if (state.mode === 'still' || state.modelReference) {
+  if (state.mode === 'still') {
     return [];
   }
 
@@ -410,8 +412,13 @@ function resolveModelAppearanceLines(
   ].filter(Boolean);
 
   const modelParts = [
-    pick('modelSex', locale.options.modelSex, state.modelSex),
-    pick('modelEthnicity', locale.options.modelEthnicity, state.modelEthnicity),
+    ...(state.modelReference
+      ? []
+      : [
+          pick('modelSex', locale.options.modelSex, state.modelSex),
+          pick('modelEthnicity', locale.options.modelEthnicity, state.modelEthnicity),
+          pick('modelBodyType', locale.options.modelBodyType, state.modelBodyType),
+        ]),
     hairParts.length > 0 ? hairParts.join(', ') : '',
     pick('modelOutfitStyle', locale.options.modelOutfitStyle, state.modelOutfitStyle),
     pick('modelPose', locale.options.modelPose, state.modelPose),
@@ -760,12 +767,16 @@ export function buildDirectionSummary(state: PromptDirectorState): string {
     parts.push(at.shortLabel ?? at.label);
   }
 
-  if (state.mode !== 'still' && !state.modelReference) {
-    if (isFieldActive('modelSex', state.modelSex, state)) {
+  if (state.mode !== 'still') {
+    if (!state.modelReference && isFieldActive('modelSex', state.modelSex, state)) {
       parts.push(findOption(MODEL_SEX_OPTIONS, state.modelSex).label);
     }
-    if (isFieldActive('modelEthnicity', state.modelEthnicity, state)) {
+    if (!state.modelReference && isFieldActive('modelEthnicity', state.modelEthnicity, state)) {
       parts.push(findOption(MODEL_ETHNICITY_OPTIONS, state.modelEthnicity).label);
+    }
+    if (!state.modelReference && isFieldActive('modelBodyType', state.modelBodyType, state)) {
+      const bt = findOption(MODEL_BODY_TYPE_OPTIONS, state.modelBodyType);
+      parts.push(bt.shortLabel ?? bt.label);
     }
     if (isFieldActive('modelHairColor', state.modelHairColor, state)) {
       parts.push(findOption(MODEL_HAIR_COLOR_OPTIONS, state.modelHairColor).label);

@@ -22,7 +22,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       angleRoll: 'reto',
       framing: 'corpo-inteiro',
       film: 'kodak-portra-400',
-      attitude: 'flagrante-movimento',
+      attitude: 'ignorando-camera',
     },
   },
   {
