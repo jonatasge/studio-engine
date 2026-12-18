@@ -73,6 +73,8 @@ const SHUTTER_DRAG_DISALLOWED_LIGHTINGS: ReadonlySet<LightingId> = new Set([
 ]);
 
 const FEMININE_ONLY_OUTFITS: ReadonlySet<ModelOutfitStyleId> = new Set([
+  'biquini',
+  'lingerie',
   'vestido-de-verao',
   'vestido-curto-de-verao',
   'vestido-curto-backless-fit-flare',

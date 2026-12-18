@@ -281,6 +281,18 @@ export const MODEL_OUTFIT_STYLE_OPTIONS: readonly CatalogOption<ModelOutfitStyle
       imageUrl: './options/model/outfit/moda-praia.jpg',
     },
     {
+      id: 'biquini',
+      label: 'Biquíni',
+      shortLabel: 'Biquíni',
+      imageUrl: './options/model/outfit/biquini.jpg',
+    },
+    {
+      id: 'lingerie',
+      label: 'Lingerie',
+      shortLabel: 'Lingerie',
+      imageUrl: './options/model/outfit/lingering.jpeg',
+    },
+    {
       id: 'resort-verao-tropical',
       label: 'Resort / Verão Tropical',
       shortLabel: 'Resort Tropical',

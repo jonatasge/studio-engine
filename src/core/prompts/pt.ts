@@ -338,6 +338,9 @@ export const PROMPT_PT: PromptLocale = {
         'vestindo vestido longo estruturado com corpete de cintura basque em V e saia ampla',
       'moda-praia':
         'vestindo moda praia / resort contemporânea (biquíni/maiô ou saída leve de linho)',
+      biquini: 'vestindo biquíni contemporâneo minimalista com caimento natural e elegante',
+      lingerie:
+        'vestindo conjunto de lingerie editorial minimalista e sofisticado em renda ou tecido delicado',
       'resort-verao-tropical':
         'vestindo look resort de verão tropical (regata leve e saia envelope/pareô de linho fluido)',
       'cocktail-festa-diurna':

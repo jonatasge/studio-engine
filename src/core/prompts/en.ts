@@ -338,6 +338,9 @@ export const PROMPT_EN: PromptLocale = {
         'wearing a floor-length gown with structured V-shaped basque waist bodice and full skirt',
       'moda-praia':
         'wearing contemporary beachwear / resort styling (swimwear or light linen cover-up)',
+      biquini: 'wearing a contemporary minimalist bikini with clean natural fit',
+      lingerie:
+        'wearing an editorial minimalist sophisticated lingerie set in delicate lace or fine fabric',
       'resort-verao-tropical':
         'wearing tropical summer resort attire (lightweight tank top and flowing linen wrap skirt)',
       'cocktail-festa-diurna': 'wearing refined midi cocktail attire for daytime or sunset event',
