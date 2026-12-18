@@ -37,6 +37,7 @@ export function App() {
     setCategory,
     setProductDescription,
     toggleReference,
+    setModelReference,
     setLanguage,
     setAntiAiLock,
     setOutputAspectRatio,
@@ -219,7 +220,6 @@ export function App() {
         sidebar={
           <SidebarNav
             state={state}
-            historyCount={savedEntries.length}
             mobileOpen={mobileMenuOpen}
             onNavigate={() => setMobileMenuOpen(false)}
             onRandomizeDirection={handleRandomizeDirection}
@@ -255,6 +255,7 @@ export function App() {
                 onCategoryChange={setCategory}
                 onDescriptionChange={setProductDescription}
                 onToggleReference={toggleReference}
+                onToggleModelReference={setModelReference}
                 onToggleAntiAi={setAntiAiLock}
                 onAspectRatioChange={setOutputAspectRatio}
                 onResetGeneral={resetGeneralSettings}

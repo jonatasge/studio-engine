@@ -26,7 +26,7 @@ export function isPickerFieldDisabled(state: PromptDirectorState, key: CustomFie
   if (state.mode === 'still' && (key === 'attitude' || isModelKey)) {
     return true;
   }
-  if (state.references.includes('modelo-cenario') && isModelKey) {
+  if (state.modelReference && isModelKey) {
     return true;
   }
   if (state.angleVertical === 'vista-topo' && (key === 'angleHorizontal' || key === 'angleRoll')) {
@@ -185,29 +185,33 @@ export function usePromptDirector() {
     setState((prev) => ({ ...prev, productDescription }));
   }, []);
 
-  const toggleReference = useCallback(
-    (refId: ReferenceTypeId) => {
-      const exists = state.references.includes(refId);
-      if (!exists && state.references.length >= MAX_REFERENCES) {
-        return;
+  const toggleReference = useCallback((refId: ReferenceTypeId) => {
+    setState((prev) => {
+      const exists = prev.references.includes(refId);
+      if (!exists && prev.references.length >= MAX_REFERENCES) {
+        return prev;
       }
       const references = exists
-        ? state.references.filter((id) => id !== refId)
-        : [...state.references, refId];
-      const nextState: PromptDirectorState = { ...state, references };
+        ? prev.references.filter((id) => id !== refId)
+        : [...prev.references, refId];
+      return { ...prev, references };
+    });
+  }, []);
 
-      if (!exists) {
+  const setModelReference = useCallback(
+    (modelReference: boolean) => {
+      const nextState: PromptDirectorState = { ...state, modelReference };
+      if (modelReference) {
         const conflicts = findInvalidatedConflicts(state, nextState);
         if (conflicts.length > 0) {
           setPendingConflict({
-            optionLabel: 'Ref. de Modelo / Cenário',
+            optionLabel: 'Ref. de Modelo / Pessoa',
             conflicts,
             nextState: clearConflictKeys(nextState, conflicts),
           });
           return;
         }
       }
-
       setState(nextState);
     },
     [state]
@@ -242,6 +246,7 @@ export function usePromptDirector() {
       ...prev,
       antiAiLock: DEFAULT_STATE.antiAiLock,
       outputAspectRatio: DEFAULT_STATE.outputAspectRatio,
+      modelReference: DEFAULT_STATE.modelReference,
     }));
   }, []);
 
@@ -432,6 +437,7 @@ export function usePromptDirector() {
     setCategory,
     setProductDescription,
     toggleReference,
+    setModelReference,
     setLanguage,
     setModelSubjectType,
     setTargetModel,

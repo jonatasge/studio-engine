@@ -3,6 +3,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.toggle-field:last-child {
+  margin-bottom: 0;
 }
 
 .toggle-field__desc {

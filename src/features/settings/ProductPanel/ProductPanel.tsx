@@ -35,6 +35,7 @@ interface ProductPanelProps {
   onCategoryChange: (category: ProductCategoryId) => void;
   onDescriptionChange: (value: string) => void;
   onToggleReference: (refId: ReferenceTypeId) => void;
+  onToggleModelReference: (enabled: boolean) => void;
   onToggleAntiAi: (enabled: boolean) => void;
   onAspectRatioChange: (ratio: OutputAspectRatioId) => void;
   onResetGeneral: () => void;
@@ -48,6 +49,7 @@ export function ProductPanel({
   onCategoryChange,
   onDescriptionChange,
   onToggleReference,
+  onToggleModelReference,
   onToggleAntiAi,
   onAspectRatioChange,
   onResetGeneral,
@@ -57,7 +59,8 @@ export function ProductPanel({
   const isBaseImageMode = !state.includeProduct;
   const hasGeneralChanges =
     state.antiAiLock !== DEFAULT_STATE.antiAiLock ||
-    state.outputAspectRatio !== DEFAULT_STATE.outputAspectRatio;
+    state.outputAspectRatio !== DEFAULT_STATE.outputAspectRatio ||
+    state.modelReference !== DEFAULT_STATE.modelReference;
   const hasProductChanges =
     state.includeProduct !== DEFAULT_STATE.includeProduct ||
     state.brandName !== DEFAULT_STATE.brandName ||
@@ -103,6 +106,13 @@ export function ProductPanel({
             renderIcon={(ratio) => <AspectRatioIcon ratio={ratio} />}
           />
         </FieldGroup>
+
+        <ToggleField
+          title="Referência de Modelo / Pessoa"
+          description="Ative quando anexar uma foto de referência da pessoa/modelo no chat. Desativa as opções de aparência física e pose do Passo 4."
+          checked={state.modelReference}
+          onChange={onToggleModelReference}
+        />
       </PanelSection>
 
       <PanelSection>
@@ -181,8 +191,8 @@ export function ProductPanel({
           </FieldGroup>
 
           <FieldGroup
-            label={`Referências Anexadas no Chat (${state.references.length}/${MAX_REFERENCES})`}
-            hint={`Máx. ${MAX_REFERENCES} imagens para maior precisão · ignora fundo/luz originais`}
+            label={`Referências de Produto Anexadas no Chat (${state.references.length}/${MAX_REFERENCES})`}
+            hint={`Máx. ${MAX_REFERENCES} imagens do produto para maior precisão · ignora fundo/luz originais`}
           >
             <div className={styles['product-panel__refs-grid']}>
               {REFERENCE_TYPES.map((ref) => {

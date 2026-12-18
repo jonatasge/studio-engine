@@ -37,7 +37,9 @@ export function HistoryDetailModal({
 
   const words = entry.prompt.trim() ? entry.prompt.trim().split(/\s+/).length : 0;
   const charCount = entry.prompt.length;
-  const refsCount = entry.state.includeProduct ? entry.state.references.length : 0;
+  const refsCount =
+    (entry.state.includeProduct ? entry.state.references.length : 0) +
+    (entry.state.modelReference ? 1 : 0);
 
   return (
     <Modal

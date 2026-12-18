@@ -119,6 +119,7 @@ export interface PromptLocale {
       groundingLine: (grounding: string) => string;
       modelPrefix: (parts: string) => string;
       animalPrefix: (parts: string) => string;
+      modelReferenceLine: string;
       baseModelLine: string;
       baseAnimalLine: string;
       baseStillLine: string;

@@ -4,7 +4,6 @@ import {
   isAnimalSpeciesAllowed,
   isAttitudeAllowed,
   isCameraEffectAllowed,
-  isFormatAllowed,
   isFramingAllowed,
   isHairLengthAllowed,
   isLightingAllowed,
@@ -117,8 +116,8 @@ export function randomizeBoldDirection(
 ): PromptDirectorState {
   const nextMode: ShootingModeId = pickDifferent(MODE_OPTIONS, current.mode, rng);
 
-  const allowedFormats: readonly FormatId[] = FORMAT_OPTIONS.filter(
-    (f) => isSelectableId(f.id) && isFormatAllowed(f.id, nextMode)
+  const allowedFormats: readonly FormatId[] = FORMAT_OPTIONS.filter((f) =>
+    isSelectableId(f.id)
   ).map((f) => f.id);
   const nextFormat: FormatId = pickFromIds(allowedFormats, current.format, rng);
 
@@ -294,14 +293,6 @@ export function randomizeModelAppearance(
 ): PromptDirectorState {
   const nextMode: ShootingModeId = current.mode === 'still' ? 'com-modelo' : current.mode;
 
-  let nextFormat = current.format;
-  if (!isFormatAllowed(nextFormat, nextMode)) {
-    const allowedFormats: readonly FormatId[] = FORMAT_OPTIONS.filter(
-      (f) => isSelectableId(f.id) && isFormatAllowed(f.id, nextMode)
-    ).map((f) => f.id);
-    nextFormat = pickFromIds(allowedFormats, current.format, rng);
-  }
-
   let nextFraming = current.framing;
   if (
     isConcreteId(nextFraming) &&
@@ -429,7 +420,6 @@ export function randomizeModelAppearance(
     ...current,
     ...cleared,
     mode: nextMode,
-    format: nextFormat,
     framing: nextFraming,
     attitude: nextAttitude,
     modelSex,

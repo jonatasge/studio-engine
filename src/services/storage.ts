@@ -72,6 +72,9 @@ export function sanitizeState(raw: unknown): PromptDirectorState {
       }
     }
   }
+  const hasLegacyModelRef =
+    Array.isArray(candidate.references) &&
+    candidate.references.includes('modelo-cenario' as ReferenceTypeId);
   const validRefs: ReferenceTypeId[] = Array.isArray(candidate.references)
     ? candidate.references
         .filter((r): r is ReferenceTypeId => isValidId(REFERENCE_TYPES, r))
@@ -150,6 +153,10 @@ export function sanitizeState(raw: unknown): PromptDirectorState {
         ? candidate.productDescription
         : DEFAULT_STATE.productDescription,
     references: Array.from(new Set(validRefs)),
+    modelReference:
+      typeof candidate.modelReference === 'boolean'
+        ? candidate.modelReference
+        : hasLegacyModelRef || DEFAULT_STATE.modelReference,
     activePreset,
     format: isValidId(FORMAT_OPTIONS, candidate.format) ? candidate.format : DEFAULT_STATE.format,
     mode: isValidId(MODE_OPTIONS, candidate.mode) ? candidate.mode : DEFAULT_STATE.mode,

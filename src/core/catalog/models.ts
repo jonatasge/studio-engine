@@ -103,8 +103,4 @@ export const REFERENCE_TYPES: readonly CatalogOption<ReferenceTypeId>[] = [
     id: 'macro-detalhe',
     label: 'Macro / Detalhe',
   },
-  {
-    id: 'modelo-cenario',
-    label: 'Ref. de Modelo / Cenário',
-  },
 ];

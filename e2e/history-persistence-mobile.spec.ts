@@ -16,13 +16,13 @@ test.describe('Preview, Histórico, Persistência & Mobile', () => {
     // Copiar grava automaticamente no histórico
     await page.getByRole('button', { name: 'Copiar' }).click();
     await expect(page.getByRole('button', { name: 'Copiado!' })).toBeVisible();
-    await expect(page.getByRole('link', { name: /Histórico \(1\)/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Histórico', exact: true })).toBeVisible();
 
     // Reload preserva rascunho e histórico
     await page.reload();
     await expect(page.locator('#brand-input')).toHaveValue('Acne Studios');
     await expect(page.getByLabel('Preview do prompt gerado')).toContainText('[ANTI-AI');
-    await expect(page.getByRole('link', { name: /Histórico \(1\)/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Histórico', exact: true })).toBeVisible();
   });
 
   test('gerencia histórico: salvar, abrir modal de detalhes, reutilizar, remover e limpar tudo', async ({
@@ -30,14 +30,12 @@ test.describe('Preview, Histórico, Persistência & Mobile', () => {
   }) => {
     await page.locator('#brand-input').fill('Marca Alpha');
     await page.getByRole('button', { name: 'Salvar', exact: true }).click();
-    await expect(page.getByRole('link', { name: /Histórico \(1\)/ })).toBeVisible();
 
     // Muda estado atual e salva segundo item
     await page.locator('#brand-input').fill('Marca Beta');
     await page.getByRole('button', { name: 'Salvar', exact: true }).click();
-    await expect(page.getByRole('link', { name: /Histórico \(2\)/ })).toBeVisible();
 
-    await page.getByRole('link', { name: /Histórico \(2\)/ }).click();
+    await page.getByRole('link', { name: 'Histórico', exact: true }).click();
     await expect(page.getByText('Últimos Prompts')).toBeVisible();
 
     // Abre modal de detalhes do item mais antigo (Marca Alpha)
@@ -53,13 +51,13 @@ test.describe('Preview, Histórico, Persistência & Mobile', () => {
     await expect(page.locator('#brand-input')).toHaveValue('Marca Alpha');
 
     // Volta ao histórico e remove 1 item
-    await page.getByRole('link', { name: /Histórico \(2\)/ }).click();
+    await page.getByRole('link', { name: 'Histórico', exact: true }).click();
     await page
       .getByTestId('history-item')
       .filter({ hasText: 'Marca Beta' })
       .getByRole('button', { name: 'Remover do histórico' })
       .click();
-    await expect(page.getByRole('link', { name: /Histórico \(1\)/ })).toBeVisible();
+    await expect(page.getByTestId('history-item')).toHaveCount(1);
 
     // Limpar tudo
     await page.getByRole('button', { name: 'Limpar tudo' }).click();

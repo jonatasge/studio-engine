@@ -20,7 +20,6 @@ export const PROMPT_EN: PromptLocale = {
     inferior: 'bottom view',
     interna: 'interior view',
     'macro-detalhe': 'material/texture macro',
-    'modelo-cenario': 'model/scene reference',
   },
   categoryGrounding: {
     'moda-acessorios': {
@@ -96,8 +95,6 @@ export const PROMPT_EN: PromptLocale = {
         'Contemporary lookbook photograph with unobstructed silhouette and proportion clarity',
       lifestyle:
         'Documentary lifestyle photograph captured mid-use in a real environment, unscripted non-posed framing',
-      'ecommerce-still':
-        'Technical commercial packshot, true color fidelity, disciplined alignment, complete structural clarity',
       outro: '',
     },
     mode: {
@@ -567,6 +564,8 @@ export const PROMPT_EN: PromptLocale = {
       groundingLine: (grounding) => `Physical grounding: ${grounding}.`,
       modelPrefix: (parts) => `Model: ${parts}.`,
       animalPrefix: (parts) => `Animal Model: ${parts}.`,
+      modelReferenceLine:
+        'Model/person reference: use the person/model from the attached chat reference image, preserving facial features and appearance.',
       baseModelLine:
         '[SUBJECT] Subject/model photograph strictly following the direction, appearance, and atmosphere defined below.',
       baseAnimalLine:

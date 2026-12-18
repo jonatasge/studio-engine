@@ -41,12 +41,6 @@ export const FORMAT_OPTIONS: readonly CatalogOption<FormatId>[] = withOutroAndLi
     label: 'Lifestyle',
     imageUrl: './options/format/lifestyle.jpg',
   },
-  {
-    id: 'ecommerce-still',
-    label: 'E-commerce / Still',
-    shortLabel: 'E-commerce/Still',
-    imageUrl: './options/format/ecommerce-still.jpg',
-  },
 ]);
 export const MODE_OPTIONS: readonly CatalogOption<ShootingModeId>[] = withOutroAndLivre([
   {

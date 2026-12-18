@@ -96,7 +96,7 @@ describe('Studio Engine React UI', () => {
   it('saves prompt to local history and displays it in History panel', () => {
     renderApp();
     fireEvent.click(screen.getByRole('button', { name: /^Salvar$/i }));
-    const historyNav = screen.getByRole('link', { name: /Histórico \(1\)/i });
+    const historyNav = screen.getByRole('link', { name: /Histórico/i });
     expect(historyNav).toBeTruthy();
 
     fireEvent.click(historyNav);
@@ -134,10 +134,10 @@ describe('Studio Engine React UI', () => {
     expect(screen.getByRole('button', { name: /^Salvar$/i })).toBeTruthy();
 
     await waitFor(() => {
-      expect(screen.getByRole('link', { name: /Histórico \(1\)/i })).toBeTruthy();
+      expect(screen.getByRole('link', { name: /Histórico/i })).toBeTruthy();
     });
 
-    fireEvent.click(screen.getByRole('link', { name: /Histórico \(1\)/i }));
+    fireEvent.click(screen.getByRole('link', { name: /Histórico/i }));
 
     const items = screen.getAllByTestId('history-item');
     expect(items).toHaveLength(2);
@@ -202,7 +202,7 @@ describe('Studio Engine React UI', () => {
     });
     expect(screen.getByRole('button', { name: /^Salvar$/i })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('link', { name: /Histórico \(1\)/i }));
+    fireEvent.click(screen.getByRole('link', { name: /Histórico/i }));
     fireEvent.click(screen.getByRole('button', { name: /^Reutilizar$/i }));
     expect(screen.getByRole('button', { name: /^Salvo$/i })).toBeTruthy();
 
@@ -222,7 +222,7 @@ describe('Studio Engine React UI', () => {
     renderApp();
 
     fireEvent.click(screen.getByRole('button', { name: /^Salvar$/i }));
-    fireEvent.click(screen.getByRole('link', { name: /Histórico \(1\)/i }));
+    fireEvent.click(screen.getByRole('link', { name: /Histórico/i }));
 
     // Copy directly from the saved card in HistoryPanel
     const savedCard = screen.getByTestId('history-item');
@@ -232,7 +232,7 @@ describe('Studio Engine React UI', () => {
       expect(screen.getByRole('button', { name: /Copiados \(1\/50\)/i })).toBeTruthy();
     });
     expect(screen.getByRole('button', { name: /Salvos \(1\/50\)/i })).toBeTruthy();
-    expect(screen.getByRole('link', { name: /Histórico \(1\)/i })).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Histórico/i })).toBeTruthy();
   });
 
   it('asks confirmation before clearing history or resetting settings', () => {
@@ -261,7 +261,7 @@ describe('Studio Engine React UI', () => {
 
     // Save a prompt and test confirmation in HistoryPanel
     fireEvent.click(screen.getByRole('button', { name: /^Salvar$/i }));
-    fireEvent.click(screen.getByRole('link', { name: /Histórico \(1\)/i }));
+    fireEvent.click(screen.getByRole('link', { name: /Histórico/i }));
 
     fireEvent.click(screen.getByRole('button', { name: /^Limpar tudo$/i }));
     expect(screen.getByRole('dialog')).toBeTruthy();
@@ -282,7 +282,7 @@ describe('Studio Engine React UI', () => {
   it('displays words, characters and references count in HistoryDetailModal', () => {
     renderApp();
     fireEvent.click(screen.getByRole('button', { name: /^Salvar$/i }));
-    fireEvent.click(screen.getByRole('link', { name: /Histórico \(1\)/i }));
+    fireEvent.click(screen.getByRole('link', { name: /Histórico/i }));
 
     fireEvent.click(screen.getByTestId('history-item'));
     const detailModal = screen.getByRole('dialog');

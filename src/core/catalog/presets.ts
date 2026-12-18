@@ -96,7 +96,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
     specBadge: 'PACKSHOT · NEGATIVE FILL',
     imageUrl: './presets/ecommerce-packshot.jpg',
     values: {
-      format: 'ecommerce-still',
+      format: 'lookbook',
       mode: 'still',
       scenario: 'estudio-cru',
       lighting: 'estudio-negative-fill',

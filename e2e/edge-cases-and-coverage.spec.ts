@@ -178,7 +178,7 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
       await page.locator('#brand-input').fill(`Brand ${i}`);
       await page.getByRole('button', { name: 'Salvar', exact: true }).click();
     }
-    const historyLink = page.getByRole('link', { name: /Histórico \(10\)/ });
+    const historyLink = page.getByRole('link', { name: 'Histórico', exact: true });
     await expect(historyLink).toBeVisible();
     await historyLink.click();
     await expect(page.getByTestId('history-item')).toHaveCount(10);
@@ -200,7 +200,7 @@ test.describe('Cobertura Completa: Conflitos, Teclado, Zoom, Resiliência & Mobi
     });
     await page.reload();
     await expect(page.getByRole('heading', { name: 'Especificações', exact: true })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Histórico (0)' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Histórico', exact: true })).toBeVisible();
   });
 
   test('roteamento: acesso direto por URL, histórico do navegador (voltar/avançar) e fallback', async ({

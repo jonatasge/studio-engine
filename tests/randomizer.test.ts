@@ -67,7 +67,7 @@ describe('randomizeBoldDirection', () => {
         { ...DEFAULT_STATE, format: 'editorial' },
         createSequenceRng([0.85, (i * 0.17) % 1, (i * 0.31) % 1])
       );
-      if (stillState.mode === 'still' || stillState.format === 'ecommerce-still') {
+      if (stillState.mode === 'still') {
         expect(stillState.framing).not.toBe('sobre-ombro');
       }
 

@@ -27,11 +27,8 @@ function getFieldNote(config: PickerFieldConfig, state: PromptDirectorState): st
   ) {
     return 'Desativado no modo Still / Produto Isolado';
   }
-  if (
-    state.references.includes('modelo-cenario') &&
-    (config.section === 'model' || config.section === 'animal')
-  ) {
-    return 'Desativado porque "Ref. de Modelo / Cenário" está marcado';
+  if (state.modelReference && (config.section === 'model' || config.section === 'animal')) {
+    return 'Desativado porque "Referência de Modelo / Pessoa" está ativo';
   }
   if (
     state.angleVertical === 'vista-topo' &&

@@ -6,7 +6,6 @@ import type {
   AttitudeId,
   CameraEffectId,
   CustomFieldKey,
-  FormatId,
   FramingCompositionId,
   LensId,
   LightingId,
@@ -130,12 +129,6 @@ const BACK_VIEW_DISALLOWED_POSES: ReadonlySet<ModelPoseId> = new Set([
 
 function isFreeOrCustom(value: string): boolean {
   return value === 'livre' || value === 'outro';
-}
-
-export function isFormatAllowed(format: FormatId, mode: ShootingModeId): boolean {
-  if (isFreeOrCustom(format)) return true;
-  if (mode === 'com-modelo' && format === 'ecommerce-still') return false;
-  return true;
 }
 
 export function isLightingAllowed(lighting: LightingId, scenario: ScenarioId): boolean {
@@ -339,15 +332,6 @@ export function evaluateStateConflicts(state: PromptDirectorState): ConflictRepo
     warnings.push(isEn ? en : pt);
     for (const f of fields) conflictingFields.add(f);
   };
-
-  if (state.mode === 'com-modelo' && state.format === 'ecommerce-still') {
-    addConflict(
-      'E-commerce / Still combina melhor com o modo Still / Produto Isolado.',
-      'E-commerce / Still works best with Still / Isolated Product mode.',
-      'mode',
-      'format'
-    );
-  }
 
   if (!isLightingAllowed(state.lighting, state.scenario)) {
     addConflict(

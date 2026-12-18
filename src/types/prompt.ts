@@ -16,17 +16,10 @@ export type ReferenceTypeId =
   | 'superior'
   | 'inferior'
   | 'interna'
-  | 'macro-detalhe'
-  | 'modelo-cenario';
+  | 'macro-detalhe';
 
 export type FormatId =
-  | 'campanha'
-  | 'editorial'
-  | 'lookbook'
-  | 'lifestyle'
-  | 'ecommerce-still'
-  | 'cinema-film-still'
-  | 'outro';
+  'campanha' | 'editorial' | 'lookbook' | 'lifestyle' | 'cinema-film-still' | 'outro';
 
 export type ShootingModeId = 'com-modelo' | 'still' | 'outro';
 
@@ -302,6 +295,7 @@ export interface PromptDirectorState {
   category: ProductCategoryId;
   productDescription: string;
   references: ReferenceTypeId[];
+  modelReference: boolean;
   activePreset: PresetId | null;
   format: FormatId;
   mode: ShootingModeId;

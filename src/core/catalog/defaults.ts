@@ -32,6 +32,7 @@ export const DEFAULT_STATE: PromptDirectorState = {
   category: 'outro',
   productDescription: '',
   references: ['logo'],
+  modelReference: false,
   activePreset: null,
   format: 'outro',
   mode: 'outro',

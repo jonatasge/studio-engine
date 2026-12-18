@@ -340,15 +340,20 @@ function isAnimalOnlySubject(state: PromptDirectorState): boolean {
 
 function buildSubjectBlock(state: PromptDirectorState, locale: PromptLocale): string {
   if (!state.includeProduct) {
+    let baseLine: string;
     if (state.mode === 'com-modelo') {
-      return isAnimalOnlySubject(state)
+      baseLine = isAnimalOnlySubject(state)
         ? locale.templates.subject.baseAnimalLine
         : locale.templates.subject.baseModelLine;
+    } else if (state.mode === 'still') {
+      baseLine = locale.templates.subject.baseStillLine;
+    } else {
+      baseLine = locale.templates.subject.baseOpenLine;
     }
-    if (state.mode === 'still') {
-      return locale.templates.subject.baseStillLine;
+    if (state.modelReference && state.mode !== 'still') {
+      return `${baseLine}\n${locale.templates.subject.modelReferenceLine}`;
     }
-    return locale.templates.subject.baseOpenLine;
+    return baseLine;
   }
 
   const grounding = locale.categoryGrounding[state.category];
@@ -368,6 +373,9 @@ function buildSubjectBlock(state: PromptDirectorState, locale: PromptLocale): st
     lines.push(locale.templates.subject.buildLine(description));
   }
   lines.push(locale.templates.subject.groundingLine(groundingText));
+  if (state.modelReference && state.mode !== 'still') {
+    lines.push(locale.templates.subject.modelReferenceLine);
+  }
 
   return lines.join('\n');
 }
@@ -377,7 +385,7 @@ function resolveModelAppearanceLines(
   tracker: { hasEmptyOutro: boolean },
   locale: PromptLocale
 ): string[] {
-  if (state.mode === 'still' || state.references.includes('modelo-cenario')) {
+  if (state.mode === 'still' || state.modelReference) {
     return [];
   }
 
@@ -674,12 +682,12 @@ export function buildPrompt(state: PromptDirectorState): string {
     sections.push(buildFidelityLock(state, locale));
   }
 
-  sections.push(buildSubjectBlock(state, locale));
-  sections.push(buildDirectionBlock(state, locale));
-
   if (state.antiAiLock) {
     sections.push(buildAntiAiLock(state, locale));
   }
+
+  sections.push(buildSubjectBlock(state, locale));
+  sections.push(buildDirectionBlock(state, locale));
 
   return sections.join('\n\n');
 }
@@ -752,7 +760,7 @@ export function buildDirectionSummary(state: PromptDirectorState): string {
     parts.push(at.shortLabel ?? at.label);
   }
 
-  if (state.mode !== 'still' && !state.references.includes('modelo-cenario')) {
+  if (state.mode !== 'still' && !state.modelReference) {
     if (isFieldActive('modelSex', state.modelSex, state)) {
       parts.push(findOption(MODEL_SEX_OPTIONS, state.modelSex).label);
     }

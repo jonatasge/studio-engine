@@ -20,7 +20,6 @@ export const PROMPT_PT: PromptLocale = {
     inferior: 'inferior',
     interna: 'interna',
     'macro-detalhe': 'macro de textura/material',
-    'modelo-cenario': 'referência de modelo/cenário',
   },
   categoryGrounding: {
     'moda-acessorios': {
@@ -95,8 +94,6 @@ export const PROMPT_PT: PromptLocale = {
         'Foto de lookbook contemporâneo com leitura integral e desobstruída da silhueta e proporção do produto',
       lifestyle:
         'Foto documental lifestyle capturada em uso real no ambiente, composição espontânea sem pose encenada',
-      'ecommerce-still':
-        'Packshot comercial técnico, fidelidade absoluta de cor, alinhamento limpo e leitura estrutural completa',
       outro: '',
     },
     mode: {
@@ -574,6 +571,8 @@ export const PROMPT_PT: PromptLocale = {
       groundingLine: (grounding) => `Integração física: ${grounding}.`,
       modelPrefix: (parts) => `Modelo: ${parts}.`,
       animalPrefix: (parts) => `Modelo Animal: ${parts}.`,
+      modelReferenceLine:
+        'Referência de modelo/pessoa: usar a pessoa/modelo da imagem de referência anexada no chat mantendo fidelidade de traços e aparência.',
       baseModelLine:
         '[SUJEITO] Fotografia de sujeito/modelo seguindo fielmente a direção, aparência e atmosfera definidas abaixo.',
       baseAnimalLine:

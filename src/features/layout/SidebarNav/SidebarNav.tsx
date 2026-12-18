@@ -11,7 +11,6 @@ import styles from './SidebarNav.module.css';
 
 interface SidebarNavProps {
   state: PromptDirectorState;
-  historyCount: number;
   mobileOpen: boolean;
   onNavigate?: () => void;
   onRandomizeDirection: () => void;
@@ -155,7 +154,6 @@ function renderNavIcon(id: NavSectionId): ReactNode {
 
 export function SidebarNav({
   state,
-  historyCount,
   mobileOpen,
   onNavigate,
   onRandomizeDirection,
@@ -199,7 +197,7 @@ export function SidebarNav({
         <div className={styles['sidebar-nav__group']}>Início</div>
         {renderNavLink('produto', 'Ajustes', state.productDescription.trim().length > 0)}
         {renderNavLink('presets', 'Presets de Direção', state.activePreset !== null)}
-        {renderNavLink('historico', `Histórico (${historyCount})`, false)}
+        {renderNavLink('historico', 'Histórico', false)}
 
         <div className={styles['sidebar-nav__group']}>Direção Fotográfica</div>
         {directionGroups.map((g) =>
@@ -238,10 +236,10 @@ export function SidebarNav({
         </Button>
         <Button
           size="sm"
-          disabled={state.references.includes('modelo-cenario')}
+          disabled={state.modelReference}
           title={
-            state.references.includes('modelo-cenario')
-              ? 'Desativado porque "Ref. de Modelo / Cenário" está marcado'
+            state.modelReference
+              ? 'Desativado porque "Referência de Modelo / Pessoa" está ativo'
               : 'Sortear modelo'
           }
           onClick={onRandomizeModel}

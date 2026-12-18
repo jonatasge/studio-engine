@@ -228,7 +228,7 @@ describe('prompt-builder', () => {
 
     const warnings = detectCombinationWarnings({
       ...DEFAULT_STATE,
-      format: 'ecommerce-still',
+      mode: 'still',
       angleHorizontal: 'ponto-de-vista-pov',
       framing: 'sobre-ombro',
       lighting: 'sol-brutal',
@@ -283,7 +283,7 @@ describe('prompt-builder', () => {
     expect(emptyOutroGeneric).not.toContain('pergunte minha escolha');
   });
 
-  it('includes Step 4 model appearance only when com-modelo, non-livre, and modelo-cenario ref is not checked', () => {
+  it('includes Step 4 model appearance only when com-modelo, non-livre, and modelReference is false', () => {
     const basePrompt = buildPrompt({
       ...DEFAULT_STATE,
       mode: 'com-modelo',
@@ -314,9 +314,10 @@ describe('prompt-builder', () => {
 
     const withModelRef = buildPrompt({
       ...customModelState,
-      references: ['frente', 'modelo-cenario'],
+      modelReference: true,
     });
     expect(withModelRef).not.toContain('Modelo:');
+    expect(withModelRef).toContain('Referência de modelo/pessoa:');
 
     const stillMode = buildPrompt({
       ...customModelState,
