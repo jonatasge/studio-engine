@@ -18,12 +18,13 @@ import {
   MODEL_OUTFIT_STYLE_OPTIONS,
   MODEL_POSE_OPTIONS,
   MODEL_SEX_OPTIONS,
+  MODE_OPTIONS,
   PRODUCT_CATEGORIES,
   SCENARIO_OPTIONS,
   findOption,
   findPreset,
 } from './catalog';
-import { evaluateStateConflicts, getEffectiveMode } from './compatibility';
+import { evaluateStateConflicts } from './compatibility';
 import { getPromptLocale } from './prompts';
 import type { PromptLocale } from './prompts';
 import type {
@@ -338,18 +339,14 @@ function isAnimalOnlySubject(state: PromptDirectorState): boolean {
 }
 
 function buildSubjectBlock(state: PromptDirectorState, locale: PromptLocale): string {
-  const effectiveMode = getEffectiveMode(state.format);
-  const hasSubject =
-    hasActiveHumanModel(state) || hasActiveAnimalModel(state) || state.format === 'com-modelo';
-
   if (!state.includeProduct) {
-    if (effectiveMode === 'still') {
-      return locale.templates.subject.baseStillLine;
-    }
-    if (hasSubject) {
+    if (state.mode === 'com-modelo') {
       return isAnimalOnlySubject(state)
         ? locale.templates.subject.baseAnimalLine
         : locale.templates.subject.baseModelLine;
+    }
+    if (state.mode === 'still') {
+      return locale.templates.subject.baseStillLine;
     }
     return locale.templates.subject.baseOpenLine;
   }
@@ -358,8 +355,7 @@ function buildSubjectBlock(state: PromptDirectorState, locale: PromptLocale): st
   const brand = cleanText(state.brandName);
   const description = cleanText(state.productDescription);
 
-  const groundingText =
-    effectiveMode !== 'still' && hasSubject ? grounding.withModel : grounding.still;
+  const groundingText = state.mode === 'com-modelo' ? grounding.withModel : grounding.still;
 
   const metaParts: string[] = [];
   if (brand) {
@@ -381,7 +377,7 @@ function resolveModelAppearanceLines(
   tracker: { hasEmptyOutro: boolean },
   locale: PromptLocale
 ): string[] {
-  if (getEffectiveMode(state.format) === 'still' || state.references.includes('modelo-cenario')) {
+  if (state.mode === 'still' || state.references.includes('modelo-cenario')) {
     return [];
   }
 
@@ -431,11 +427,11 @@ function resolveModelAppearanceLines(
 
 function buildDirectionBlock(state: PromptDirectorState, locale: PromptLocale): string {
   const isEn = state.language === 'en';
-  const effectiveMode = getEffectiveMode(state.format);
   const tracker = { hasEmptyOutro: false };
   const preset = findPreset(state.activePreset);
 
   const formatActive = isFieldActive('format', state.format, state);
+  const modeActive = isFieldActive('mode', state.mode, state);
   const scenarioActive = isFieldActive('scenario', state.scenario, state);
   const lightingActive = isFieldActive('lighting', state.lighting, state);
   const lensActive = isFieldActive('lens', state.lens, state);
@@ -452,18 +448,23 @@ function buildDirectionBlock(state: PromptDirectorState, locale: PromptLocale): 
     isFieldActive('angleRoll', state.angleRoll, state);
   const framingActive = isFieldActive('framing', state.framing, state);
   const filmActive = isFieldActive('film', state.film, state);
-  const attitudeActive =
-    effectiveMode !== 'still' && isFieldActive('attitude', state.attitude, state);
+  const attitudeActive = state.mode !== 'still' && isFieldActive('attitude', state.attitude, state);
 
   const formatText = formatActive
     ? resolveCustomOrFree(
         'format',
         state.format,
         state,
-        resolveFormatPrompt(state.format, effectiveMode, isEn, state.includeProduct),
+        resolveFormatPrompt(state.format, state.mode, isEn, state.includeProduct),
         tracker,
         locale
       )
+    : '';
+  const modeFallback =
+    (!state.includeProduct ? locale.noProductOverrides.mode[state.mode] : undefined) ??
+    locale.options.mode[state.mode];
+  const modeText = modeActive
+    ? resolveCustomOrFree('mode', state.mode, state, modeFallback, tracker, locale)
     : '';
   const scenarioText = scenarioActive
     ? resolveCustomOrFree(
@@ -504,7 +505,7 @@ function buildDirectionBlock(state: PromptDirectorState, locale: PromptLocale): 
         state,
         resolveCameraEffectPrompt(
           state.cameraEffect,
-          effectiveMode,
+          state.mode,
           isEn,
           state.scenario,
           state.lighting,
@@ -527,7 +528,7 @@ function buildDirectionBlock(state: PromptDirectorState, locale: PromptLocale): 
           state.angleVertical,
           'frontal',
           'reto',
-          effectiveMode,
+          state.mode,
           isEn,
           state.includeProduct
         )
@@ -544,7 +545,7 @@ function buildDirectionBlock(state: PromptDirectorState, locale: PromptLocale): 
         (!state.includeProduct
           ? locale.noProductOverrides.angleHorizontal[state.angleHorizontal]
           : undefined) ??
-        (effectiveMode === 'still'
+        (state.mode === 'still'
           ? locale.stillOverrides.angleHorizontal[state.angleHorizontal]
           : undefined);
       angleParts.push(hOverride ?? locale.options.angleHorizontal[state.angleHorizontal]);
@@ -566,7 +567,7 @@ function buildDirectionBlock(state: PromptDirectorState, locale: PromptLocale): 
         'framing',
         state.framing,
         state,
-        resolveFramingPrompt(state.framing, effectiveMode, isEn, state.includeProduct),
+        resolveFramingPrompt(state.framing, state.mode, isEn, state.includeProduct),
         tracker,
         locale
       )
@@ -600,9 +601,10 @@ function buildDirectionBlock(state: PromptDirectorState, locale: PromptLocale): 
   const modelAppearanceLines = resolveModelAppearanceLines(state, tracker, locale);
 
   const lines: string[] = [];
+  const headerParts = [formatText, modeText].filter(Boolean);
   const d = locale.templates.direction;
 
-  lines.push(formatText ? d.headerWithParts(formatText) : d.headerOpen);
+  lines.push(headerParts.length > 0 ? d.headerWithParts(headerParts.join('. ')) : d.headerOpen);
   if (scenarioText) lines.push(d.scenarioLine(scenarioText));
   if (lightingText) lines.push(d.lightingLine(lightingText));
   if (lensText) {
@@ -629,9 +631,7 @@ function buildDirectionBlock(state: PromptDirectorState, locale: PromptLocale): 
 }
 
 function buildAntiAiLock(state: PromptDirectorState, locale: PromptLocale): string {
-  const isModel =
-    getEffectiveMode(state.format) !== 'still' &&
-    (hasActiveHumanModel(state) || hasActiveAnimalModel(state) || state.format === 'com-modelo');
+  const isModel = state.mode === 'com-modelo';
   const isCleanDigital = state.film === 'medio-formato-cru';
   const tail = isCleanDigital
     ? locale.templates.antiAi.digitalTail
@@ -694,6 +694,10 @@ export function buildDirectionSummary(state: PromptDirectorState): string {
       const f = findOption(FORMAT_OPTIONS, state.format);
       parts.push(f.shortLabel ?? f.label);
     }
+    if (isFieldActive('mode', state.mode, state)) {
+      const m = findOption(MODE_OPTIONS, state.mode);
+      parts.push(m.shortLabel ?? m.label);
+    }
   }
 
   if (isFieldActive('scenario', state.scenario, state)) {
@@ -743,13 +747,12 @@ export function buildDirectionSummary(state: PromptDirectorState): string {
     const fm = findOption(FILM_OPTIONS, state.film);
     parts.push(fm.shortLabel ?? fm.label);
   }
-  const effectiveMode = getEffectiveMode(state.format);
-  if (effectiveMode !== 'still' && isFieldActive('attitude', state.attitude, state)) {
+  if (state.mode !== 'still' && isFieldActive('attitude', state.attitude, state)) {
     const at = findOption(ATTITUDE_OPTIONS, state.attitude);
     parts.push(at.shortLabel ?? at.label);
   }
 
-  if (effectiveMode !== 'still' && !state.references.includes('modelo-cenario')) {
+  if (state.mode !== 'still' && !state.references.includes('modelo-cenario')) {
     if (isFieldActive('modelSex', state.modelSex, state)) {
       parts.push(findOption(MODEL_SEX_OPTIONS, state.modelSex).label);
     }

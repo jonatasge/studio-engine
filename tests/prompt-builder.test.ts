@@ -23,7 +23,7 @@ describe('prompt-builder', () => {
       ...DEFAULT_STATE,
       brandName: 'KRONOS LAB',
       category: 'relogios-joias',
-      format: 'com-modelo',
+      mode: 'com-modelo',
       productDescription:
         'Caixa octogonal irregular em titânio escovado com dial preto fosco e logo gravado às 12h.',
       references: ['frente', 'macro-detalhe', 'logo'],
@@ -41,12 +41,12 @@ describe('prompt-builder', () => {
   it('includes attitude block only when mode is com-modelo and omits it in still mode', () => {
     const withModel = buildPrompt({
       ...DEFAULT_STATE,
-      format: 'com-modelo',
+      mode: 'com-modelo',
       attitude: 'olhar-dominante',
     });
     const stillOnly = buildPrompt({
       ...DEFAULT_STATE,
-      format: 'still',
+      mode: 'still',
       attitude: 'olhar-dominante',
     });
 
@@ -55,8 +55,8 @@ describe('prompt-builder', () => {
   });
 
   it('adapts Anti-AI lock to shooting mode (never leaks skin terms into Still mode)', () => {
-    const withModel = buildPrompt({ ...DEFAULT_STATE, format: 'com-modelo', antiAiLock: true });
-    const stillOnly = buildPrompt({ ...DEFAULT_STATE, format: 'still', antiAiLock: true });
+    const withModel = buildPrompt({ ...DEFAULT_STATE, mode: 'com-modelo', antiAiLock: true });
+    const stillOnly = buildPrompt({ ...DEFAULT_STATE, mode: 'still', antiAiLock: true });
     const withoutLock = buildPrompt({ ...DEFAULT_STATE, antiAiLock: false });
 
     expect(withModel).toContain('[TRAVA ANTI-IA]');
@@ -126,14 +126,14 @@ describe('prompt-builder', () => {
   it('adapts vista-topo and framing prompts cleanly between com-modelo and still modes', () => {
     const birdEyeModel = buildPrompt({
       ...DEFAULT_STATE,
-      format: 'com-modelo',
+      mode: 'com-modelo',
       angleVertical: 'vista-topo',
       framing: 'corpo-inteiro',
       activePreset: null,
     });
     const birdEyeStill = buildPrompt({
       ...DEFAULT_STATE,
-      format: 'still',
+      mode: 'still',
       angleVertical: 'vista-topo',
       framing: 'corpo-inteiro',
       activePreset: null,
@@ -157,7 +157,7 @@ describe('prompt-builder', () => {
     });
     const cinemaStill = buildPrompt({
       ...DEFAULT_STATE,
-      format: 'still',
+      mode: 'still',
       activePreset: null,
     });
 
@@ -174,7 +174,7 @@ describe('prompt-builder', () => {
 
     const modelLongExp = buildPrompt({
       ...DEFAULT_STATE,
-      format: 'com-modelo',
+      mode: 'com-modelo',
       cameraEffect: 'longa-exposicao-fluxo',
       activePreset: null,
     });
@@ -183,7 +183,7 @@ describe('prompt-builder', () => {
 
     const stillLongExp = buildPrompt({
       ...DEFAULT_STATE,
-      format: 'still',
+      mode: 'still',
       cameraEffect: 'longa-exposicao-fluxo',
       activePreset: null,
     });
@@ -286,14 +286,14 @@ describe('prompt-builder', () => {
   it('includes Step 4 model appearance only when com-modelo, non-livre, and modelo-cenario ref is not checked', () => {
     const basePrompt = buildPrompt({
       ...DEFAULT_STATE,
-      format: 'com-modelo',
+      mode: 'com-modelo',
       references: ['frente'],
     });
     expect(basePrompt).not.toContain('Modelo:');
 
     const customModelState: PromptDirectorState = {
       ...DEFAULT_STATE,
-      format: 'com-modelo',
+      mode: 'com-modelo',
       references: ['frente'],
       modelSex: 'feminino',
       modelEthnicity: 'negra',
@@ -320,7 +320,7 @@ describe('prompt-builder', () => {
 
     const stillMode = buildPrompt({
       ...customModelState,
-      format: 'still',
+      mode: 'still',
     });
     expect(stillMode).not.toContain('Modelo:');
   });
@@ -360,7 +360,7 @@ describe('prompt-builder', () => {
     const withModelPt = buildPrompt({
       ...DEFAULT_STATE,
       includeProduct: false,
-      format: 'com-modelo',
+      mode: 'com-modelo',
       language: 'pt',
     });
     expect(withModelPt).toContain('[SUJEITO]');
@@ -368,7 +368,7 @@ describe('prompt-builder', () => {
     const baseStillEn = buildPrompt({
       ...DEFAULT_STATE,
       includeProduct: false,
-      format: 'still',
+      mode: 'still',
       language: 'en',
     });
     expect(baseStillEn).not.toContain('[100% FIDELITY LOCK');

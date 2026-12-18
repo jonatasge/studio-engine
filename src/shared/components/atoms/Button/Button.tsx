@@ -8,6 +8,7 @@ type ButtonSize = 'md' | 'sm';
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
+  iconOnlyMobile?: boolean;
   children: ReactNode;
 }
 
@@ -20,6 +21,7 @@ const VARIANT_CLASS: Record<ButtonVariant, string> = {
 export function Button({
   variant = 'secondary',
   size = 'md',
+  iconOnlyMobile = false,
   type = 'button',
   className,
   children,
@@ -28,7 +30,12 @@ export function Button({
   return (
     <button
       type={type}
-      className={cn(VARIANT_CLASS[variant], size === 'sm' && styles['button--sm'], className)}
+      className={cn(
+        VARIANT_CLASS[variant],
+        size === 'sm' && styles['button--sm'],
+        iconOnlyMobile && styles['button--icon-mobile'],
+        className
+      )}
       {...props}
     >
       {children}

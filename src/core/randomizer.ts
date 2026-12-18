@@ -1,16 +1,15 @@
 import {
-  getEffectiveMode,
   isAngleVerticalAllowed,
   isAnimalPoseAllowed,
   isAnimalSpeciesAllowed,
   isAttitudeAllowed,
   isCameraEffectAllowed,
+  isFormatAllowed,
   isFramingAllowed,
   isHairLengthAllowed,
   isLightingAllowed,
   isModelPoseAllowed,
   isOutfitStyleAllowed,
-  isStillFormat,
 } from './compatibility';
 import {
   ANGLE_HORIZONTAL_OPTIONS,
@@ -59,7 +58,9 @@ import type {
   ModelSexId,
   PromptDirectorState,
   ScenarioId,
+  ShootingModeId,
 } from '../types/prompt';
+import { MODE_OPTIONS } from './catalog';
 
 export type RandomFn = () => number;
 
@@ -114,8 +115,12 @@ export function randomizeBoldDirection(
   current: PromptDirectorState,
   rng: RandomFn = Math.random
 ): PromptDirectorState {
-  const nextFormat: FormatId = pickDifferent(FORMAT_OPTIONS, current.format, rng);
-  const nextMode = getEffectiveMode(nextFormat);
+  const nextMode: ShootingModeId = pickDifferent(MODE_OPTIONS, current.mode, rng);
+
+  const allowedFormats: readonly FormatId[] = FORMAT_OPTIONS.filter(
+    (f) => isSelectableId(f.id) && isFormatAllowed(f.id, nextMode)
+  ).map((f) => f.id);
+  const nextFormat: FormatId = pickFromIds(allowedFormats, current.format, rng);
 
   const nextScenario: ScenarioId = pickDifferent(SCENARIO_OPTIONS, current.scenario, rng);
 
@@ -245,6 +250,7 @@ export function randomizeBoldDirection(
 
   const directionCleared = clearRolledCustomFields(current, [
     'format',
+    'mode',
     'scenario',
     'lighting',
     'lens',
@@ -260,6 +266,7 @@ export function randomizeBoldDirection(
   const nextState: PromptDirectorState = {
     ...current,
     ...directionCleared,
+    mode: nextMode,
     format: nextFormat,
     scenario: nextScenario,
     lighting: nextLighting,
@@ -285,8 +292,15 @@ export function randomizeModelAppearance(
   current: PromptDirectorState,
   rng: RandomFn = Math.random
 ): PromptDirectorState {
-  const nextFormat: FormatId = isStillFormat(current.format) ? 'com-modelo' : current.format;
-  const nextMode = getEffectiveMode(nextFormat);
+  const nextMode: ShootingModeId = current.mode === 'still' ? 'com-modelo' : current.mode;
+
+  let nextFormat = current.format;
+  if (!isFormatAllowed(nextFormat, nextMode)) {
+    const allowedFormats: readonly FormatId[] = FORMAT_OPTIONS.filter(
+      (f) => isSelectableId(f.id) && isFormatAllowed(f.id, nextMode)
+    ).map((f) => f.id);
+    nextFormat = pickFromIds(allowedFormats, current.format, rng);
+  }
 
   let nextFraming = current.framing;
   if (
@@ -414,6 +428,7 @@ export function randomizeModelAppearance(
   const nextState: PromptDirectorState = {
     ...current,
     ...cleared,
+    mode: nextMode,
     format: nextFormat,
     framing: nextFraming,
     attitude: nextAttitude,
@@ -428,7 +443,7 @@ export function randomizeModelAppearance(
     animalPose,
   };
 
-  if (isStillFormat(current.format)) {
+  if (current.mode === 'still') {
     nextState.activePreset = detectMatchingPreset(nextState);
   }
 

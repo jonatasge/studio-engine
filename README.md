@@ -36,7 +36,7 @@ studio-engine/
 │   │   ├── prompt-builder.ts     # Motor de montagem com trava de fidelidade 100% e trava Anti-IA
 │   │   └── randomizer.ts         # Sorteador de direções ousadas (Math.random) sem repetição imediata
 │   ├── services/
-│   │   └── storage.ts            # Persistência do rascunho atual e histórico dos últimos 10 prompts
+│   │   └── storage.ts            # Persistência do rascunho atual e histórico dos últimos prompts
 │   ├── styles/
 │   │   └── main.css              # Design system Obsidian + AmberLux (max-width 1280px)
 │   ├── types/

@@ -61,13 +61,13 @@ describe('randomizeBoldDirection', () => {
         DEFAULT_STATE,
         createSequenceRng([0.05, (i * 0.17) % 1, (i * 0.31) % 1])
       );
-      expect(modelState.format).not.toBe('still');
+      expect(modelState.mode).not.toBe('still');
 
       const stillState = randomizeBoldDirection(
         { ...DEFAULT_STATE, format: 'editorial' },
         createSequenceRng([0.85, (i * 0.17) % 1, (i * 0.31) % 1])
       );
-      if (stillState.format === 'still' || stillState.format === 'ecommerce-still') {
+      if (stillState.mode === 'still' || stillState.format === 'ecommerce-still') {
         expect(stillState.framing).not.toBe('sobre-ombro');
       }
 
@@ -108,7 +108,7 @@ describe('randomizeBoldDirection', () => {
       DEFAULT_STATE,
       createSequenceRng([0.95, 0.5, 0.5, 0.5, 0.85, 0.5, 0.5])
     );
-    expect(next.format).toBe('still');
+    expect(next.mode).toBe('still');
   });
 
   it('randomizes Step 4 model appearance into concrete non-livre values and keeps buzz cut short', () => {
@@ -129,15 +129,15 @@ describe('randomizeBoldDirection', () => {
   });
 
   it('switches format from still to com-modelo when randomizing model appearance', () => {
-    const rolled = randomizeModelAppearance({ ...DEFAULT_STATE, format: 'still' });
-    expect(rolled.format).toBe('com-modelo');
+    const rolled = randomizeModelAppearance({ ...DEFAULT_STATE, mode: 'still' });
+    expect(rolled.mode).toBe('com-modelo');
     expect(rolled.modelSex).not.toBe('livre');
   });
 
   it('can roll Outro for model fields and leaves Outro unselected/not included when rolled', () => {
     const stateWithModel: PromptDirectorState = {
       ...DEFAULT_STATE,
-      format: 'com-modelo',
+      mode: 'com-modelo',
       modelSex: 'feminino',
       modelPose: 'em-pe-reto',
       explicitOutros: ['modelSex'],

@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import styles from './FieldSection.module.css';
-import { isStillFormat } from '../../../core/compatibility';
 import type { PickerFieldConfig } from '../../../core/catalog';
 import { Button } from '../../../shared/components/atoms/Button/Button';
 import { FieldGroup } from '../../../shared/components/molecules/FieldGroup/FieldGroup';
@@ -23,7 +22,7 @@ interface FieldSectionProps {
 
 function getFieldNote(config: PickerFieldConfig, state: PromptDirectorState): string {
   if (
-    isStillFormat(state.format) &&
+    state.mode === 'still' &&
     (config.key === 'attitude' || config.section === 'model' || config.section === 'animal')
   ) {
     return 'Desativado no modo Still / Produto Isolado';
@@ -78,6 +77,8 @@ export function FieldSection({
         action={
           selected ? (
             <Button
+              iconOnlyMobile
+              aria-label="Limpar campo"
               title="Deixar este campo para a IA (Outro)"
               onClick={() => onClearField(config.key)}
             >

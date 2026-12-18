@@ -130,16 +130,6 @@ function isFreeOrCustom(value: string): boolean {
   return value === 'livre' || value === 'outro';
 }
 
-export function isStillFormat(format: FormatId): boolean {
-  return format === 'still' || format === 'ecommerce-still';
-}
-
-export function getEffectiveMode(format: FormatId): ShootingModeId {
-  if (isStillFormat(format)) return 'still';
-  if (format === 'com-modelo') return 'com-modelo';
-  return 'outro';
-}
-
 export function isFormatAllowed(format: FormatId, mode: ShootingModeId): boolean {
   if (isFreeOrCustom(format)) return true;
   if (mode === 'com-modelo' && format === 'ecommerce-still') return false;
@@ -342,12 +332,20 @@ export function evaluateStateConflicts(state: PromptDirectorState): ConflictRepo
   const warnings: string[] = [];
   const conflictingFields = new Set<CustomFieldKey>();
   const isEn = state.language === 'en';
-  const effectiveMode = getEffectiveMode(state.format);
 
   const addConflict = (pt: string, en: string, ...fields: CustomFieldKey[]) => {
     warnings.push(isEn ? en : pt);
     for (const f of fields) conflictingFields.add(f);
   };
+
+  if (state.mode === 'com-modelo' && state.format === 'ecommerce-still') {
+    addConflict(
+      'E-commerce / Still combina melhor com o modo Still / Produto Isolado.',
+      'E-commerce / Still works best with Still / Isolated Product mode.',
+      'mode',
+      'format'
+    );
+  }
 
   if (!isLightingAllowed(state.lighting, state.scenario)) {
     addConflict(
@@ -435,7 +433,7 @@ export function evaluateStateConflicts(state: PromptDirectorState): ConflictRepo
   }
 
   if (
-    effectiveMode === 'com-modelo' &&
+    state.mode === 'com-modelo' &&
     state.angleHorizontal === 'vista-costas' &&
     state.framing === 'close-up'
   ) {
@@ -447,7 +445,7 @@ export function evaluateStateConflicts(state: PromptDirectorState): ConflictRepo
     );
   }
 
-  if (effectiveMode !== 'still') {
+  if (state.mode !== 'still') {
     if (!state.includeProduct && state.attitude === 'interagindo-produto') {
       addConflict(
         'A atitude "Interagindo com o produto" exige que "Incluir produto" esteja ativo.',
@@ -492,7 +490,7 @@ export function evaluateStateConflicts(state: PromptDirectorState): ConflictRepo
     }
   }
 
-  if (effectiveMode !== 'still') {
+  if (state.mode !== 'still') {
     if (!isAnimalSpeciesAllowed(state.animalSpecies, state.scenario)) {
       addConflict(
         'Espécie de grande porte (cavalo) é incompatível com espaço confinado (carro/elevador).',

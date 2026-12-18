@@ -212,11 +212,17 @@ export function PreviewPanel({
             <span className={styles['preview-panel__stat']}>
               {wordCount} {wordCount === 1 ? 'palavra' : 'palavras'}
             </span>
+            <span className={styles['preview-panel__stat-sep']} aria-hidden="true">
+              •
+            </span>
             <span className={styles['preview-panel__stat']}>
               {charCount} {charCount === 1 ? 'caractere' : 'caracteres'}
             </span>
+            <span className={styles['preview-panel__stat-sep']} aria-hidden="true">
+              •
+            </span>
             <span className={styles['preview-panel__stat']}>
-              {refsCount} {refsCount === 1 ? 'referência travada' : 'referências travadas'}
+              {refsCount} {refsCount === 1 ? 'referência travada' : 'referências'}
             </span>
           </div>
 

@@ -71,7 +71,12 @@ export function ProductPanel({
           title="Configurações Gerais"
           action={
             hasGeneralChanges ? (
-              <Button title="Restaurar Configurações Gerais para o padrão" onClick={onResetGeneral}>
+              <Button
+                iconOnlyMobile
+                aria-label="Limpar tudo"
+                title="Restaurar Configurações Gerais para o padrão"
+                onClick={onResetGeneral}
+              >
                 <TrashIcon />
                 <span>Limpar tudo</span>
               </Button>
@@ -103,7 +108,12 @@ export function ProductPanel({
           title="Especificações"
           action={
             hasProductChanges ? (
-              <Button title="Restaurar Especificações para o padrão" onClick={onResetProduct}>
+              <Button
+                iconOnlyMobile
+                aria-label="Limpar tudo"
+                title="Restaurar Especificações para o padrão"
+                onClick={onResetProduct}
+              >
                 <TrashIcon />
                 <span>Limpar tudo</span>
               </Button>

@@ -23,6 +23,7 @@ import type {
   ProductCategoryId,
   ReferenceTypeId,
   ScenarioId,
+  ShootingModeId,
 } from '../../types/prompt';
 
 export interface PromptLocale {
@@ -32,6 +33,7 @@ export interface PromptLocale {
   presets: Record<PresetId, string>;
   options: {
     format: Record<FormatId, string>;
+    mode: Record<ShootingModeId, string>;
     scenario: Record<ScenarioId, string>;
     lighting: Record<LightingId, string>;
     lens: Record<LensId, string>;
@@ -61,6 +63,7 @@ export interface PromptLocale {
   };
   noProductOverrides: {
     format: Partial<Record<FormatId, string>>;
+    mode: Partial<Record<ShootingModeId, string>>;
     lighting: Partial<Record<LightingId, string>>;
     lens: Partial<Record<LensId, string>>;
     cameraEffect: Partial<Record<CameraEffectId, string>>;

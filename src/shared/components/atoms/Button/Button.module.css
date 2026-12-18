@@ -115,4 +115,14 @@
   .button--secondary {
     flex: 1 1 0;
   }
+
+  .button--icon-mobile {
+    flex: 0 0 auto;
+    width: auto;
+    padding: 0.45rem;
+  }
+
+  .button--icon-mobile > span {
+    display: none;
+  }
 }

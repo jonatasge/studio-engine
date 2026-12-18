@@ -98,6 +98,9 @@ export const PROMPT_EN: PromptLocale = {
         'Documentary lifestyle photograph captured mid-use in a real environment, unscripted non-posed framing',
       'ecommerce-still':
         'Technical commercial packshot, true color fidelity, disciplined alignment, complete structural clarity',
+      outro: '',
+    },
+    mode: {
       'com-modelo': 'With real model in candid/editorial frame',
       still:
         'Isolated still life — product only in frame, zero hands, people, or background figures',
@@ -441,6 +444,8 @@ export const PROMPT_EN: PromptLocale = {
         'Print advertising campaign photograph with decisive graphic composition and the main subject as the immediate focal point',
       lookbook:
         'Contemporary lookbook photograph giving clean, unobstructed visibility to the silhouette, drape, and proportion',
+    },
+    mode: {
       still: 'Isolated scene or object in frame — zero hands, bodies, or human extras',
     },
     lighting: {

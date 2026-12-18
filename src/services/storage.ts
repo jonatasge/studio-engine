@@ -21,6 +21,7 @@ import {
   MODEL_OUTFIT_STYLE_OPTIONS,
   MODEL_POSE_OPTIONS,
   MODEL_SEX_OPTIONS,
+  MODE_OPTIONS,
   OUTPUT_ASPECT_RATIOS,
   PRODUCT_CATEGORIES,
   REFERENCE_TYPES,
@@ -146,12 +147,8 @@ export function sanitizeState(raw: unknown): PromptDirectorState {
         : DEFAULT_STATE.productDescription,
     references: Array.from(new Set(validRefs)),
     activePreset,
-    format: isValidId(FORMAT_OPTIONS, candidate.format)
-      ? candidate.format
-      : (candidate as { mode?: unknown }).mode === 'still' ||
-          (candidate as { mode?: unknown }).mode === 'com-modelo'
-        ? ((candidate as { mode?: unknown }).mode as PromptDirectorState['format'])
-        : DEFAULT_STATE.format,
+    format: isValidId(FORMAT_OPTIONS, candidate.format) ? candidate.format : DEFAULT_STATE.format,
+    mode: isValidId(MODE_OPTIONS, candidate.mode) ? candidate.mode : DEFAULT_STATE.mode,
     scenario: isValidId(SCENARIO_OPTIONS, candidate.scenario)
       ? candidate.scenario
       : DEFAULT_STATE.scenario,

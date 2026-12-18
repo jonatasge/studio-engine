@@ -64,7 +64,7 @@ describe('compatibility matrix & fuzzing', () => {
     const contradictory: PromptDirectorState = {
       ...DEFAULT_STATE,
       includeProduct: false,
-      format: 'com-modelo',
+      mode: 'com-modelo',
       scenario: 'interior-carro',
       lighting: 'estudio-negative-fill',
       lens: 'macro-detalhes',
@@ -142,7 +142,7 @@ describe('compatibility matrix & fuzzing', () => {
   it('supports animal-only model mode without human skin/hands/clothing artifacts and enforces animal compatibility', () => {
     const animalOnly: PromptDirectorState = {
       ...DEFAULT_STATE,
-      format: 'com-modelo',
+      mode: 'com-modelo',
       includeProduct: false,
       antiAiLock: true,
       animalSpecies: 'cachorro',
@@ -157,7 +157,7 @@ describe('compatibility matrix & fuzzing', () => {
 
     const horseInCar: PromptDirectorState = {
       ...DEFAULT_STATE,
-      format: 'com-modelo',
+      mode: 'com-modelo',
       modelSubjectType: 'animal',
       scenario: 'interior-carro',
       animalSpecies: 'cavalo',

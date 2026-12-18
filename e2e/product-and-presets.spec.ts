@@ -36,7 +36,7 @@ test.describe('Produto, Referências & Presets', () => {
 
     await page.getByLabel('Frente').check();
     await page.getByLabel('Macro / Detalhe').check();
-    await expect(page.getByText('3 referências travadas')).toBeVisible();
+    await expect(page.getByText('3 referências')).toBeVisible();
     await expect(preview).toContainText('macro de textura/material');
 
     // Limite máximo de 3 imagens bloqueia novas seleções não marcadas
@@ -46,7 +46,7 @@ test.describe('Produto, Referências & Presets', () => {
     await expect(page.getByLabel('Traseira')).toBeEnabled();
     await page.getByLabel('Frente').uncheck();
     await page.getByLabel('Macro / Detalhe').uncheck();
-    await expect(page.getByText('0 referências travadas')).toBeVisible();
+    await expect(page.getByText('0 referências')).toBeVisible();
   });
 
   test('alterna Trava Anti-IA entre ON e OFF', async ({ page }) => {
@@ -78,7 +78,7 @@ test.describe('Produto, Referências & Presets', () => {
     await expect(preview).not.toContainText('[TRAVA DE FIDELIDADE 100%]');
     await expect(preview).not.toContainText('[PRODUTO]');
     await expect(preview).toContainText('[CENA]');
-    await expect(page.getByText('0 referências travadas')).toBeVisible();
+    await expect(page.getByText('0 referências')).toBeVisible();
   });
 
   test('seleciona preset e usa modal de zoom com controles e Escape', async ({ page }) => {

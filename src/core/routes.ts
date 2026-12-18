@@ -5,6 +5,7 @@ export const NAV_ROUTES: Record<NavSectionId, string> = {
   presets: '/presets',
   historico: '/history',
   format: '/format',
+  mode: '/format',
   scenario: '/scenario',
   lighting: '/lighting',
   lens: '/lens',

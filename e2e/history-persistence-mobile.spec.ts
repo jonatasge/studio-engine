@@ -38,7 +38,7 @@ test.describe('Preview, Histórico, Persistência & Mobile', () => {
     await expect(page.getByRole('link', { name: /Histórico \(2\)/ })).toBeVisible();
 
     await page.getByRole('link', { name: /Histórico \(2\)/ }).click();
-    await expect(page.getByText('Últimos 10 Prompts')).toBeVisible();
+    await expect(page.getByText('Últimos Prompts')).toBeVisible();
 
     // Abre modal de detalhes do item mais antigo (Marca Alpha)
     await page.getByTestId('history-item').filter({ hasText: 'Marca Alpha' }).click();

@@ -99,7 +99,7 @@ test.describe('Direção Fotográfica, Modelo & Regras Contextuais', () => {
     // Clicar no mini-card navega para o parâmetro
     const firstCard = strip.getByTestId('mini-option-card').first();
     await firstCard.click();
-    await expect(page.getByTestId('option-cards-grid')).toBeVisible();
+    await expect(page.getByTestId('option-cards-grid').first()).toBeVisible();
 
     // Remover mini-card pelo botão ×
     await strip.getByTestId('mini-option-card').first().getByRole('button').click();
@@ -122,5 +122,34 @@ test.describe('Direção Fotográfica, Modelo & Regras Contextuais', () => {
     await page.getByTestId('option-card').filter({ hasText: 'Feminino' }).click();
     await expect(page.getByTestId('selected-strip')).toContainText('Feminino');
     await expect(page.getByTestId('selected-strip')).toContainText('Cachorro');
+  });
+
+  test('exibe modal de confirmação quando opção conflita com parâmetros já selecionados', async ({
+    page,
+  }) => {
+    await page.getByRole('link', { name: 'Cabelo', exact: true }).click();
+    await page.getByTestId('option-card').filter({ hasText: 'Loiro' }).first().click();
+    await expect(page.getByTestId('selected-strip')).toContainText('Loiro');
+
+    await page.getByRole('link', { name: 'Formato', exact: true }).click();
+    await page.getByTestId('option-card').filter({ hasText: 'Still / Produto Isolado' }).click();
+
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText('Cabelo — Cor');
+    await expect(dialog).toContainText('Loiro');
+
+    // Cancelar mantém Loiro selecionado
+    await dialog.getByRole('button', { name: 'Cancelar', exact: true }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByTestId('selected-strip')).toContainText('Loiro');
+
+    // Substituir remove Loiro e ativa Still
+    await page.getByTestId('option-card').filter({ hasText: 'Still / Produto Isolado' }).click();
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'Substituir', exact: true }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByTestId('selected-strip')).toContainText('Still / Isolado');
+    await expect(page.getByTestId('selected-strip')).not.toContainText('Loiro');
   });
 });

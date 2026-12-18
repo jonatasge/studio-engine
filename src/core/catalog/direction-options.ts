@@ -11,6 +11,7 @@ import type {
   LensId,
   LightingId,
   ScenarioId,
+  ShootingModeId,
 } from '../../types/prompt';
 import { withOutroAndLivre } from './defaults';
 export const FORMAT_OPTIONS: readonly CatalogOption<FormatId>[] = withOutroAndLivre([
@@ -46,6 +47,8 @@ export const FORMAT_OPTIONS: readonly CatalogOption<FormatId>[] = withOutroAndLi
     shortLabel: 'E-commerce/Still',
     imageUrl: './options/format/ecommerce-still.jpg',
   },
+]);
+export const MODE_OPTIONS: readonly CatalogOption<ShootingModeId>[] = withOutroAndLivre([
   {
     id: 'com-modelo',
     label: 'Com Modelo (Editorial/Candid)',

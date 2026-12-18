@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
+  ALL_PICKER_FIELDS,
   DEFAULT_STATE,
   MAX_REFERENCES,
   detectMatchingPreset,
+  findOption,
   findPreset,
 } from '../../core/catalog';
-import { isStillFormat } from '../../core/compatibility';
 import { randomizeBoldDirection, randomizeModelAppearance } from '../../core/randomizer';
 import { loadDraftState, saveDraftState } from '../../services/storage';
 import type {
@@ -22,7 +23,7 @@ import type {
 
 export function isPickerFieldDisabled(state: PromptDirectorState, key: CustomFieldKey): boolean {
   const isModelKey = key.startsWith('model') || key.startsWith('animal');
-  if (isStillFormat(state.format) && (key === 'attitude' || isModelKey)) {
+  if (state.mode === 'still' && (key === 'attitude' || isModelKey)) {
     return true;
   }
   if (state.references.includes('modelo-cenario') && isModelKey) {
@@ -47,8 +48,77 @@ export function isFieldSelected(state: PromptDirectorState, key: CustomFieldKey)
   return false;
 }
 
+export interface ConflictItem {
+  key: CustomFieldKey;
+  fieldLabel: string;
+  valueLabel: string;
+}
+
+export interface PendingConflict {
+  optionLabel: string;
+  conflicts: ConflictItem[];
+  nextState: PromptDirectorState;
+}
+
+function getFieldDisplayValue(state: PromptDirectorState, key: CustomFieldKey): string {
+  const field = ALL_PICKER_FIELDS.find((f) => f.key === key);
+  const val = state[key] as string;
+  if (val === 'outro') {
+    const custom = (state.customValues[key] ?? '').trim();
+    return custom || 'Outro';
+  }
+  if (!field) return val;
+  const opt = findOption(field.options, val);
+  return opt.shortLabel ?? opt.label;
+}
+
+function findInvalidatedConflicts(
+  prev: PromptDirectorState,
+  next: PromptDirectorState
+): ConflictItem[] {
+  const items: ConflictItem[] = [];
+  for (const field of ALL_PICKER_FIELDS) {
+    if (isFieldSelected(prev, field.key) && isPickerFieldDisabled(next, field.key)) {
+      items.push({
+        key: field.key,
+        fieldLabel: field.label,
+        valueLabel: getFieldDisplayValue(prev, field.key),
+      });
+    }
+  }
+  return items;
+}
+
+function clearConflictKeys(
+  state: PromptDirectorState,
+  conflicts: readonly ConflictItem[]
+): PromptDirectorState {
+  if (conflicts.length === 0) return state;
+  const keySet = new Set<CustomFieldKey>(conflicts.map((c) => c.key));
+  const nextCustom = { ...state.customValues };
+  for (const key of keySet) {
+    delete nextCustom[key];
+  }
+  const cleared: PromptDirectorState = {
+    ...state,
+    customValues: nextCustom,
+    explicitOutros: state.explicitOutros.filter((k) => !keySet.has(k)),
+  };
+  for (const key of keySet) {
+    if (key === 'angleHorizontal') {
+      cleared.angleHorizontal = 'frontal';
+    } else if (key === 'angleRoll') {
+      cleared.angleRoll = 'reto';
+    } else {
+      (cleared as unknown as Record<string, unknown>)[key] = 'outro';
+    }
+  }
+  return cleared;
+}
+
 export function usePromptDirector() {
   const [state, setState] = useState<PromptDirectorState>(() => loadDraftState());
+  const [pendingConflict, setPendingConflict] = useState<PendingConflict | null>(null);
 
   useEffect(() => {
     saveDraftState(state);
@@ -70,24 +140,39 @@ export function usePromptDirector() {
     setState((prev) => ({ ...prev, productDescription }));
   }, []);
 
-  const toggleReference = useCallback((refId: ReferenceTypeId) => {
-    setState((prev) => {
-      const exists = prev.references.includes(refId);
-      if (!exists && prev.references.length >= MAX_REFERENCES) {
-        return prev;
+  const toggleReference = useCallback(
+    (refId: ReferenceTypeId) => {
+      const exists = state.references.includes(refId);
+      if (!exists && state.references.length >= MAX_REFERENCES) {
+        return;
       }
       const references = exists
-        ? prev.references.filter((id) => id !== refId)
-        : [...prev.references, refId];
-      return { ...prev, references };
-    });
-  }, []);
+        ? state.references.filter((id) => id !== refId)
+        : [...state.references, refId];
+      const nextState: PromptDirectorState = { ...state, references };
+
+      if (!exists) {
+        const conflicts = findInvalidatedConflicts(state, nextState);
+        if (conflicts.length > 0) {
+          setPendingConflict({
+            optionLabel: 'Ref. de Modelo / Cenário',
+            conflicts,
+            nextState: clearConflictKeys(nextState, conflicts),
+          });
+          return;
+        }
+      }
+
+      setState(nextState);
+    },
+    [state]
+  );
 
   const setModelSubjectType = useCallback((modelSubjectType: ModelSubjectType) => {
     setState((prev) => ({
       ...prev,
       modelSubjectType,
-      format: isStillFormat(prev.format) ? 'com-modelo' : prev.format,
+      mode: prev.mode === 'still' ? 'com-modelo' : prev.mode,
     }));
   }, []);
 
@@ -143,30 +228,31 @@ export function usePromptDirector() {
     });
   }, []);
 
-  const selectOption = useCallback((key: CustomFieldKey, value: string) => {
-    setState((prev) => {
-      if (isPickerFieldDisabled(prev, key)) return prev;
+  const selectOption = useCallback(
+    (key: CustomFieldKey, value: string) => {
+      if (isPickerFieldDisabled(state, key)) return;
 
-      const current = prev[key] as string;
-      const selected = isFieldSelected(prev, key);
+      const current = state[key] as string;
+      const selected = isFieldSelected(state, key);
 
       if (current === value && selected) {
-        const nextCustom = { ...prev.customValues };
+        const nextCustom = { ...state.customValues };
         delete nextCustom[key];
         const cleared: PromptDirectorState = {
-          ...prev,
+          ...state,
           [key]: 'outro',
           customValues: nextCustom,
-          explicitOutros: prev.explicitOutros.filter((k) => k !== key),
+          explicitOutros: state.explicitOutros.filter((k) => k !== key),
         };
         if (!key.startsWith('model') && !key.startsWith('animal')) {
           cleared.activePreset = detectMatchingPreset(cleared);
         }
-        return cleared;
+        setState(cleared);
+        return;
       }
 
-      const nextCustom = { ...prev.customValues };
-      let nextExplicit = prev.explicitOutros.filter((k) => k !== key);
+      const nextCustom = { ...state.customValues };
+      let nextExplicit = state.explicitOutros.filter((k) => k !== key);
 
       if (value === 'outro') {
         const trimmed = (nextCustom[key] ?? '').trim();
@@ -178,7 +264,7 @@ export function usePromptDirector() {
       }
 
       const next: PromptDirectorState = {
-        ...prev,
+        ...state,
         [key]: value,
         customValues: nextCustom,
         explicitOutros: nextExplicit,
@@ -186,8 +272,32 @@ export function usePromptDirector() {
       if (!key.startsWith('model') && !key.startsWith('animal')) {
         next.activePreset = detectMatchingPreset(next);
       }
-      return next;
-    });
+
+      const conflicts = findInvalidatedConflicts(state, next);
+      if (conflicts.length > 0) {
+        const field = ALL_PICKER_FIELDS.find((f) => f.key === key);
+        const opt = field ? findOption(field.options, value) : undefined;
+        setPendingConflict({
+          optionLabel: opt?.label ?? value,
+          conflicts,
+          nextState: clearConflictKeys(next, conflicts),
+        });
+        return;
+      }
+
+      setState(next);
+    },
+    [state]
+  );
+
+  const confirmPendingConflict = useCallback(() => {
+    if (!pendingConflict) return;
+    setState(pendingConflict.nextState);
+    setPendingConflict(null);
+  }, [pendingConflict]);
+
+  const cancelPendingConflict = useCallback(() => {
+    setPendingConflict(null);
   }, []);
 
   const setCustomValue = useCallback((key: CustomFieldKey, value: string) => {
@@ -218,6 +328,7 @@ export function usePromptDirector() {
       ...prev,
       activePreset: preset.id,
       format: preset.values.format,
+      mode: preset.values.mode,
       scenario: preset.values.scenario,
       lighting: preset.values.lighting,
       lens: preset.values.lens,
@@ -292,5 +403,8 @@ export function usePromptDirector() {
     loadState,
     clearSelections,
     resetAll,
+    pendingConflict,
+    confirmPendingConflict,
+    cancelPendingConflict,
   };
 }

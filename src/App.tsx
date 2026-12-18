@@ -5,6 +5,7 @@ import type { NavSectionId } from './core/catalog';
 import { LEGACY_ROUTE_REDIRECTS, NAV_ROUTES, getRouteForNav } from './core/routes';
 import { useClipboard } from './shared/hooks/useClipboard';
 import { useHistory } from './features/history/useHistory';
+import { ConflictConfirmModal } from './features/director/ConflictConfirmModal/ConflictConfirmModal';
 import { usePromptDirector } from './features/director/usePromptDirector';
 import type { CustomFieldKey, HistoryEntry, PresetId } from './types/prompt';
 import { AppHeader } from './features/layout/AppHeader/AppHeader';
@@ -45,6 +46,9 @@ export function App() {
     randomizeModel,
     loadState,
     clearSelections,
+    pendingConflict,
+    confirmPendingConflict,
+    cancelPendingConflict,
   } = usePromptDirector();
 
   const { history, recordEntry, removeEntry, clearAll: clearHistoryAll } = useHistory();
@@ -291,6 +295,12 @@ export function App() {
         onClose={() => setOptionModal(null)}
         onSelect={selectOption}
         onNavigate={setOptionModal}
+      />
+
+      <ConflictConfirmModal
+        pending={pendingConflict}
+        onConfirm={confirmPendingConflict}
+        onCancel={cancelPendingConflict}
       />
     </>
   );

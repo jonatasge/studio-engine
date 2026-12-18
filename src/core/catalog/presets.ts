@@ -12,6 +12,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
     imageUrl: './presets/paparazzi-noturno.jpg',
     values: {
       format: 'campanha',
+      mode: 'com-modelo',
       scenario: 'asfalto-molhado-noite',
       lighting: 'flash-direto',
       lens: '24-28mm-proxima',
@@ -32,6 +33,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
     imageUrl: './presets/sol-brutal.jpg',
     values: {
       format: 'campanha',
+      mode: 'com-modelo',
       scenario: 'ceu-azul-chapado',
       lighting: 'sol-brutal',
       lens: '24-28mm-proxima',
@@ -53,6 +55,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
     imageUrl: './presets/cinema-35mm.jpg',
     values: {
       format: 'cinema-film-still',
+      mode: 'com-modelo',
       scenario: 'interior-carro',
       lighting: 'luz-mista-noturna',
       lens: '50mm-anamorfica',
@@ -73,6 +76,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
     imageUrl: './presets/arquitetonico-cru.jpg',
     values: {
       format: 'editorial',
+      mode: 'com-modelo',
       scenario: 'fachada-brutalista',
       lighting: 'chiaroscuro-lateral',
       lens: '35mm-editorial',
@@ -93,6 +97,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
     imageUrl: './presets/ecommerce-packshot.jpg',
     values: {
       format: 'ecommerce-still',
+      mode: 'still',
       scenario: 'estudio-cru',
       lighting: 'estudio-negative-fill',
       lens: '85mm-retrato',
@@ -113,6 +118,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
     imageUrl: './presets/elevador-pb.jpg',
     values: {
       format: 'editorial',
+      mode: 'com-modelo',
       scenario: 'elevador-inox',
       lighting: 'flash-direto',
       lens: '24-28mm-proxima',
@@ -133,7 +139,8 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
     specBadge: 'MACRO · CHIAROSCURO · 90°',
     imageUrl: './presets/escultura-mineral.jpg',
     values: {
-      format: 'still',
+      format: 'campanha',
+      mode: 'still',
       scenario: 'pedra-mineral',
       lighting: 'chiaroscuro-lateral',
       lens: 'macro-detalhes',
@@ -154,6 +161,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
     imageUrl: './presets/contraluz-silhueta.jpg',
     values: {
       format: 'campanha',
+      mode: 'com-modelo',
       scenario: 'fachada-brutalista',
       lighting: 'contraluz-dramatica',
       lens: '85mm-retrato',
@@ -174,7 +182,8 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
     specBadge: 'ZENITAL 90° · SOL DURO',
     imageUrl: './presets/flat-lay-grafico.jpg',
     values: {
-      format: 'still',
+      format: 'lookbook',
+      mode: 'still',
       scenario: 'pedra-mineral',
       lighting: 'sol-brutal',
       lens: '85mm-retrato',
@@ -197,6 +206,7 @@ export function detectMatchingPreset(state: PromptDirectorState): PresetId | nul
     const v = preset.values;
     const baseMatch =
       state.format === v.format &&
+      state.mode === v.mode &&
       state.scenario === v.scenario &&
       state.lighting === v.lighting &&
       state.lens === v.lens &&
@@ -207,11 +217,7 @@ export function detectMatchingPreset(state: PromptDirectorState): PresetId | nul
       state.framing === v.framing &&
       state.film === v.film;
     if (!baseMatch) continue;
-    if (
-      state.format === 'still' ||
-      state.format === 'ecommerce-still' ||
-      state.attitude === v.attitude
-    ) {
+    if (state.mode === 'still' || state.attitude === v.attitude) {
       return preset.id;
     }
   }

@@ -43,10 +43,15 @@ export function HistoryPanel({
       <PanelSection>
         <PanelHeader
           kicker="Histórico"
-          title={`Últimos ${MAX_HISTORY_ITEMS} Prompts`}
+          title={`Últimos Prompts`}
           action={
             history.length > 0 ? (
-              <Button onClick={onClearAll}>
+              <Button
+                iconOnlyMobile
+                aria-label="Limpar tudo"
+                title="Limpar tudo"
+                onClick={onClearAll}
+              >
                 <TrashIcon />
                 <span>Limpar tudo</span>
               </Button>
@@ -58,7 +63,7 @@ export function HistoryPanel({
           {history.length === 0 ? (
             <div className={styles['history-panel__empty']}>
               Nenhum prompt salvo ainda. Clique em <strong>Copiar</strong> ou{' '}
-              <strong>Salvar</strong> para guardar até {MAX_HISTORY_ITEMS} direções localmente.
+              <strong>Salvar</strong> para guardar até {MAX_HISTORY_ITEMS} prompts.
             </div>
           ) : (
             history.map((entry) => {
