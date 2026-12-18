@@ -329,9 +329,9 @@ export const PROMPT_EN: PromptLocale = {
       'vestido-curto-de-verao':
         'wearing a lightweight short summer sundress with thin straps and fluid drape',
       'vestido-curto-backless-fit-flare':
-        'wearing a short backless fit-and-flare dress with tailored waist and A-line skirt',
+        'wearing a short fit-and-flare dress with tailored waist and A-line skirt',
       'vestido-curto-backless-fit-flare-babados-plissados':
-        'wearing a short backless fit-and-flare dress with structured pleated skirt',
+        'wearing a short fit-and-flare dress with structured pleated skirt',
       'vestido-mid-camponesa-ombro-a-ombro-manga-bufante':
         'wearing an off-the-shoulder peasant midi dress with puff sleeves and flowing skirt',
       'vestido-longo-basque-waist':

@@ -329,9 +329,9 @@ export const PROMPT_PT: PromptLocale = {
       'vestido-curto-de-verao':
         'vestindo vestido curto leve de verão de alcinhas e caimento fluido',
       'vestido-curto-backless-fit-flare':
-        'vestindo vestido curto acinturado fit-and-flare com costas abertas e saia evasê',
+        'vestindo vestido curto acinturado fit-and-flare com saia evasê',
       'vestido-curto-backless-fit-flare-babados-plissados':
-        'vestindo vestido curto acinturado com costas abertas e saia plissada estruturada',
+        'vestindo vestido curto acinturado com saia plissada estruturada',
       'vestido-mid-camponesa-ombro-a-ombro-manga-bufante':
         'vestindo vestido midi estilo camponesa ombro a ombro com mangas bufantes e saia fluida',
       'vestido-longo-basque-waist':

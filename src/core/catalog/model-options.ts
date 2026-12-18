@@ -561,18 +561,73 @@ export const MODEL_POSE_OPTIONS: readonly CatalogOption<ModelPoseId>[] = withOut
 ]);
 
 export const ANIMAL_SPECIES_OPTIONS: readonly CatalogOption<AnimalSpeciesId>[] = withOutroAndLivre([
-  { id: 'cachorro', label: 'Cachorro', shortLabel: 'Cachorro' },
-  { id: 'gato', label: 'Gato', shortLabel: 'Gato' },
-  { id: 'cavalo', label: 'Cavalo', shortLabel: 'Cavalo' },
-  { id: 'ave', label: 'Ave / Pássaro', shortLabel: 'Ave' },
-  { id: 'coelho', label: 'Coelho', shortLabel: 'Coelho' },
+  {
+    id: 'cachorro',
+    label: 'Cachorro',
+    shortLabel: 'Cachorro',
+    imageUrl: './options/animal/species/cachorro.jpg',
+  },
+  {
+    id: 'gato',
+    label: 'Gato',
+    shortLabel: 'Gato',
+    imageUrl: './options/animal/species/gato.jpg',
+  },
+  {
+    id: 'cavalo',
+    label: 'Cavalo',
+    shortLabel: 'Cavalo',
+    imageUrl: './options/animal/species/cavalo.jpg',
+  },
+  {
+    id: 'ave',
+    label: 'Ave / Pássaro',
+    shortLabel: 'Ave',
+    imageUrl: './options/animal/species/ave.jpg',
+  },
+  {
+    id: 'coelho',
+    label: 'Coelho',
+    shortLabel: 'Coelho',
+    imageUrl: './options/animal/species/coelho.jpg',
+  },
 ]);
 
 export const ANIMAL_POSE_OPTIONS: readonly CatalogOption<AnimalPoseId>[] = withOutroAndLivre([
-  { id: 'sentado-atento', label: 'Sentado Atento', shortLabel: 'Sentado' },
-  { id: 'deitado-relaxado', label: 'Deitado Relaxado', shortLabel: 'Deitado' },
-  { id: 'em-pe-perfil', label: 'Em Pé / Perfil', shortLabel: 'Em pé' },
-  { id: 'correndo-movimento', label: 'Correndo / Movimento', shortLabel: 'Movimento' },
-  { id: 'olhando-camera', label: 'Olhando para a Lente', shortLabel: 'Olhar lente' },
-  { id: 'interagindo-objeto', label: 'Interagindo com Objeto/Produto', shortLabel: 'Interagindo' },
+  {
+    id: 'sentado-atento',
+    label: 'Sentado Atento',
+    shortLabel: 'Sentado',
+    imageUrl: './options/animal/pose/sentado-atento.jpg',
+  },
+  {
+    id: 'deitado-relaxado',
+    label: 'Deitado Relaxado',
+    shortLabel: 'Deitado',
+    imageUrl: './options/animal/pose/deitado-relaxado.jpg',
+  },
+  {
+    id: 'em-pe-perfil',
+    label: 'Em Pé / Perfil',
+    shortLabel: 'Em pé',
+    imageUrl: './options/animal/pose/em-pe-perfil.jpg',
+  },
+  {
+    id: 'correndo-movimento',
+    label: 'Correndo / Movimento',
+    shortLabel: 'Movimento',
+    imageUrl: './options/animal/pose/correndo-movimento.jpg',
+  },
+  {
+    id: 'olhando-camera',
+    label: 'Olhando para a Lente',
+    shortLabel: 'Olhar lente',
+    imageUrl: './options/animal/pose/olhando-camera.jpg',
+  },
+  {
+    id: 'interagindo-objeto',
+    label: 'Interagindo com Objeto/Produto',
+    shortLabel: 'Interagindo',
+    imageUrl: './options/animal/pose/interagindo-objeto.jpg',
+  },
 ]);
