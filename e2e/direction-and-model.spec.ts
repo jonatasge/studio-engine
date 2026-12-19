@@ -8,16 +8,16 @@ test.describe('Direção Fotográfica, Modelo & Regras Contextuais', () => {
   });
 
   test('seleciona opção, limpa campo e usa opção Outro personalizada', async ({ page }) => {
-    await page.getByRole('link', { name: 'Formato', exact: true }).click();
+    await page.getByRole('button', { name: 'Adicionar parâmetro em Câmera & Luz' }).click();
     await expect(page).toHaveURL(/\/format$/);
     const editorialCard = page.getByTestId('option-card').filter({ hasText: 'Editorial' }).first();
     await editorialCard.click();
     await expect(editorialCard).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByTestId('selected-strip')).toContainText('Editorial');
+    await expect(page.getByTestId('back-to-board-btn')).toContainText('Voltar ao Quadro (1)');
 
     // Limpar campo
     await page.getByRole('button', { name: 'Limpar campo' }).click();
-    await expect(page.getByTestId('selected-strip')).toContainText('Nenhum parâmetro fixado');
+    await expect(page.getByTestId('back-to-board-btn')).toContainText('Voltar ao Quadro (0)');
 
     // Selecionar Outro e digitar valor personalizado
     const outroCard = page.getByTestId('option-card').filter({ hasText: 'Outro' }).first();
@@ -25,11 +25,16 @@ test.describe('Direção Fotográfica, Modelo & Regras Contextuais', () => {
     const customInput = page.getByTestId('custom-outro-input');
     await expect(customInput).toBeVisible();
     await customInput.fill('Lookbook minimalista de galeria');
+
+    await page.getByTestId('back-to-board-btn').click();
+    await page.getByTestId('view-prompt-btn').click();
     await expect(page.getByLabel('Preview do prompt gerado')).toContainText(
       'Lookbook minimalista de galeria'
     );
 
-    // Clicar em Outro novamente desativa
+    // Volta ao catálogo e desativa Outro clicando novamente
+    await page.getByTestId('prompt-back-btn').click();
+    await page.getByTestId('board-card').first().click();
     await outroCard.click();
     await expect(outroCard).toHaveAttribute('aria-pressed', 'false');
     await expect(customInput).toBeHidden();
@@ -38,8 +43,7 @@ test.describe('Direção Fotográfica, Modelo & Regras Contextuais', () => {
   test('abre modal de comparação dual-pane (Iluminação) e single-pane (Cenário)', async ({
     page,
   }) => {
-    // Dual-pane em Iluminação
-    await page.getByRole('link', { name: 'Iluminação', exact: true }).click();
+    await page.goto('/lighting');
     await page.getByTestId('option-zoom-btn').first().click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
@@ -56,15 +60,15 @@ test.describe('Direção Fotográfica, Modelo & Regras Contextuais', () => {
     await expect(dialog).toBeHidden();
   });
 
-  test('modo Still desativa Atitude e campos de Modelo', async ({ page }) => {
-    await page.getByRole('link', { name: 'Formato', exact: true }).click();
+  test('modo Still desativa Expressões e campos de Modelo', async ({ page }) => {
+    await page.goto('/format');
     await page.getByTestId('option-card').filter({ hasText: 'Still / Produto Isolado' }).click();
 
-    await expect(page.getByRole('link', { name: 'Atitude / Ação' })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'Expressões & Olhar' })).toHaveAttribute(
       'data-muted',
       'true'
     );
-    await expect(page.getByRole('link', { name: 'Pose', exact: true })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'Postura Corporal', exact: true })).toHaveAttribute(
       'data-muted',
       'true'
     );
@@ -73,63 +77,65 @@ test.describe('Direção Fotográfica, Modelo & Regras Contextuais', () => {
       'true'
     );
 
-    await page.getByRole('link', { name: 'Pose', exact: true }).click();
+    await page.getByRole('link', { name: 'Postura Corporal', exact: true }).click();
     await expect(page.getByText('Desativado no modo Still / Produto Isolado')).toBeVisible();
     await expect(page.getByTestId('option-cards-grid')).toHaveAttribute('aria-disabled', 'true');
   });
 
   test('Vista de Topo (90°) desativa Ângulo — Posição e Rotação', async ({ page }) => {
-    await page.getByRole('link', { name: 'Ângulo de Câmera' }).click();
+    await page.goto('/angle');
     await page.getByTestId('option-card').filter({ hasText: 'Vista de Topo' }).click();
 
     await expect(page.getByText('Ignorado em Vista de Topo (90°)')).toHaveCount(2);
   });
 
-  test('randomizers sorteiam direção e modelo e mini-strip permite navegar e remover', async ({
+  test('randomizers sorteiam direção e modelo no Quadro e permitem trocar e remover cards', async ({
     page,
   }) => {
-    const strip = page.getByTestId('selected-strip');
     await page.getByRole('button', { name: '🎲 Direção' }).click();
-    await expect(strip.getByTestId('mini-option-card').first()).toBeVisible();
+    await expect(page.getByTestId('board-card').first()).toBeVisible();
 
-    await page.getByRole('button', { name: /Modelo$/ }).click();
-    const initialCount = await strip.getByTestId('mini-option-card').count();
+    await page.getByRole('button', { name: '🎲 Modelo' }).click();
+    const initialCount = await page.getByTestId('board-card').count();
     expect(initialCount).toBeGreaterThan(3);
 
-    // Clicar no mini-card navega para o parâmetro
-    const firstCard = strip.getByTestId('mini-option-card').first();
-    await firstCard.click();
+    // Clicar no card do quadro navega para o catálogo daquele parâmetro
+    const firstCard = page.getByTestId('board-card').first();
+    await firstCard.locator('[role="button"]').click();
     await expect(page.getByTestId('option-cards-grid').first()).toBeVisible();
 
-    // Remover mini-card pelo botão ×
-    await strip.getByTestId('mini-option-card').first().getByRole('button').click();
-    const afterRemoveCount = await strip.getByTestId('mini-option-card').count();
+    // Volta ao quadro e remove 1 card pelo botão de remover
+    await page.getByTestId('back-to-board-btn').click();
+    await page.getByTestId('board-card').first().locator('button[aria-label^="Remover "]').click();
+    const afterRemoveCount = await page.getByTestId('board-card').count();
     expect(afterRemoveCount).toBe(initialCount - 1);
 
-    // Limpar remove seleções de direção e modelo
-    await strip.getByRole('button', { name: 'Limpar tudo', exact: true }).click();
-    await expect(strip).toContainText('Nenhum parâmetro fixado');
+    // Limpar tudo remove seleções de direção e modelo
+    await page.getByRole('button', { name: 'Limpar tudo', exact: true }).click();
+    await expect(page.getByTestId('board-card')).toHaveCount(0);
+    await expect(page.getByTestId('active-params-counter')).toHaveText('0 parâmetros ativos');
   });
 
   test('permite selecionar opções de Animal e Pessoa juntas na mesma cena', async ({ page }) => {
-    await page.getByRole('link', { name: 'Animal — Espécie', exact: true }).click();
-    await expect(page).toHaveURL(/\/animal-species$/);
+    await page.goto('/animal-species');
     await page.getByTestId('option-card').first().click();
-    await expect(page.getByTestId('selected-strip')).toContainText('Cachorro');
+    await expect(page.getByTestId('back-to-board-btn')).toContainText('Voltar ao Quadro (1)');
 
-    // Selecionar opção de Pessoa mantém o Animal selecionado e inclui ambos no prompt
     await page.getByRole('link', { name: 'Perfil do Modelo', exact: true }).click();
     await page.getByTestId('option-card').filter({ hasText: 'Feminino' }).click();
-    await expect(page.getByTestId('selected-strip')).toContainText('Feminino');
-    await expect(page.getByTestId('selected-strip')).toContainText('Cachorro');
+    await expect(page.getByTestId('back-to-board-btn')).toContainText('Voltar ao Quadro (2)');
+
+    await page.getByTestId('back-to-board-btn').click();
+    await expect(page.getByTestId('board-section-model')).toContainText('Feminino');
+    await expect(page.getByTestId('board-section-model')).toContainText('Cachorro');
   });
 
   test('exibe modal de confirmação quando opção conflita com parâmetros já selecionados', async ({
     page,
   }) => {
-    await page.getByRole('link', { name: 'Cabelo', exact: true }).click();
+    await page.goto('/hair');
     await page.getByTestId('option-card').filter({ hasText: 'Loiro' }).first().click();
-    await expect(page.getByTestId('selected-strip')).toContainText('Loiro');
+    await expect(page.getByTestId('back-to-board-btn')).toContainText('Voltar ao Quadro (1)');
 
     await page.getByRole('link', { name: 'Formato', exact: true }).click();
     await page.getByTestId('option-card').filter({ hasText: 'Still / Produto Isolado' }).click();
@@ -142,14 +148,16 @@ test.describe('Direção Fotográfica, Modelo & Regras Contextuais', () => {
     // Cancelar mantém Loiro selecionado
     await dialog.getByRole('button', { name: 'Cancelar', exact: true }).click();
     await expect(dialog).toBeHidden();
-    await expect(page.getByTestId('selected-strip')).toContainText('Loiro');
+    await expect(page.getByTestId('back-to-board-btn')).toContainText('Voltar ao Quadro (1)');
 
     // Substituir remove Loiro e ativa Still
     await page.getByTestId('option-card').filter({ hasText: 'Still / Produto Isolado' }).click();
     await expect(dialog).toBeVisible();
     await dialog.getByRole('button', { name: 'Substituir', exact: true }).click();
     await expect(dialog).toBeHidden();
-    await expect(page.getByTestId('selected-strip')).toContainText('Still / Isolado');
-    await expect(page.getByTestId('selected-strip')).not.toContainText('Loiro');
+
+    await page.getByTestId('back-to-board-btn').click();
+    await expect(page.getByTestId('board-view')).toContainText('Still / Isolado');
+    await expect(page.getByTestId('board-view')).not.toContainText('Loiro');
   });
 });

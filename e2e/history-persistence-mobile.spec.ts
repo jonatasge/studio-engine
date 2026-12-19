@@ -9,33 +9,43 @@ test.describe('Preview, Histórico, Persistência & Mobile', () => {
   });
 
   test('alterna idioma PT/EN, copia prompt e persiste rascunho após reload', async ({ page }) => {
+    await page.goto('/settings');
     await page.locator('#brand-input').fill('Acne Studios');
+
+    await page.getByTestId('back-to-board-btn').click();
+    await page.getByTestId('view-prompt-btn').click();
+    await expect(page).toHaveURL(/\/prompt$/);
+
     await page.getByRole('button', { name: 'EN', exact: true }).click();
     await expect(page.getByLabel('Preview do prompt gerado')).toContainText('[ANTI-AI');
 
     // Copiar grava automaticamente no histórico
     await page.getByRole('button', { name: 'Copiar' }).click();
     await expect(page.getByRole('button', { name: 'Copiado!' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Histórico', exact: true })).toBeVisible();
 
-    // Reload preserva rascunho e histórico
+    // Reload preserva rascunho e idioma
     await page.reload();
-    await expect(page.locator('#brand-input')).toHaveValue('Acne Studios');
     await expect(page.getByLabel('Preview do prompt gerado')).toContainText('[ANTI-AI');
+
+    await page.goto('/settings');
+    await expect(page.locator('#brand-input')).toHaveValue('Acne Studios');
     await expect(page.getByRole('link', { name: 'Histórico', exact: true })).toBeVisible();
   });
 
   test('gerencia histórico: salvar, abrir modal de detalhes, reutilizar, remover e limpar tudo', async ({
     page,
   }) => {
+    await page.goto('/settings');
     await page.locator('#brand-input').fill('Marca Alpha');
+    await page.goto('/prompt');
     await page.getByRole('button', { name: 'Salvar', exact: true }).click();
 
-    // Muda estado atual e salva segundo item
+    await page.goto('/settings');
     await page.locator('#brand-input').fill('Marca Beta');
+    await page.goto('/prompt');
     await page.getByRole('button', { name: 'Salvar', exact: true }).click();
 
-    await page.getByRole('link', { name: 'Histórico', exact: true }).click();
+    await page.goto('/history');
     await expect(page.getByText('Últimos Prompts')).toBeVisible();
 
     // Abre modal de detalhes do item mais antigo (Marca Alpha)
@@ -61,59 +71,53 @@ test.describe('Preview, Histórico, Persistência & Mobile', () => {
 
     // Limpar tudo
     await page.getByRole('button', { name: 'Limpar tudo' }).click();
+    const confirmDialog = page.getByRole('dialog');
+    await confirmDialog.getByRole('button', { name: 'Limpar tudo' }).click();
     await expect(page.getByText(/Nenhum prompt salvo ainda/)).toBeVisible();
   });
 
-  test('layout responsivo mobile: drawer de categorias e bottom sheet expansível', async ({
+  test('layout responsivo mobile (< 1024px): 2 colunas no Quadro, abas horizontais no Catálogo e Prompt em tela cheia', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
 
-    // Abre drawer mobile
-    const menuBtn = page.getByRole('button', { name: 'Abrir menu de categorias' });
-    await expect(menuBtn).toBeVisible();
-    await menuBtn.click();
-    await expect(page.getByTestId('flow-sidebar')).toHaveAttribute('data-open', 'true');
+    // Tela A: Quadro de Direção com botão Ver Prompt visível e grid de 2 colunas
+    await expect(page.getByTestId('view-prompt-btn')).toBeVisible();
+    await page.getByRole('button', { name: '🎲 Direção' }).click();
+    const boardGridCols = await page
+      .getByTestId('board-section-camera')
+      .locator('[class*="board-view__grid"]')
+      .evaluate((el) => window.getComputedStyle(el).gridTemplateColumns.split(' ').length);
+    expect(boardGridCols).toBe(2);
 
-    // Navega e fecha drawer automaticamente
-    await page.getByRole('link', { name: /Presets de Direção/i }).click();
-    await expect(page.getByTestId('flow-sidebar')).toHaveAttribute('data-open', 'false');
-    await expect(page.getByText('Direções Prontas de Campanha')).toBeVisible();
+    // Tela B: Catálogo com abas horizontais deslizáveis no topo, grid 2 colunas e Voltar ao Quadro
+    await page.getByTestId('board-section-camera').getByTestId('board-add-card').click();
+    await expect(page).toHaveURL(/\/format$/);
+    await expect(page.getByTestId('back-to-board-btn')).toBeVisible();
 
-    // Dock externo fica oculto no mobile; parâmetros selecionados ficam sempre visíveis no topo do bottom sheet (mesmo fechado)
-    await expect(page.getByTestId('selected-strip')).toBeHidden();
-    await expect(page.getByTestId('mobile-selected-strip')).toBeVisible();
+    const sidebarFlexDir = await page
+      .getByTestId('flow-sidebar')
+      .evaluate((el) => window.getComputedStyle(el).flexDirection);
+    expect(sidebarFlexDir).toBe('row');
 
-    // Expande bottom sheet tocando na barra de puxar e verifica backdrop esmaecido
-    const handle = page.getByTestId('sheet-handle-bar');
-    await handle.click();
-    await expect(page.getByTestId('flow-output')).toHaveAttribute('data-expanded', 'true');
-    await expect(page.getByTestId('sheet-backdrop')).toBeVisible();
-    await expect(page.getByTestId('mobile-selected-strip')).toBeVisible();
+    const catalogGridCols = await page
+      .getByTestId('option-cards-grid')
+      .first()
+      .evaluate((el) => window.getComputedStyle(el).gridTemplateColumns.split(' ').length);
+    expect(catalogGridCols).toBe(2);
 
-    // Clicar no backdrop fecha o bottom sheet
-    await page.getByTestId('sheet-backdrop').click({ position: { x: 20, y: 20 } });
-    await expect(page.getByTestId('flow-output')).toHaveAttribute('data-expanded', 'false');
+    // Troca de aba no topo mobile
+    await page.getByRole('link', { name: /Cenário/ }).click();
+    await expect(page).toHaveURL(/\/scenario$/);
 
-    // Arrastar handle para cima abre e arrastar para baixo fecha
-    const box = await handle.boundingBox();
-    expect(box).not.toBeNull();
-    const startX = box!.x + 40;
-    const startY = box!.y + box!.height / 2;
-    await page.mouse.move(startX, startY);
-    await page.mouse.down();
-    await page.mouse.move(startX, startY - 90, { steps: 5 });
-    await page.mouse.up();
-    await expect(page.getByTestId('flow-output')).toHaveAttribute('data-expanded', 'true');
+    // Volta ao Quadro e abre Tela C (Prompt)
+    await page.getByTestId('back-to-board-btn').click();
+    await page.getByTestId('view-prompt-btn').click();
+    await expect(page).toHaveURL(/\/prompt$/);
 
-    const openBox = await handle.boundingBox();
-    expect(openBox).not.toBeNull();
-    const openY = openBox!.y + openBox!.height / 2;
-    await page.mouse.move(startX, openY);
-    await page.mouse.down();
-    await page.mouse.move(startX, openY + 90, { steps: 5 });
-    await page.mouse.up();
-    await expect(page.getByTestId('flow-output')).toHaveAttribute('data-expanded', 'false');
+    const copyBtn = page.getByTestId('flow-output').getByRole('button', { name: /^Copiar$/i });
+    await copyBtn.click();
+    await expect(page.getByRole('button', { name: 'Copiado!' })).toBeVisible();
   });
 });
