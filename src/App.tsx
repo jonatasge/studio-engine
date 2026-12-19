@@ -13,6 +13,7 @@ import { ConfirmActionModal } from './shared/components/organisms/ConfirmActionM
 import confirmModalStyles from './shared/components/organisms/ConfirmActionModal/ConfirmActionModal.module.css';
 import { AppHeader } from './features/layout/AppHeader/AppHeader';
 import type { AppViewMode } from './features/layout/AppHeader/AppHeader';
+import { CatalogBottomSheet } from './features/layout/CatalogBottomSheet/CatalogBottomSheet';
 import { FlowWorkspace } from './features/layout/FlowWorkspace/FlowWorkspace';
 import { SidebarNav } from './features/layout/SidebarNav/SidebarNav';
 import { BoardView } from './features/board/BoardView/BoardView';
@@ -215,142 +216,133 @@ export function App() {
     [pendingPresetId, state]
   );
 
+  const stageMode = viewMode === 'prompt' ? 'prompt' : 'board';
+
   return (
     <>
       <AppHeader
-        viewMode={viewMode}
+        viewMode={stageMode}
         selectedCount={selectedCount}
         onGoBoard={handleGoBoard}
         onGoPrompt={handleGoPrompt}
       />
 
-      <div key={viewMode} className={styles['app-view-stage']}>
-        <Routes>
-          <Route
-            path={APP_ROUTES.board}
-            element={
-              <BoardView
+      <div key={stageMode} className={styles['app-view-stage']}>
+        {stageMode === 'prompt' ? (
+          <PreviewPanel
+            state={state}
+            copied={isCopied('main')}
+            saved={isCurrentPromptSaved}
+            flash={flashPreview}
+            onChangeLanguage={setLanguage}
+            onCopyPrompt={handleCopyMainPrompt}
+            onSaveHistory={handleSaveHistory}
+            onBackToBoard={handleGoBoard}
+          />
+        ) : (
+          <BoardView
+            state={state}
+            onAddCategory={handleSelectNav}
+            onSwapField={handleSelectNav}
+            onRemoveField={clearParam}
+            onOpenNav={handleSelectNav}
+            onRandomizeDirection={handleRandomizeDirection}
+            onRandomizeModel={handleRandomizeModel}
+            onClearAll={clearSelections}
+          />
+        )}
+      </div>
+
+      {viewMode === 'catalog' ? (
+        <CatalogBottomSheet selectedCount={selectedCount} onClose={handleGoBoard}>
+          <FlowWorkspace
+            centerRef={centerRef}
+            sidebar={
+              <SidebarNav
                 state={state}
-                onAddCategory={handleSelectNav}
-                onSwapField={handleSelectNav}
-                onRemoveField={clearParam}
-                onOpenNav={handleSelectNav}
                 onRandomizeDirection={handleRandomizeDirection}
                 onRandomizeModel={handleRandomizeModel}
-                onClearAll={clearSelections}
               />
             }
-          />
-          <Route
-            path={APP_ROUTES.prompt}
-            element={
-              <PreviewPanel
-                state={state}
-                copied={isCopied('main')}
-                saved={isCurrentPromptSaved}
-                flash={flashPreview}
-                onChangeLanguage={setLanguage}
-                onCopyPrompt={handleCopyMainPrompt}
-                onSaveHistory={handleSaveHistory}
-                onBackToBoard={handleGoBoard}
-              />
-            }
-          />
-          <Route
-            path="*"
-            element={
-              <FlowWorkspace
-                centerRef={centerRef}
-                sidebar={
-                  <SidebarNav
+          >
+            <Routes>
+              <Route
+                path={NAV_ROUTES.produto}
+                element={
+                  <ProductPanel
                     state={state}
-                    onRandomizeDirection={handleRandomizeDirection}
-                    onRandomizeModel={handleRandomizeModel}
+                    onToggleIncludeProduct={setIncludeProduct}
+                    onBrandChange={setBrandName}
+                    onCategoryChange={setCategory}
+                    onDescriptionChange={setProductDescription}
+                    onToggleReference={toggleReference}
+                    onToggleModelReference={setModelReference}
+                    onToggleAntiAi={setAntiAiLock}
+                    onAspectRatioChange={setOutputAspectRatio}
+                    onResetGeneral={resetGeneralSettings}
+                    onResetProduct={resetProductSettings}
                   />
                 }
-              >
-                <Routes>
+              />
+              <Route
+                path={NAV_ROUTES.presets}
+                element={
+                  <PresetsPanel
+                    activePreset={state.activePreset}
+                    onSelectPreset={handleRequestApplyPreset}
+                    onZoomPreset={(id) => setPresetModalId(id)}
+                  />
+                }
+              />
+              <Route
+                path={NAV_ROUTES.historico}
+                element={
+                  <HistoryPanel
+                    history={history}
+                    savedCount={savedEntries.length}
+                    copiedCount={copiedEntries.length}
+                    isCopied={isCopied}
+                    onOpenEntry={(entry) => setHistoryModalId(entry.id)}
+                    onLoadEntry={handleLoadHistoryEntry}
+                    onCopyEntry={(entry) => handleCopyHistoryEntry(entry, `history:${entry.id}`)}
+                    onDeleteEntry={removeEntry}
+                    onClearAll={clearHistoryAll}
+                  />
+                }
+              />
+              {SIDEBAR_PICKER_GROUPS.map((group) => {
+                const configs = group.fieldKeys
+                  .map((k) => ALL_PICKER_FIELDS.find((f) => f.key === k))
+                  .filter((f): f is NonNullable<typeof f> => Boolean(f));
+                return (
                   <Route
-                    path={NAV_ROUTES.produto}
+                    key={group.id}
+                    path={NAV_ROUTES[group.id]}
                     element={
-                      <ProductPanel
+                      <FieldPickerPanel
+                        configs={configs}
                         state={state}
-                        onToggleIncludeProduct={setIncludeProduct}
-                        onBrandChange={setBrandName}
-                        onCategoryChange={setCategory}
-                        onDescriptionChange={setProductDescription}
-                        onToggleReference={toggleReference}
-                        onToggleModelReference={setModelReference}
-                        onToggleAntiAi={setAntiAiLock}
-                        onAspectRatioChange={setOutputAspectRatio}
-                        onResetGeneral={resetGeneralSettings}
-                        onResetProduct={resetProductSettings}
+                        onSelectOption={selectOption}
+                        onClearField={clearParam}
+                        onCustomChange={setCustomValue}
+                        onZoomOption={(key, value) => setOptionModal({ key, value })}
                       />
                     }
                   />
-                  <Route
-                    path={NAV_ROUTES.presets}
-                    element={
-                      <PresetsPanel
-                        activePreset={state.activePreset}
-                        onSelectPreset={handleRequestApplyPreset}
-                        onZoomPreset={(id) => setPresetModalId(id)}
-                      />
-                    }
-                  />
-                  <Route
-                    path={NAV_ROUTES.historico}
-                    element={
-                      <HistoryPanel
-                        history={history}
-                        savedCount={savedEntries.length}
-                        copiedCount={copiedEntries.length}
-                        isCopied={isCopied}
-                        onOpenEntry={(entry) => setHistoryModalId(entry.id)}
-                        onLoadEntry={handleLoadHistoryEntry}
-                        onCopyEntry={(entry) =>
-                          handleCopyHistoryEntry(entry, `history:${entry.id}`)
-                        }
-                        onDeleteEntry={removeEntry}
-                        onClearAll={clearHistoryAll}
-                      />
-                    }
-                  />
-                  {SIDEBAR_PICKER_GROUPS.map((group) => {
-                    const configs = group.fieldKeys
-                      .map((k) => ALL_PICKER_FIELDS.find((f) => f.key === k))
-                      .filter((f): f is NonNullable<typeof f> => Boolean(f));
-                    return (
-                      <Route
-                        key={group.id}
-                        path={NAV_ROUTES[group.id]}
-                        element={
-                          <FieldPickerPanel
-                            configs={configs}
-                            state={state}
-                            onSelectOption={selectOption}
-                            onClearField={clearParam}
-                            onCustomChange={setCustomValue}
-                            onZoomOption={(key, value) => setOptionModal({ key, value })}
-                          />
-                        }
-                      />
-                    );
-                  })}
-                  {Object.entries(LEGACY_ROUTE_REDIRECTS).map(([legacyPath, targetPath]) => (
-                    <Route
-                      key={legacyPath}
-                      path={legacyPath}
-                      element={<Navigate to={targetPath} replace />}
-                    />
-                  ))}
-                  <Route path="*" element={<Navigate to={APP_ROUTES.board} replace />} />
-                </Routes>
-              </FlowWorkspace>
-            }
-          />
-        </Routes>
-      </div>
+                );
+              })}
+              {Object.entries(LEGACY_ROUTE_REDIRECTS).map(([legacyPath, targetPath]) => (
+                <Route
+                  key={legacyPath}
+                  path={legacyPath}
+                  element={<Navigate to={targetPath} replace />}
+                />
+              ))}
+              <Route path="*" element={<Navigate to={APP_ROUTES.board} replace />} />
+            </Routes>
+          </FlowWorkspace>
+        </CatalogBottomSheet>
+      ) : null}
 
       <HistoryDetailModal
         entry={activeHistoryEntry}

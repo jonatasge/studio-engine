@@ -100,7 +100,7 @@
 @media (max-width: 1023px) {
   .sidebar-nav {
     position: sticky;
-    top: 48px;
+    top: 0;
     z-index: 30;
     height: auto;
     width: 100%;

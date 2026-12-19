@@ -1,0 +1,108 @@
+.catalog-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: catalog-sheet-enter 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes catalog-sheet-enter {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.catalog-sheet__header {
+  flex-shrink: 0;
+  background: rgba(11, 11, 11, 0.94);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+
+.catalog-sheet__handle-wrap {
+  display: flex;
+  justify-content: center;
+  padding-top: 0.45rem;
+}
+
+.catalog-sheet__handle {
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.catalog-sheet__header-inner {
+  max-width: var(--container-max-width);
+  margin: 0 auto;
+  padding: 0.45rem calc(var(--workspace-col-padding) + 0.5rem) 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.catalog-sheet__title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.catalog-sheet__kicker {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--amber-lux);
+}
+
+.catalog-sheet__subtitle {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.catalog-sheet__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+@media (max-width: 1023px) {
+  .catalog-sheet__header-inner {
+    padding: 0.4rem 0.85rem 0.55rem;
+  }
+
+  .catalog-sheet__subtitle {
+    display: none;
+  }
+
+  .catalog-sheet__desktop-prefix {
+    display: none;
+  }
+
+  .catalog-sheet__body {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .catalog-sheet {
+    animation: none;
+  }
+}
