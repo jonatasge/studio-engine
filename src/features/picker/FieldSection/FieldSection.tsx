@@ -29,9 +29,17 @@ function getFieldNote(config: PickerFieldConfig, state: PromptDirectorState): st
   }
   if (
     state.modelReference &&
-    (config.key === 'modelSex' || config.key === 'modelEthnicity' || config.key === 'modelBodyType')
+    (config.key === 'modelSex' ||
+      config.key === 'modelEthnicity' ||
+      config.key === 'modelBodyType' ||
+      config.key === 'modelAge' ||
+      config.key === 'modelTattoos' ||
+      config.key === 'modelFacialHair')
   ) {
     return 'Desativado porque "Referência de Modelo / Pessoa" está ativo';
+  }
+  if (config.key === 'modelFacialHair' && state.modelSex === 'feminino') {
+    return 'Desativado para sexo Feminino';
   }
   if (
     state.angleVertical === 'vista-topo' &&
@@ -53,8 +61,11 @@ export function FieldSection({
   const customInputRef = useRef<HTMLInputElement | null>(null);
   const disabled = isPickerFieldDisabled(state, config.key);
   const selected = isFieldSelected(state, config.key);
-  const activeValue = selected ? (state[config.key] as string) : '';
-  const showCustom = selected && activeValue === 'outro';
+  const activeValues = config.isMultiSelect ? (state[config.key] as readonly string[]) : undefined;
+  const activeValue = !config.isMultiSelect && selected ? (state[config.key] as string) : '';
+  const showCustom = config.isMultiSelect
+    ? Boolean(activeValues?.includes('outro'))
+    : selected && activeValue === 'outro';
   const note = getFieldNote(config, state);
   const inputId = `custom-outro-input-${config.key}`;
 
@@ -92,6 +103,7 @@ export function FieldSection({
       <OptionGrid
         options={config.options}
         activeValue={activeValue}
+        activeValues={activeValues}
         disabled={disabled}
         onSelect={(val) => onSelectOption(config.key, val)}
         onZoom={(val) => onZoomOption(config.key, val)}
@@ -109,7 +121,11 @@ export function FieldSection({
             ref={customInputRef}
             className={styles['field-section__custom-input']}
             data-testid="custom-outro-input"
-            placeholder="Descreva sua opção personalizada (ou deixe vazio para a IA propor opções)..."
+            placeholder={
+              config.key === 'modelTattoos'
+                ? 'Ex: dragão fineline no antebraço esquerdo e escrita discreta na costela...'
+                : 'Descreva sua opção personalizada (ou deixe vazio para a IA propor opções)...'
+            }
             value={state.customValues[config.key] ?? ''}
             onChange={(e) => onCustomChange(config.key, e.target.value)}
           />

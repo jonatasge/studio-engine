@@ -146,6 +146,14 @@ export const PROMPT_PT: PromptLocale = {
         'Plantação de flores a céu aberto com fileiras contínuas em plena floração, textura botânica rica, cores vivas e luz natural suave ao ar livre',
       outro: '',
     },
+    weather: {
+      'ar-limpo': 'ar limpo e seco com visibilidade cristalina',
+      'vento-forte': 'vento real visível movendo fios soltos de cabelo e tecido da roupa',
+      'chuva-fina': 'chuva fina / garoa real visível no ar e superfícies levemente umedecidas',
+      'neblina-bruma': 'neblina / bruma atmosférica suavizando a profundidade ao fundo',
+      'particulas-luz': 'partículas sutis de poeira em suspensão recortadas pelos feixes de luz',
+      outro: '',
+    },
     lighting: {
       'flash-direto':
         'Flash direto on-camera frontal de curta distância, queda brusca de luz no fundo, sombra dura colada atrás do sujeito e reflexo especular seco',
@@ -309,6 +317,60 @@ export const PROMPT_PT: PromptLocale = {
       'alto-longilineo': 'biotipo alto e longilíneo de estatura alongada estilo passarela',
       outro: '',
     },
+    modelAge: {
+      'jovem-20s': 'jovem adulto entre 20 e 25 anos',
+      'adulto-30s': 'adulto entre 30 e 35 anos',
+      'maduro-40s-50s': 'adulto maduro entre 40 e 50 anos com linhas naturais de expressão',
+      'senior-60-mais': 'sênior acima de 60 anos com traços maduros autênticos',
+      outro: '',
+    },
+    modelTattoos: {
+      'sem-tatuagens': 'pele limpa sem nenhuma tatuagem',
+      'discretas-fineline':
+        'tatuagens fineline discretas e minimalistas no pulso, antebraço ou clavícula',
+      'braco-fechado': 'tatuagens fechando o braço (sleeve) com traços reais na pele',
+      'pescoco-maos': 'tatuagens aparentes no pescoço e mãos em estilo urbano editorial',
+      outro: '',
+    },
+    modelFacialHair: {
+      'barba-feita': 'rosto liso recém-barbeado',
+      'barba-por-fazer': 'barba curta por fazer (stubble natural)',
+      'barba-cheia': 'barba cheia bem aparada e natural',
+      'bigode-editorial': 'bigode editorial bem definido',
+      outro: '',
+    },
+    modelMakeup: {
+      'natural-cara-lavada': 'pele natural limpa sem maquiagem aparente',
+      'clean-girl-glow': 'pele iluminada com viço natural (glow) e sobrancelhas penteadas',
+      'delineado-grafico': 'delineado gráfico editorial bem marcado nos olhos',
+      'batom-marcante': 'batom marcante em tom vinho/vermelho fosco',
+      'smokey-eye': 'olho esfumado escuro editorial (smokey eye)',
+      'sardas-naturais': 'sardas naturais autênticas no nariz e bochechas',
+      'pele-umida-suor': 'pele úmida com brilho sutil realista de suor ou água',
+      outro: '',
+    },
+    modelAccessories: {
+      'oculos-sol': 'óculos de sol escuros editoriais',
+      'oculos-grau': 'óculos de grau de armação fina',
+      'bone-dad-hat': 'boné dad hat casual',
+      'bucket-hat': 'chapéu bucket hat',
+      'boina-beret': 'boina clássica',
+      'gorro-beanie': 'gorro beanie de malha',
+      'chapeu-palha': 'chapéu de palha / panamá',
+      'echarpe-lenco': 'echarpe / lenço de seda no pescoço',
+      'cachecol-la': 'cachecol de lã texturizado',
+      'corrente-colar': 'corrente / colar discreto no pescoço',
+      gravata: 'gravata clássica',
+      'relogio-pulso': 'relógio de pulso clássico',
+      'aneis-pulseiras': 'anéis e pulseiras minimalistas',
+      'brincos-argolas': 'brincos / argolas elegantes',
+      piercings: 'piercings faciais ou auriculares discretos em metal',
+      alargadores: 'alargadores de orelha minimalistas',
+      'luvas-couro': 'luvas de couro ajustadas',
+      'cinto-couro': 'cinto de couro estruturado',
+      'bolsa-ombro': 'bolsa / tote de ombro minimalista',
+      outro: '',
+    },
     modelHairColor: {
       preto: 'cabelo preto',
       castanho: 'cabelo castanho natural',
@@ -362,9 +424,9 @@ export const PROMPT_PT: PromptLocale = {
       'athleisure-moderno':
         'vestindo athleisure moderno confortável em malha técnica de corte limpo',
       'esportivo-tecnico':
-        'vestindo conjunto esportivo fitness (calça legging e top esportivo em malha técnica fosca)',
+        'vestindo conjunto esportivo fitness em malha técnica fosca (roupa de treino ajustada ou bermuda/regata técnica)',
       'tenis-padel':
-        'vestindo look esportivo de clube de tênis/padel (polo/top técnico e saia ou bermuda plissada/esportiva)',
+        'vestindo look esportivo de clube de tênis/padel (polo ou top técnico com bermuda ou saia esportiva)',
       'vestido-de-verao':
         'vestindo vestido midi leve de verão em tecido fluido natural (linho/algodão)',
       'vestido-curto-de-verao':
@@ -378,12 +440,12 @@ export const PROMPT_PT: PromptLocale = {
       'vestido-longo-basque-waist':
         'vestindo vestido longo estruturado com corpete de cintura basque em V e saia ampla',
       'moda-praia':
-        'vestindo moda praia / resort contemporânea (biquíni/maiô ou saída leve de linho)',
+        'vestindo moda praia contemporânea (traje de banho, bermuda de banho ou camisa/saída leve de linho)',
       biquini: 'vestindo biquíni contemporâneo minimalista com caimento natural e elegante',
       lingerie:
         'vestindo conjunto de lingerie editorial minimalista e sofisticado em renda ou tecido delicado',
       'resort-verao-tropical':
-        'vestindo look resort de verão tropical (regata leve e saia envelope/pareô de linho fluido)',
+        'vestindo look resort de verão tropical em linho ou algodão leve com caimento fluido',
       'cocktail-festa-diurna':
         'vestindo traje cocktail midi elegante para festa diurna ou fim de tarde',
       'roupa-de-gala': 'vestindo traje de gala formal / black tie com acabamento impecável',
@@ -636,6 +698,7 @@ export const PROMPT_PT: PromptLocale = {
       headerOpen:
         '[DIREÇÃO] Direção aberta — escolha criativa livre da IA para os parâmetros não especificados.',
       scenarioLine: (text) => `Cenário: ${text}.`,
+      weatherLine: (text) => `Clima & Atmosfera: ${text}.`,
       lightingLine: (text) => `Iluminação: ${text}.`,
       lensLine: (lensText, presetDirective) =>
         `Lente & Óptica: ${lensText}${presetDirective ? `; ${presetDirective}` : ''}.`,

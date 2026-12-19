@@ -2,16 +2,21 @@ import type {
   AnimalPoseId,
   AnimalSpeciesId,
   CatalogOption,
+  ModelAccessoryId,
+  ModelAgeId,
   ModelBodyTypeId,
   ModelEthnicityId,
+  ModelFacialHairId,
   ModelGazeId,
   ModelHairColorId,
   ModelHairCutId,
   ModelHairLengthId,
   ModelHandsId,
+  ModelMakeupId,
   ModelOutfitStyleId,
   ModelPoseId,
   ModelSexId,
+  ModelTattooId,
 } from '../../types/prompt';
 import { withOutroAndLivre } from './defaults';
 export const MODEL_SEX_OPTIONS: readonly CatalogOption<ModelSexId>[] = withOutroAndLivre([
@@ -109,6 +114,251 @@ export const MODEL_BODY_TYPE_OPTIONS: readonly CatalogOption<ModelBodyTypeId>[] 
     },
   ]
 );
+
+export const MODEL_AGE_OPTIONS: readonly CatalogOption<ModelAgeId>[] = withOutroAndLivre([
+  {
+    id: 'jovem-20s',
+    label: 'Jovem Adulto (20–25)',
+    shortLabel: '20–25 anos',
+    imageUrl: './options/model/age/jovem-20s.jpg',
+  },
+  {
+    id: 'adulto-30s',
+    label: 'Adulto (30–35)',
+    shortLabel: '30–35 anos',
+    imageUrl: './options/model/age/adulto-30s.jpg',
+  },
+  {
+    id: 'maduro-40s-50s',
+    label: 'Maduro (40–50)',
+    shortLabel: '40–50 anos',
+    imageUrl: './options/model/age/maduro-40s-50s.jpg',
+  },
+  {
+    id: 'senior-60-mais',
+    label: 'Sênior (60+)',
+    shortLabel: '60+ anos',
+    imageUrl: './options/model/age/senior-60-mais.jpg',
+  },
+]);
+
+export const MODEL_TATTOO_OPTIONS: readonly CatalogOption<ModelTattooId>[] = withOutroAndLivre([
+  {
+    id: 'sem-tatuagens',
+    label: 'Sem Tatuagens (Pele Limpa)',
+    shortLabel: 'Sem tatuagens',
+    imageUrl: './options/model/tattoos/sem-tatuagens.jpg',
+  },
+  {
+    id: 'discretas-fineline',
+    label: 'Discretas / Fineline',
+    shortLabel: 'Fineline',
+    imageUrl: './options/model/tattoos/discretas-fineline.jpg',
+  },
+  {
+    id: 'braco-fechado',
+    label: 'Braço Fechado (Sleeve)',
+    shortLabel: 'Sleeve',
+    imageUrl: './options/model/tattoos/braco-fechado.jpg',
+  },
+  {
+    id: 'pescoco-maos',
+    label: 'Pescoço / Mãos (Urbano)',
+    shortLabel: 'Pescoço/Mãos',
+    imageUrl: './options/model/tattoos/pescoco-maos.jpg',
+  },
+]);
+
+export const MODEL_FACIAL_HAIR_OPTIONS: readonly CatalogOption<ModelFacialHairId>[] =
+  withOutroAndLivre([
+    {
+      id: 'barba-feita',
+      label: 'Rosto Liso / Barbeado',
+      shortLabel: 'Barbeado',
+      imageUrl: './options/model/facial-hair/barba-feita.jpg',
+    },
+    {
+      id: 'barba-por-fazer',
+      label: 'Barba por Fazer (Stubble)',
+      shortLabel: 'Stubble',
+      imageUrl: './options/model/facial-hair/barba-por-fazer.jpg',
+    },
+    {
+      id: 'barba-cheia',
+      label: 'Barba Cheia Aparada',
+      shortLabel: 'Barba cheia',
+      imageUrl: './options/model/facial-hair/barba-cheia.jpg',
+    },
+    {
+      id: 'bigode-editorial',
+      label: 'Bigode Editorial',
+      shortLabel: 'Bigode',
+      imageUrl: './options/model/facial-hair/bigode-editorial.jpg',
+    },
+  ]);
+
+export const MODEL_MAKEUP_OPTIONS: readonly CatalogOption<ModelMakeupId>[] = withOutroAndLivre([
+  {
+    id: 'natural-cara-lavada',
+    label: 'Natural / Cara Lavada',
+    shortLabel: 'Natural',
+    imageUrl: './options/model/makeup/natural-cara-lavada.jpg',
+  },
+  {
+    id: 'clean-girl-glow',
+    label: 'Glow / Pele Iluminada',
+    shortLabel: 'Glow',
+    imageUrl: './options/model/makeup/clean-girl-glow.jpg',
+  },
+  {
+    id: 'delineado-grafico',
+    label: 'Delineado Gráfico',
+    shortLabel: 'Delineado',
+    imageUrl: './options/model/makeup/delineado-grafico.jpg',
+  },
+  {
+    id: 'batom-marcante',
+    label: 'Batom Marcante (Vinho/Vermelho)',
+    shortLabel: 'Batom forte',
+    imageUrl: './options/model/makeup/batom-marcante.jpg',
+  },
+  {
+    id: 'smokey-eye',
+    label: 'Smokey Eye Noturno',
+    shortLabel: 'Smokey eye',
+    imageUrl: './options/model/makeup/smokey-eye.jpg',
+  },
+  {
+    id: 'sardas-naturais',
+    label: 'Sardas Naturais',
+    shortLabel: 'Sardas',
+    imageUrl: './options/model/makeup/sardas-naturais.jpg',
+  },
+  {
+    id: 'pele-umida-suor',
+    label: 'Pele Úmida / Pós-treino',
+    shortLabel: 'Pele úmida',
+    imageUrl: './options/model/makeup/pele-umida-suor.jpg',
+  },
+]);
+
+export const MODEL_ACCESSORY_OPTIONS: readonly CatalogOption<ModelAccessoryId>[] =
+  withOutroAndLivre([
+    {
+      id: 'oculos-sol',
+      label: 'Óculos de Sol',
+      shortLabel: 'Óculos sol',
+      imageUrl: './options/model/accessories/oculos-sol.jpg',
+    },
+    {
+      id: 'oculos-grau',
+      label: 'Óculos de Grau',
+      shortLabel: 'Óculos grau',
+      imageUrl: './options/model/accessories/oculos-grau.jpg',
+    },
+    {
+      id: 'bone-dad-hat',
+      label: 'Boné (Dad Hat)',
+      shortLabel: 'Boné',
+      imageUrl: './options/model/accessories/bone-dad-hat.jpg',
+    },
+    {
+      id: 'bucket-hat',
+      label: 'Bucket Hat',
+      shortLabel: 'Bucket Hat',
+      imageUrl: './options/model/accessories/bucket-hat.jpg',
+    },
+    {
+      id: 'boina-beret',
+      label: 'Boina',
+      shortLabel: 'Boina',
+      imageUrl: './options/model/accessories/boina-beret.jpg',
+    },
+    {
+      id: 'gorro-beanie',
+      label: 'Gorro (Beanie)',
+      shortLabel: 'Gorro',
+      imageUrl: './options/model/accessories/gorro-beanie.jpg',
+    },
+    {
+      id: 'chapeu-palha',
+      label: 'Chapéu de Palha / Panamá',
+      shortLabel: 'Chapéu palha',
+      imageUrl: './options/model/accessories/chapeu-palha.jpg',
+    },
+    {
+      id: 'echarpe-lenco',
+      label: 'Echarpe / Lenço de Seda',
+      shortLabel: 'Echarpe',
+      imageUrl: './options/model/accessories/echarpe-lenco.jpg',
+    },
+    {
+      id: 'cachecol-la',
+      label: 'Cachecol de Lã',
+      shortLabel: 'Cachecol',
+      imageUrl: './options/model/accessories/cachecol-la.jpg',
+    },
+    {
+      id: 'corrente-colar',
+      label: 'Corrente / Colar',
+      shortLabel: 'Colar',
+      imageUrl: './options/model/accessories/corrente-colar.jpg',
+    },
+    {
+      id: 'gravata',
+      label: 'Gravata',
+      shortLabel: 'Gravata',
+      imageUrl: './options/model/accessories/gravata.jpg',
+    },
+    {
+      id: 'relogio-pulso',
+      label: 'Relógio de Pulso',
+      shortLabel: 'Relógio',
+      imageUrl: './options/model/accessories/relogio-pulso.jpg',
+    },
+    {
+      id: 'aneis-pulseiras',
+      label: 'Anéis e Pulseiras',
+      shortLabel: 'Anéis/Pulseiras',
+      imageUrl: './options/model/accessories/aneis-pulseiras.jpg',
+    },
+    {
+      id: 'brincos-argolas',
+      label: 'Brincos / Argolas',
+      shortLabel: 'Brincos',
+      imageUrl: './options/model/accessories/brincos-argolas.jpg',
+    },
+    {
+      id: 'piercings',
+      label: 'Piercings',
+      shortLabel: 'Piercings',
+      imageUrl: './options/model/accessories/piercings.jpg',
+    },
+    {
+      id: 'alargadores',
+      label: 'Alargadores',
+      shortLabel: 'Alargadores',
+      imageUrl: './options/model/accessories/alargadores.jpg',
+    },
+    {
+      id: 'luvas-couro',
+      label: 'Luvas de Couro',
+      shortLabel: 'Luvas',
+      imageUrl: './options/model/accessories/luvas-couro.jpg',
+    },
+    {
+      id: 'cinto-couro',
+      label: 'Cinto de Couro',
+      shortLabel: 'Cinto',
+      imageUrl: './options/model/accessories/cinto-couro.jpg',
+    },
+    {
+      id: 'bolsa-ombro',
+      label: 'Bolsa / Tote',
+      shortLabel: 'Bolsa',
+      imageUrl: './options/model/accessories/bolsa-ombro.jpg',
+    },
+  ]);
 export const MODEL_HAIR_COLOR_OPTIONS: readonly CatalogOption<ModelHairColorId>[] =
   withOutroAndLivre([
     {

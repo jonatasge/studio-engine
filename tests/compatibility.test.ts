@@ -142,6 +142,21 @@ describe('compatibility matrix & fuzzing', () => {
     });
     expect(closedEyesConflict.conflictingFields.has('modelGaze')).toBe(true);
     expect(closedEyesConflict.conflictingFields.has('attitude')).toBe(true);
+
+    const weatherAndAccessoryConflict = detectCombinationConflicts({
+      ...DEFAULT_STATE,
+      includeProduct: true,
+      category: 'relogios-joias',
+      mode: 'com-modelo',
+      scenario: 'interior-carro',
+      weather: 'chuva-fina',
+      modelSex: 'feminino',
+      modelFacialHair: 'barba-cheia',
+      modelAccessories: ['relogio-pulso'],
+    });
+    expect(weatherAndAccessoryConflict.conflictingFields.has('weather')).toBe(true);
+    expect(weatherAndAccessoryConflict.conflictingFields.has('modelFacialHair')).toBe(true);
+    expect(weatherAndAccessoryConflict.conflictingFields.has('modelAccessories')).toBe(true);
   });
 
   it('supports animal-only model mode without human skin/hands/clothing artifacts and enforces animal compatibility', () => {

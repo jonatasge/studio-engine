@@ -47,6 +47,9 @@ export type ScenarioId =
   | 'campo-flores'
   | 'outro';
 
+export type WeatherId =
+  'ar-limpo' | 'vento-forte' | 'chuva-fina' | 'neblina-bruma' | 'particulas-luz' | 'outro';
+
 export type LightingId =
   | 'flash-direto'
   | 'sol-brutal'
@@ -142,6 +145,48 @@ export type ModelBodyTypeId =
   | 'medio-natural'
   | 'plus-size-gordo'
   | 'alto-longilineo'
+  | 'outro';
+
+export type ModelAgeId =
+  'livre' | 'jovem-20s' | 'adulto-30s' | 'maduro-40s-50s' | 'senior-60-mais' | 'outro';
+
+export type ModelTattooId =
+  'livre' | 'sem-tatuagens' | 'discretas-fineline' | 'braco-fechado' | 'pescoco-maos' | 'outro';
+
+export type ModelFacialHairId =
+  'livre' | 'barba-feita' | 'barba-por-fazer' | 'barba-cheia' | 'bigode-editorial' | 'outro';
+
+export type ModelMakeupId =
+  | 'livre'
+  | 'natural-cara-lavada'
+  | 'clean-girl-glow'
+  | 'delineado-grafico'
+  | 'batom-marcante'
+  | 'smokey-eye'
+  | 'sardas-naturais'
+  | 'pele-umida-suor'
+  | 'outro';
+
+export type ModelAccessoryId =
+  | 'oculos-sol'
+  | 'oculos-grau'
+  | 'bone-dad-hat'
+  | 'bucket-hat'
+  | 'boina-beret'
+  | 'gorro-beanie'
+  | 'chapeu-palha'
+  | 'echarpe-lenco'
+  | 'cachecol-la'
+  | 'corrente-colar'
+  | 'gravata'
+  | 'relogio-pulso'
+  | 'aneis-pulseiras'
+  | 'brincos-argolas'
+  | 'piercings'
+  | 'alargadores'
+  | 'luvas-couro'
+  | 'cinto-couro'
+  | 'bolsa-ombro'
   | 'outro';
 
 export type ModelHairColorId =
@@ -265,6 +310,7 @@ export type CustomFieldKey =
   | 'format'
   | 'mode'
   | 'scenario'
+  | 'weather'
   | 'lighting'
   | 'lens'
   | 'cameraEffect'
@@ -277,6 +323,11 @@ export type CustomFieldKey =
   | 'modelSex'
   | 'modelEthnicity'
   | 'modelBodyType'
+  | 'modelAge'
+  | 'modelTattoos'
+  | 'modelFacialHair'
+  | 'modelMakeup'
+  | 'modelAccessories'
   | 'modelHairColor'
   | 'modelHairCut'
   | 'modelHairLength'
@@ -344,6 +395,7 @@ export interface PromptDirectorState {
   format: FormatId;
   mode: ShootingModeId;
   scenario: ScenarioId;
+  weather: WeatherId;
   lighting: LightingId;
   lens: LensId;
   cameraEffect: CameraEffectId;
@@ -357,6 +409,11 @@ export interface PromptDirectorState {
   modelSex: ModelSexId;
   modelEthnicity: ModelEthnicityId;
   modelBodyType: ModelBodyTypeId;
+  modelAge: ModelAgeId;
+  modelTattoos: ModelTattooId;
+  modelFacialHair: ModelFacialHairId;
+  modelMakeup: ModelMakeupId;
+  modelAccessories: ModelAccessoryId[];
   modelHairColor: ModelHairColorId;
   modelHairCut: ModelHairCutId;
   modelHairLength: ModelHairLengthId;

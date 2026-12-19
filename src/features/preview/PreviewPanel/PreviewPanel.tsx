@@ -23,7 +23,7 @@ interface PreviewPanelProps {
   onSaveHistory: () => void;
   onClearSelections: () => void;
   onJumpToParam: (key: CustomFieldKey) => void;
-  onRemoveParam: (key: CustomFieldKey) => void;
+  onRemoveParam: (key: CustomFieldKey, value?: string) => void;
 }
 
 function renderHighlightedPrompt(prompt: string) {

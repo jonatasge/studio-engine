@@ -148,6 +148,14 @@ export const PROMPT_EN: PromptLocale = {
         'Open-air flower plantation with continuous rows in full bloom, rich botanical texture, vivid natural colors, and soft outdoor daylight',
       outro: '',
     },
+    weather: {
+      'ar-limpo': 'crisp clear dry air with sharp visibility',
+      'vento-forte': 'real natural wind visibly moving loose hair strands and garment fabric',
+      'chuva-fina': 'fine natural drizzle/raindrops visible in the air and lightly damp surfaces',
+      'neblina-bruma': 'soft atmospheric mist/fog softening distant background depth',
+      'particulas-luz': 'subtle floating dust motes catching directional light beams',
+      outro: '',
+    },
     lighting: {
       'flash-direto':
         'Close-range direct on-camera bare flash, steep background falloff, tight hard drop shadow behind subject, crisp specular punch',
@@ -309,6 +317,59 @@ export const PROMPT_EN: PromptLocale = {
       'alto-longilineo': 'tall lean long-limbed runway-style frame',
       outro: '',
     },
+    modelAge: {
+      'jovem-20s': 'young adult in early-to-mid 20s',
+      'adulto-30s': 'adult in early-to-mid 30s',
+      'maduro-40s-50s': 'mature adult in 40s–50s with natural character lines',
+      'senior-60-mais': 'distinguished senior in 60s+ with authentic mature features',
+      outro: '',
+    },
+    modelTattoos: {
+      'sem-tatuagens': 'clean unblemished skin with zero tattoos',
+      'discretas-fineline': 'subtle minimalist fine-line tattoos on wrist, forearm, or collarbone',
+      'braco-fechado': 'detailed full-sleeve arm tattoos with realistic ink texture on skin',
+      'pescoco-maos': 'visible editorial neck and hand tattoos in urban styling',
+      outro: '',
+    },
+    modelFacialHair: {
+      'barba-feita': 'clean-shaven smooth face',
+      'barba-por-fazer': 'short natural designer stubble',
+      'barba-cheia': 'well-groomed natural full beard',
+      'bigode-editorial': 'distinct well-shaped editorial mustache',
+      outro: '',
+    },
+    modelMakeup: {
+      'natural-cara-lavada': 'bare fresh skin with zero visible makeup',
+      'clean-girl-glow': 'dewy luminous clean-girl skin glow with brushed brows',
+      'delineado-grafico': 'sharp editorial graphic black eyeliner',
+      'batom-marcante': 'bold matte crimson/burgundy lip',
+      'smokey-eye': 'smudged dark editorial smokey eye makeup',
+      'sardas-naturais': 'authentic natural freckles across nose and cheeks',
+      'pele-umida-suor': 'glistening damp skin with subtle realistic sweat sheen',
+      outro: '',
+    },
+    modelAccessories: {
+      'oculos-sol': 'dark editorial sunglasses',
+      'oculos-grau': 'thin-rimmed eyeglasses',
+      'bone-dad-hat': 'casual dad hat cap',
+      'bucket-hat': 'bucket hat',
+      'boina-beret': 'classic beret',
+      'gorro-beanie': 'knit beanie',
+      'chapeu-palha': 'straw / Panama hat',
+      'echarpe-lenco': 'silk neck scarf',
+      'cachecol-la': 'textured wool scarf',
+      'corrente-colar': 'subtle chain / necklace',
+      gravata: 'classic necktie',
+      'relogio-pulso': 'classic wristwatch',
+      'aneis-pulseiras': 'minimalist rings and bracelets',
+      'brincos-argolas': 'refined earrings / hoops',
+      piercings: 'subtle metallic facial or ear piercings',
+      alargadores: 'minimalist ear gauges / plugs',
+      'luvas-couro': 'fitted leather gloves',
+      'cinto-couro': 'structured leather belt',
+      'bolsa-ombro': 'minimalist shoulder bag / tote',
+      outro: '',
+    },
     modelHairColor: {
       preto: 'black hair',
       castanho: 'natural brown hair',
@@ -361,7 +422,8 @@ export const PROMPT_EN: PromptLocale = {
       'sport-chic':
         'wearing elevated sport-chic styling blending athletic pieces with light tailoring',
       'athleisure-moderno': 'wearing modern athleisure in clean-cut performance knitwear',
-      'esportivo-tecnico': 'wearing matte technical fitness set (leggings and sports top)',
+      'esportivo-tecnico':
+        'wearing matte technical athletic fitness wear (fitted training set or technical shorts and top)',
       'tenis-padel':
         'wearing tennis/padel club sporty attire (technical polo/top and pleated skirt or athletic shorts)',
       'vestido-de-verao':
@@ -377,12 +439,12 @@ export const PROMPT_EN: PromptLocale = {
       'vestido-longo-basque-waist':
         'wearing a floor-length gown with structured V-shaped basque waist bodice and full skirt',
       'moda-praia':
-        'wearing contemporary beachwear / resort styling (swimwear or light linen cover-up)',
+        'wearing contemporary beachwear (swimwear, swim shorts, or light linen resort layer)',
       biquini: 'wearing a contemporary minimalist bikini with clean natural fit',
       lingerie:
         'wearing an editorial minimalist sophisticated lingerie set in delicate lace or fine fabric',
       'resort-verao-tropical':
-        'wearing tropical summer resort attire (lightweight tank top and flowing linen wrap skirt)',
+        'wearing tropical summer resort attire in lightweight breathable linen or cotton with relaxed drape',
       'cocktail-festa-diurna': 'wearing refined midi cocktail attire for daytime or sunset event',
       'roupa-de-gala': 'wearing formal evening gala / black-tie attire with impeccable tailoring',
       outro: '',
@@ -627,6 +689,7 @@ export const PROMPT_EN: PromptLocale = {
       headerWithParts: (parts) => `[DIRECTION] ${parts}.`,
       headerOpen: '[DIRECTION] Open creative direction — AI freely chooses unspecified parameters.',
       scenarioLine: (text) => `Set: ${text}.`,
+      weatherLine: (text) => `Weather & Atmosphere: ${text}.`,
       lightingLine: (text) => `Lighting: ${text}.`,
       lensLine: (lensText, presetDirective) =>
         `Lens & Optics: ${lensText}${presetDirective ? `; ${presetDirective}` : ''}.`,

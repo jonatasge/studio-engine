@@ -10,7 +10,9 @@ import {
   isModelGazeAllowed,
   isModelHandsAllowed,
   isModelPoseAllowed,
+  isModelFacialHairAllowed,
   isOutfitStyleAllowed,
+  isWeatherAllowed,
 } from './compatibility';
 import {
   ANGLE_HORIZONTAL_OPTIONS,
@@ -25,17 +27,22 @@ import {
   FRAMING_OPTIONS,
   LENS_OPTIONS,
   LIGHTING_OPTIONS,
+  MODEL_AGE_OPTIONS,
   MODEL_BODY_TYPE_OPTIONS,
   MODEL_ETHNICITY_OPTIONS,
+  MODEL_FACIAL_HAIR_OPTIONS,
   MODEL_GAZE_OPTIONS,
   MODEL_HAIR_COLOR_OPTIONS,
   MODEL_HAIR_CUT_OPTIONS,
   MODEL_HAIR_LENGTH_OPTIONS,
   MODEL_HANDS_OPTIONS,
+  MODEL_MAKEUP_OPTIONS,
   MODEL_OUTFIT_STYLE_OPTIONS,
   MODEL_POSE_OPTIONS,
   MODEL_SEX_OPTIONS,
+  MODEL_TATTOO_OPTIONS,
   SCENARIO_OPTIONS,
+  WEATHER_OPTIONS,
   detectMatchingPreset,
 } from './catalog';
 import type {
@@ -53,19 +60,24 @@ import type {
   FramingCompositionId,
   LensId,
   LightingId,
+  ModelAgeId,
   ModelBodyTypeId,
   ModelEthnicityId,
+  ModelFacialHairId,
   ModelGazeId,
   ModelHairColorId,
   ModelHairCutId,
   ModelHairLengthId,
   ModelHandsId,
+  ModelMakeupId,
   ModelOutfitStyleId,
   ModelPoseId,
   ModelSexId,
+  ModelTattooId,
   PromptDirectorState,
   ScenarioId,
   ShootingModeId,
+  WeatherId,
 } from '../types/prompt';
 import { MODE_OPTIONS } from './catalog';
 
@@ -130,6 +142,11 @@ export function randomizeBoldDirection(
   const nextFormat: FormatId = pickFromIds(allowedFormats, current.format, rng);
 
   const nextScenario: ScenarioId = pickDifferent(SCENARIO_OPTIONS, current.scenario, rng);
+
+  const allowedWeathers: readonly WeatherId[] = WEATHER_OPTIONS.filter(
+    (w) => isSelectableId(w.id) && isWeatherAllowed(w.id, nextScenario)
+  ).map((w) => w.id);
+  const nextWeather: WeatherId = pickFromIds(allowedWeathers, current.weather, rng);
 
   const allowedLightings: readonly LightingId[] = LIGHTING_OPTIONS.filter(
     (l) => isSelectableId(l.id) && isLightingAllowed(l.id, nextScenario)
@@ -309,6 +326,7 @@ export function randomizeBoldDirection(
     'format',
     'mode',
     'scenario',
+    'weather',
     'lighting',
     'lens',
     'cameraEffect',
@@ -326,6 +344,7 @@ export function randomizeBoldDirection(
     mode: nextMode,
     format: nextFormat,
     scenario: nextScenario,
+    weather: nextWeather,
     lighting: nextLighting,
     lens: nextLens,
     cameraEffect: nextCameraEffect,
@@ -423,6 +442,21 @@ export function randomizeModelAppearance(
   const modelBodyType: ModelBodyTypeId = current.modelReference
     ? current.modelBodyType
     : pickDifferent(MODEL_BODY_TYPE_OPTIONS, current.modelBodyType, rng);
+  const modelAge: ModelAgeId = current.modelReference
+    ? current.modelAge
+    : pickDifferent(MODEL_AGE_OPTIONS, current.modelAge, rng);
+  const modelTattoos: ModelTattooId = current.modelReference
+    ? current.modelTattoos
+    : pickDifferent(MODEL_TATTOO_OPTIONS, current.modelTattoos, rng);
+  const allowedFacialHairs: readonly ModelFacialHairId[] = MODEL_FACIAL_HAIR_OPTIONS.filter(
+    (fh) => isSelectableId(fh.id) && isModelFacialHairAllowed(fh.id, modelSex)
+  ).map((fh) => fh.id);
+  const modelFacialHair: ModelFacialHairId = current.modelReference
+    ? current.modelFacialHair
+    : allowedFacialHairs.length > 0
+      ? pickFromIds(allowedFacialHairs, current.modelFacialHair, rng)
+      : 'outro';
+  const modelMakeup: ModelMakeupId = pickDifferent(MODEL_MAKEUP_OPTIONS, current.modelMakeup, rng);
   const modelHairColor: ModelHairColorId = pickDifferent(
     MODEL_HAIR_COLOR_OPTIONS,
     current.modelHairColor,
@@ -475,7 +509,17 @@ export function randomizeModelAppearance(
   const modelHands: ModelHandsId = pickFromIds(allowedHands, current.modelHands, rng);
 
   const cleared = clearRolledCustomFields(current, [
-    ...(current.modelReference ? [] : (['modelSex', 'modelEthnicity', 'modelBodyType'] as const)),
+    ...(current.modelReference
+      ? []
+      : ([
+          'modelSex',
+          'modelEthnicity',
+          'modelBodyType',
+          'modelAge',
+          'modelTattoos',
+          'modelFacialHair',
+        ] as const)),
+    'modelMakeup',
     'modelHairColor',
     'modelHairCut',
     'modelHairLength',
@@ -497,6 +541,10 @@ export function randomizeModelAppearance(
     modelSex,
     modelEthnicity,
     modelBodyType,
+    modelAge,
+    modelTattoos,
+    modelFacialHair,
+    modelMakeup,
     modelHairColor,
     modelHairCut,
     modelHairLength,

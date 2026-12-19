@@ -13,7 +13,7 @@ interface SelectedParamsBarProps {
   variant?: 'dock' | 'embedded';
   testId?: string;
   onJumpToParam: (key: CustomFieldKey) => void;
-  onRemoveParam: (key: CustomFieldKey) => void;
+  onRemoveParam: (key: CustomFieldKey, value?: string) => void;
   onClearAll: () => void;
 }
 
@@ -53,16 +53,42 @@ export function SelectedParamsBar({
           </div>
         ) : (
           <div className={styles['selected-params-bar__strip']} data-testid={testId}>
-            {selectedFields.map((f) => {
+            {selectedFields.flatMap((f) => {
+              const isConflict = conflictingFields.has(f.key);
+
+              if (f.isMultiSelect) {
+                const vals = state[f.key] as readonly string[];
+                return vals.map((val) => {
+                  const opt = f.options.find((o) => o.id === val) ?? f.options[0]!;
+                  const imgUrl = opt.imageUrl ?? OPTION_PLACEHOLDER_IMAGE;
+                  const customText = (state.customValues[f.key] ?? '').trim();
+                  const label =
+                    val === 'outro'
+                      ? customText || `${f.label}: Outro`
+                      : (opt.shortLabel ?? opt.label);
+                  return (
+                    <MiniOptionCard
+                      key={`${f.key}:${val}`}
+                      label={label}
+                      title={`${f.label}: ${label}`}
+                      imageUrl={imgUrl}
+                      removeLabel={`Remover ${label}`}
+                      isConflict={isConflict}
+                      onSelect={() => onJumpToParam(f.key)}
+                      onRemove={() => onRemoveParam(f.key, val)}
+                    />
+                  );
+                });
+              }
+
               const val = state[f.key] as string;
               const opt = f.options.find((o) => o.id === val) ?? f.options[0]!;
               const imgUrl = opt.imageUrl ?? OPTION_PLACEHOLDER_IMAGE;
               const customText = (state.customValues[f.key] ?? '').trim();
               const label =
                 val === 'outro' ? customText || `${f.label}: Outro` : (opt.shortLabel ?? opt.label);
-              const isConflict = conflictingFields.has(f.key);
 
-              return (
+              return [
                 <MiniOptionCard
                   key={f.key}
                   label={label}
@@ -72,8 +98,8 @@ export function SelectedParamsBar({
                   isConflict={isConflict}
                   onSelect={() => onJumpToParam(f.key)}
                   onRemove={() => onRemoveParam(f.key)}
-                />
-              );
+                />,
+              ];
             })}
             <button
               type="button"

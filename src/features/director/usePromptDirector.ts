@@ -28,8 +28,16 @@ export function isPickerFieldDisabled(state: PromptDirectorState, key: CustomFie
   }
   if (
     state.modelReference &&
-    (key === 'modelSex' || key === 'modelEthnicity' || key === 'modelBodyType')
+    (key === 'modelSex' ||
+      key === 'modelEthnicity' ||
+      key === 'modelBodyType' ||
+      key === 'modelAge' ||
+      key === 'modelTattoos' ||
+      key === 'modelFacialHair')
   ) {
+    return true;
+  }
+  if (key === 'modelFacialHair' && state.modelSex === 'feminino') {
     return true;
   }
   if (state.angleVertical === 'vista-topo' && (key === 'angleHorizontal' || key === 'angleRoll')) {
@@ -41,6 +49,9 @@ export function isPickerFieldDisabled(state: PromptDirectorState, key: CustomFie
 export function isFieldSelected(state: PromptDirectorState, key: CustomFieldKey): boolean {
   if (isPickerFieldDisabled(state, key)) {
     return false;
+  }
+  if (key === 'modelAccessories') {
+    return state.modelAccessories.length > 0 || state.explicitOutros.includes(key);
   }
   const val = state[key] as string;
   if (val !== 'outro' && val !== 'livre') return true;
@@ -264,8 +275,23 @@ export function usePromptDirector() {
     }));
   }, []);
 
-  const clearParam = useCallback((key: CustomFieldKey) => {
+  const clearParam = useCallback((key: CustomFieldKey, value?: string) => {
     setState((prev) => {
+      if (key === 'modelAccessories') {
+        const nextAcc = value ? prev.modelAccessories.filter((id) => id !== value) : [];
+        const nextCustom = { ...prev.customValues };
+        if (!nextAcc.includes('outro')) {
+          delete nextCustom[key];
+        }
+        return {
+          ...prev,
+          modelAccessories: nextAcc,
+          customValues: nextCustom,
+          explicitOutros: nextAcc.includes('outro')
+            ? prev.explicitOutros
+            : prev.explicitOutros.filter((k) => k !== key),
+        };
+      }
       const nextCustom = { ...prev.customValues };
       delete nextCustom[key];
       const next: PromptDirectorState = {
@@ -284,6 +310,28 @@ export function usePromptDirector() {
   const selectOption = useCallback(
     (key: CustomFieldKey, value: string) => {
       if (isPickerFieldDisabled(state, key)) return;
+
+      if (key === 'modelAccessories') {
+        const accId = value as PromptDirectorState['modelAccessories'][number];
+        const exists = state.modelAccessories.includes(accId);
+        const nextAcc = exists
+          ? state.modelAccessories.filter((id) => id !== accId)
+          : [...state.modelAccessories, accId];
+        const nextCustom = { ...state.customValues };
+        const nextExplicit: CustomFieldKey[] = state.explicitOutros.filter((k) => k !== key);
+        if (!nextAcc.includes('outro')) {
+          delete nextCustom[key];
+        } else if (!(nextCustom[key] ?? '').trim()) {
+          nextExplicit.push(key);
+        }
+        setState({
+          ...state,
+          modelAccessories: nextAcc,
+          customValues: nextCustom,
+          explicitOutros: nextExplicit,
+        });
+        return;
+      }
 
       const current = state[key] as string;
       const selected = isFieldSelected(state, key);
@@ -415,6 +463,8 @@ export function usePromptDirector() {
       category: prev.category,
       productDescription: prev.productDescription,
       references: [...prev.references],
+      modelReference: prev.modelReference,
+      modelAccessories: [...DEFAULT_STATE.modelAccessories],
       antiAiLock: prev.antiAiLock,
       outputAspectRatio: prev.outputAspectRatio,
       language: prev.language,

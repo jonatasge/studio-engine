@@ -12,20 +12,26 @@ import {
   LIGHTING_OPTIONS,
   MODE_OPTIONS,
   SCENARIO_OPTIONS,
+  WEATHER_OPTIONS,
 } from './direction-options';
 import {
   ANIMAL_POSE_OPTIONS,
   ANIMAL_SPECIES_OPTIONS,
+  MODEL_ACCESSORY_OPTIONS,
+  MODEL_AGE_OPTIONS,
   MODEL_BODY_TYPE_OPTIONS,
   MODEL_ETHNICITY_OPTIONS,
+  MODEL_FACIAL_HAIR_OPTIONS,
   MODEL_GAZE_OPTIONS,
   MODEL_HAIR_COLOR_OPTIONS,
   MODEL_HAIR_CUT_OPTIONS,
   MODEL_HAIR_LENGTH_OPTIONS,
   MODEL_HANDS_OPTIONS,
+  MODEL_MAKEUP_OPTIONS,
   MODEL_OUTFIT_STYLE_OPTIONS,
   MODEL_POSE_OPTIONS,
   MODEL_SEX_OPTIONS,
+  MODEL_TATTOO_OPTIONS,
 } from './model-options';
 
 export type GroupedNavKey = 'angle' | 'modelProfile' | 'modelHair' | 'modelExpressions';
@@ -44,12 +50,14 @@ export interface PickerFieldConfig {
   label: string;
   section: 'direction' | 'model' | 'animal';
   options: readonly CatalogOption<string>[];
+  isMultiSelect?: boolean;
 }
 
 export const PICKER_FIELDS: readonly PickerFieldConfig[] = [
   { key: 'format', label: 'Formato', section: 'direction', options: FORMAT_OPTIONS },
   { key: 'mode', label: 'Modo', section: 'direction', options: MODE_OPTIONS },
   { key: 'scenario', label: 'Cenário', section: 'direction', options: SCENARIO_OPTIONS },
+  { key: 'weather', label: 'Clima & Atmosfera', section: 'direction', options: WEATHER_OPTIONS },
   { key: 'lighting', label: 'Iluminação', section: 'direction', options: LIGHTING_OPTIONS },
   { key: 'lens', label: 'Lente', section: 'direction', options: LENS_OPTIONS },
   {
@@ -99,6 +107,37 @@ export const PICKER_FIELDS: readonly PickerFieldConfig[] = [
     options: MODEL_BODY_TYPE_OPTIONS,
   },
   {
+    key: 'modelAge',
+    label: 'Modelo — Faixa Etária',
+    section: 'model',
+    options: MODEL_AGE_OPTIONS,
+  },
+  {
+    key: 'modelTattoos',
+    label: 'Modelo — Tatuagens',
+    section: 'model',
+    options: MODEL_TATTOO_OPTIONS,
+  },
+  {
+    key: 'modelFacialHair',
+    label: 'Modelo — Barba / Pelos Faciais',
+    section: 'model',
+    options: MODEL_FACIAL_HAIR_OPTIONS,
+  },
+  {
+    key: 'modelMakeup',
+    label: 'Maquiagem & Pele',
+    section: 'model',
+    options: MODEL_MAKEUP_OPTIONS,
+  },
+  {
+    key: 'modelAccessories',
+    label: 'Acessórios',
+    section: 'model',
+    options: MODEL_ACCESSORY_OPTIONS,
+    isMultiSelect: true,
+  },
+  {
     key: 'modelHairColor',
     label: 'Cabelo — Cor',
     section: 'model',
@@ -144,6 +183,12 @@ export const ALL_PICKER_FIELDS: readonly PickerFieldConfig[] = [
 export const SIDEBAR_PICKER_GROUPS: readonly PickerNavGroup[] = [
   { id: 'format', label: 'Formato', section: 'direction', fieldKeys: ['format', 'mode'] },
   { id: 'scenario', label: 'Cenário', section: 'direction', fieldKeys: ['scenario'] },
+  {
+    id: 'weather',
+    label: 'Clima & Atmosfera',
+    section: 'direction',
+    fieldKeys: ['weather'],
+  },
   { id: 'lighting', label: 'Iluminação', section: 'direction', fieldKeys: ['lighting'] },
   { id: 'lens', label: 'Lente', section: 'direction', fieldKeys: ['lens'] },
   {
@@ -164,7 +209,14 @@ export const SIDEBAR_PICKER_GROUPS: readonly PickerNavGroup[] = [
     id: 'modelProfile',
     label: 'Perfil do Modelo',
     section: 'model',
-    fieldKeys: ['modelSex', 'modelEthnicity', 'modelBodyType'],
+    fieldKeys: [
+      'modelSex',
+      'modelEthnicity',
+      'modelBodyType',
+      'modelAge',
+      'modelTattoos',
+      'modelFacialHair',
+    ],
   },
   {
     id: 'modelHair',
@@ -173,10 +225,22 @@ export const SIDEBAR_PICKER_GROUPS: readonly PickerNavGroup[] = [
     fieldKeys: ['modelHairColor', 'modelHairCut', 'modelHairLength'],
   },
   {
+    id: 'modelMakeup',
+    label: 'Maquiagem & Pele',
+    section: 'model',
+    fieldKeys: ['modelMakeup'],
+  },
+  {
     id: 'modelOutfitStyle',
     label: 'Estilo da Roupa',
     section: 'model',
     fieldKeys: ['modelOutfitStyle'],
+  },
+  {
+    id: 'modelAccessories',
+    label: 'Acessórios',
+    section: 'model',
+    fieldKeys: ['modelAccessories'],
   },
   { id: 'modelPose', label: 'Postura Corporal', section: 'model', fieldKeys: ['modelPose'] },
   { id: 'modelHands', label: 'Gestos & Mãos', section: 'model', fieldKeys: ['modelHands'] },

@@ -12,6 +12,7 @@ import type {
   LightingId,
   ScenarioId,
   ShootingModeId,
+  WeatherId,
 } from '../../types/prompt';
 import { withOutroAndLivre } from './defaults';
 export const FORMAT_OPTIONS: readonly CatalogOption<FormatId>[] = withOutroAndLivre([
@@ -182,6 +183,39 @@ export const SCENARIO_OPTIONS: readonly CatalogOption<ScenarioId>[] = withOutroA
     label: 'Campo de Flores',
     shortLabel: 'Campo Flores',
     imageUrl: './options/scenario/campo-flores.jpg',
+  },
+]);
+
+export const WEATHER_OPTIONS: readonly CatalogOption<WeatherId>[] = withOutroAndLivre([
+  {
+    id: 'ar-limpo',
+    label: 'Ar Limpo / Seco',
+    shortLabel: 'Ar limpo',
+    imageUrl: './options/weather/ar-limpo.jpg',
+  },
+  {
+    id: 'vento-forte',
+    label: 'Vento Real',
+    shortLabel: 'Vento',
+    imageUrl: './options/weather/vento-forte.jpg',
+  },
+  {
+    id: 'chuva-fina',
+    label: 'Chuva Fina / Garoa',
+    shortLabel: 'Chuva fina',
+    imageUrl: './options/weather/chuva-fina.jpg',
+  },
+  {
+    id: 'neblina-bruma',
+    label: 'Neblina / Bruma Atmosférica',
+    shortLabel: 'Neblina',
+    imageUrl: './options/weather/neblina-bruma.jpg',
+  },
+  {
+    id: 'particulas-luz',
+    label: 'Partículas / Poeira na Luz',
+    shortLabel: 'Partículas',
+    imageUrl: './options/weather/particulas-luz.jpg',
   },
 ]);
 export const LIGHTING_OPTIONS: readonly CatalogOption<LightingId>[] = withOutroAndLivre([

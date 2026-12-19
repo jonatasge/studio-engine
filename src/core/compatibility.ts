@@ -9,6 +9,8 @@ import type {
   FramingCompositionId,
   LensId,
   LightingId,
+  ModelAccessoryId,
+  ModelFacialHairId,
   ModelGazeId,
   ModelHairCutId,
   ModelHairLengthId,
@@ -16,9 +18,11 @@ import type {
   ModelOutfitStyleId,
   ModelPoseId,
   ModelSexId,
+  ProductCategoryId,
   PromptDirectorState,
   ScenarioId,
   ShootingModeId,
+  WeatherId,
 } from '../types/prompt';
 
 const STUDIO_MODIFIER_LIGHTINGS: ReadonlySet<LightingId> = new Set([
@@ -76,6 +80,7 @@ const SHUTTER_DRAG_DISALLOWED_LIGHTINGS: ReadonlySet<LightingId> = new Set([
 const FEMININE_ONLY_OUTFITS: ReadonlySet<ModelOutfitStyleId> = new Set([
   'biquini',
   'lingerie',
+  'cocktail-festa-diurna',
   'vestido-de-verao',
   'vestido-curto-de-verao',
   'vestido-curto-backless-fit-flare',
@@ -117,6 +122,28 @@ const NO_POCKET_OUTFITS: ReadonlySet<ModelOutfitStyleId> = new Set([
   'vestido-longo-basque-waist',
 ]);
 
+const INDOOR_SCENARIOS: ReadonlySet<ScenarioId> = new Set([
+  'interior-carro',
+  'elevador-inox',
+  'estudio-cru',
+  'apartamento-classico',
+  'hotel-lobby-marmore',
+  'galpao-industrial',
+]);
+
+const OUTDOOR_WEATHER_EFFECTS: ReadonlySet<WeatherId> = new Set([
+  'vento-forte',
+  'chuva-fina',
+  'neblina-bruma',
+]);
+
+const JEWELRY_ACCESSORIES: ReadonlySet<ModelAccessoryId> = new Set([
+  'relogio-pulso',
+  'aneis-pulseiras',
+  'corrente-colar',
+  'brincos-argolas',
+]);
+
 const ELEVATOR_DISALLOWED_POSES: ReadonlySet<ModelPoseId> = new Set([
   'caminhando-frente',
   'caminhando-lado',
@@ -142,6 +169,33 @@ const WET_ASPHALT_DISALLOWED_POSES: ReadonlySet<ModelPoseId> = new Set([
 
 function isFreeOrCustom(value: string): boolean {
   return value === 'livre' || value === 'outro';
+}
+
+export function isWeatherAllowed(weather: WeatherId, scenario: ScenarioId): boolean {
+  if (isFreeOrCustom(weather) || isFreeOrCustom(scenario)) return true;
+  if (INDOOR_SCENARIOS.has(scenario) && OUTDOOR_WEATHER_EFFECTS.has(weather)) return false;
+  return true;
+}
+
+export function isModelFacialHairAllowed(facialHair: ModelFacialHairId, sex: ModelSexId): boolean {
+  if (isFreeOrCustom(facialHair) || isFreeOrCustom(sex)) return true;
+  if (sex === 'feminino') return false;
+  return true;
+}
+
+export function isModelAccessoryAllowed(
+  accessory: ModelAccessoryId,
+  ctx: { includeProduct: boolean; category: ProductCategoryId }
+): boolean {
+  if (isFreeOrCustom(accessory)) return true;
+  if (
+    ctx.includeProduct &&
+    ctx.category === 'relogios-joias' &&
+    JEWELRY_ACCESSORIES.has(accessory)
+  ) {
+    return false;
+  }
+  return true;
 }
 
 export function isLightingAllowed(lighting: LightingId, scenario: ScenarioId): boolean {
@@ -382,6 +436,15 @@ export function evaluateStateConflicts(state: PromptDirectorState): ConflictRepo
     for (const f of fields) conflictingFields.add(f);
   };
 
+  if (!isWeatherAllowed(state.weather, state.scenario)) {
+    addConflict(
+      'O clima selecionado (chuva/vento/neblina) conflita com cenário interno fechado.',
+      'The selected weather (rain/wind/mist) conflicts with an indoor enclosed set.',
+      'weather',
+      'scenario'
+    );
+  }
+
   if (!isLightingAllowed(state.lighting, state.scenario)) {
     addConflict(
       'A iluminação escolhida conflita com a física do cenário selecionado (ex: estúdio fechado ou sol pleno em cabine/noite).',
@@ -509,6 +572,29 @@ export function evaluateStateConflicts(state: PromptDirectorState): ConflictRepo
         'Hair length is incompatible with the selected haircut (e.g. tied bun requires medium or long hair).',
         'modelHairCut',
         'modelHairLength'
+      );
+    }
+    if (!isModelFacialHairAllowed(state.modelFacialHair, state.modelSex)) {
+      addConflict(
+        'Barba / Pelos faciais conflita com sexo Feminino.',
+        'Facial hair conflicts with Female model selection.',
+        'modelFacialHair',
+        'modelSex'
+      );
+    }
+    if (
+      state.modelAccessories.some(
+        (acc) =>
+          !isModelAccessoryAllowed(acc, {
+            includeProduct: state.includeProduct,
+            category: state.category,
+          })
+      )
+    ) {
+      addConflict(
+        'Acessório de joalheria/relógio pode competir com o produto principal em Relógios & Joias.',
+        'Jewelry/watch accessory may compete with the main product in Watches & Jewelry.',
+        'modelAccessories'
       );
     }
     if (

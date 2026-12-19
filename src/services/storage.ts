@@ -14,21 +14,27 @@ import {
   LENS_OPTIONS,
   MAX_REFERENCES,
   LIGHTING_OPTIONS,
+  MODEL_ACCESSORY_OPTIONS,
+  MODEL_AGE_OPTIONS,
   MODEL_BODY_TYPE_OPTIONS,
   MODEL_ETHNICITY_OPTIONS,
+  MODEL_FACIAL_HAIR_OPTIONS,
   MODEL_GAZE_OPTIONS,
   MODEL_HAIR_COLOR_OPTIONS,
   MODEL_HAIR_CUT_OPTIONS,
   MODEL_HAIR_LENGTH_OPTIONS,
   MODEL_HANDS_OPTIONS,
+  MODEL_MAKEUP_OPTIONS,
   MODEL_OUTFIT_STYLE_OPTIONS,
   MODEL_POSE_OPTIONS,
   MODEL_SEX_OPTIONS,
+  MODEL_TATTOO_OPTIONS,
   MODE_OPTIONS,
   OUTPUT_ASPECT_RATIOS,
   PRODUCT_CATEGORIES,
   REFERENCE_TYPES,
   SCENARIO_OPTIONS,
+  WEATHER_OPTIONS,
   findOption,
   findPreset,
 } from '../core/catalog';
@@ -37,6 +43,7 @@ import type {
   CustomFieldKey,
   HistoryEntry,
   HistoryEntrySource,
+  ModelAccessoryId,
   PresetId,
   PromptDirectorState,
   ReferenceTypeId,
@@ -166,6 +173,9 @@ export function sanitizeState(raw: unknown): PromptDirectorState {
     scenario: isValidId(SCENARIO_OPTIONS, candidate.scenario)
       ? candidate.scenario
       : DEFAULT_STATE.scenario,
+    weather: isValidId(WEATHER_OPTIONS, candidate.weather)
+      ? candidate.weather
+      : DEFAULT_STATE.weather,
     lighting: isValidId(LIGHTING_OPTIONS, candidate.lighting)
       ? candidate.lighting
       : DEFAULT_STATE.lighting,
@@ -191,6 +201,27 @@ export function sanitizeState(raw: unknown): PromptDirectorState {
     modelBodyType: isValidId(MODEL_BODY_TYPE_OPTIONS, candidate.modelBodyType)
       ? candidate.modelBodyType
       : DEFAULT_STATE.modelBodyType,
+    modelAge: isValidId(MODEL_AGE_OPTIONS, candidate.modelAge)
+      ? candidate.modelAge
+      : DEFAULT_STATE.modelAge,
+    modelTattoos: isValidId(MODEL_TATTOO_OPTIONS, candidate.modelTattoos)
+      ? candidate.modelTattoos
+      : DEFAULT_STATE.modelTattoos,
+    modelFacialHair: isValidId(MODEL_FACIAL_HAIR_OPTIONS, candidate.modelFacialHair)
+      ? candidate.modelFacialHair
+      : DEFAULT_STATE.modelFacialHair,
+    modelMakeup: isValidId(MODEL_MAKEUP_OPTIONS, candidate.modelMakeup)
+      ? candidate.modelMakeup
+      : DEFAULT_STATE.modelMakeup,
+    modelAccessories: Array.isArray(candidate.modelAccessories)
+      ? Array.from(
+          new Set(
+            candidate.modelAccessories.filter((a): a is ModelAccessoryId =>
+              isValidId(MODEL_ACCESSORY_OPTIONS, a)
+            )
+          )
+        )
+      : [...DEFAULT_STATE.modelAccessories],
     modelHairColor: isValidId(MODEL_HAIR_COLOR_OPTIONS, candidate.modelHairColor)
       ? candidate.modelHairColor
       : DEFAULT_STATE.modelHairColor,

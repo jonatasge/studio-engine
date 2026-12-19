@@ -74,6 +74,28 @@ describe('prompt-builder', () => {
     expect(combined).toContain('Expressões: olhar lânguido e sedutor');
   });
 
+  it('includes weather, age, facial hair, makeup, custom tattoos, and multi-select accessories', () => {
+    const rich = buildPrompt({
+      ...DEFAULT_STATE,
+      mode: 'com-modelo',
+      weather: 'chuva-fina',
+      modelAge: 'maduro-40s-50s',
+      modelFacialHair: 'barba-por-fazer',
+      modelTattoos: 'outro',
+      customValues: { modelTattoos: 'dragão fineline no antebraço esquerdo' },
+      explicitOutros: ['modelTattoos'],
+      modelMakeup: 'sardas-naturais',
+      modelAccessories: ['oculos-sol', 'relogio-pulso'],
+    });
+
+    expect(rich).toContain('Clima & Atmosfera: chuva fina');
+    expect(rich).toContain('adulto maduro entre 40 e 50 anos');
+    expect(rich).toContain('barba curta por fazer');
+    expect(rich).toContain('dragão fineline no antebraço esquerdo');
+    expect(rich).toContain('sardas naturais autênticas');
+    expect(rich).toContain('óculos de sol escuros editoriais, relógio de pulso clássico');
+  });
+
   it('adapts Anti-AI lock to shooting mode (never leaks skin terms into Still mode)', () => {
     const withModel = buildPrompt({ ...DEFAULT_STATE, mode: 'com-modelo', antiAiLock: true });
     const stillOnly = buildPrompt({ ...DEFAULT_STATE, mode: 'still', antiAiLock: true });

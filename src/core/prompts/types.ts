@@ -12,21 +12,27 @@ import type {
   LensId,
   LightingId,
   OutputAspectRatioId,
+  ModelAccessoryId,
+  ModelAgeId,
   ModelBodyTypeId,
   ModelEthnicityId,
+  ModelFacialHairId,
   ModelGazeId,
   ModelHairColorId,
   ModelHairCutId,
   ModelHairLengthId,
   ModelHandsId,
+  ModelMakeupId,
   ModelOutfitStyleId,
   ModelPoseId,
   ModelSexId,
+  ModelTattooId,
   PresetId,
   ProductCategoryId,
   ReferenceTypeId,
   ScenarioId,
   ShootingModeId,
+  WeatherId,
 } from '../../types/prompt';
 
 export interface PromptLocale {
@@ -38,6 +44,7 @@ export interface PromptLocale {
     format: Record<FormatId, string>;
     mode: Record<ShootingModeId, string>;
     scenario: Record<ScenarioId, string>;
+    weather: Record<WeatherId, string>;
     lighting: Record<LightingId, string>;
     lens: Record<LensId, string>;
     cameraEffect: Record<CameraEffectId, string>;
@@ -50,6 +57,11 @@ export interface PromptLocale {
     modelSex: Record<Exclude<ModelSexId, 'livre'>, string>;
     modelEthnicity: Record<Exclude<ModelEthnicityId, 'livre'>, string>;
     modelBodyType: Record<Exclude<ModelBodyTypeId, 'livre'>, string>;
+    modelAge: Record<Exclude<ModelAgeId, 'livre'>, string>;
+    modelTattoos: Record<Exclude<ModelTattooId, 'livre'>, string>;
+    modelFacialHair: Record<Exclude<ModelFacialHairId, 'livre'>, string>;
+    modelMakeup: Record<Exclude<ModelMakeupId, 'livre'>, string>;
+    modelAccessories: Record<ModelAccessoryId, string>;
     modelHairColor: Record<Exclude<ModelHairColorId, 'livre'>, string>;
     modelHairCut: Record<Exclude<ModelHairCutId, 'livre'>, string>;
     modelHairLength: Record<Exclude<ModelHairLengthId, 'livre'>, string>;
@@ -135,6 +147,7 @@ export interface PromptLocale {
       headerWithParts: (parts: string) => string;
       headerOpen: string;
       scenarioLine: (text: string) => string;
+      weatherLine: (text: string) => string;
       lightingLine: (text: string) => string;
       lensLine: (lensText: string, presetDirective?: string) => string;
       cameraEffectLine: (text: string) => string;

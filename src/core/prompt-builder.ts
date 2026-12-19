@@ -11,19 +11,25 @@ import {
   FRAMING_OPTIONS,
   LENS_OPTIONS,
   LIGHTING_OPTIONS,
+  MODEL_ACCESSORY_OPTIONS,
+  MODEL_AGE_OPTIONS,
   MODEL_BODY_TYPE_OPTIONS,
   MODEL_ETHNICITY_OPTIONS,
+  MODEL_FACIAL_HAIR_OPTIONS,
   MODEL_GAZE_OPTIONS,
   MODEL_HAIR_COLOR_OPTIONS,
   MODEL_HAIR_CUT_OPTIONS,
   MODEL_HAIR_LENGTH_OPTIONS,
   MODEL_HANDS_OPTIONS,
+  MODEL_MAKEUP_OPTIONS,
   MODEL_OUTFIT_STYLE_OPTIONS,
   MODEL_POSE_OPTIONS,
   MODEL_SEX_OPTIONS,
+  MODEL_TATTOO_OPTIONS,
   MODE_OPTIONS,
   PRODUCT_CATEGORIES,
   SCENARIO_OPTIONS,
+  WEATHER_OPTIONS,
   findOption,
   findPreset,
 } from './catalog';
@@ -311,6 +317,11 @@ function hasActiveHumanModel(state: PromptDirectorState): boolean {
     isFieldActive('modelSex', state.modelSex, state) ||
     isFieldActive('modelEthnicity', state.modelEthnicity, state) ||
     isFieldActive('modelBodyType', state.modelBodyType, state) ||
+    isFieldActive('modelAge', state.modelAge, state) ||
+    isFieldActive('modelTattoos', state.modelTattoos, state) ||
+    isFieldActive('modelFacialHair', state.modelFacialHair, state) ||
+    isFieldActive('modelMakeup', state.modelMakeup, state) ||
+    state.modelAccessories.length > 0 ||
     isFieldActive('modelHairColor', state.modelHairColor, state) ||
     isFieldActive('modelHairCut', state.modelHairCut, state) ||
     isFieldActive('modelHairLength', state.modelHairLength, state) ||
@@ -407,16 +418,33 @@ function resolveModelAppearanceLines(
     pick('modelHairLength', locale.options.modelHairLength, state.modelHairLength),
   ].filter(Boolean);
 
+  const accessoriesText =
+    state.modelAccessories.length > 0
+      ? state.modelAccessories
+          .map((id) =>
+            id === 'outro'
+              ? resolveCustomOrFree('modelAccessories', 'outro', state, '', tracker, locale)
+              : (locale.options.modelAccessories[id] ?? '')
+          )
+          .filter(Boolean)
+          .join(', ')
+      : '';
+
   const modelParts = [
     ...(state.modelReference
       ? []
       : [
           pick('modelSex', locale.options.modelSex, state.modelSex),
           pick('modelEthnicity', locale.options.modelEthnicity, state.modelEthnicity),
+          pick('modelAge', locale.options.modelAge, state.modelAge),
           pick('modelBodyType', locale.options.modelBodyType, state.modelBodyType),
+          pick('modelFacialHair', locale.options.modelFacialHair, state.modelFacialHair),
+          pick('modelTattoos', locale.options.modelTattoos, state.modelTattoos),
         ]),
     hairParts.length > 0 ? hairParts.join(', ') : '',
+    pick('modelMakeup', locale.options.modelMakeup, state.modelMakeup),
     pick('modelOutfitStyle', locale.options.modelOutfitStyle, state.modelOutfitStyle),
+    accessoriesText,
     pick('modelPose', locale.options.modelPose, state.modelPose),
     pick('modelHands', locale.options.modelHands, state.modelHands),
     pick('modelGaze', locale.options.modelGaze, state.modelGaze),
@@ -446,6 +474,7 @@ function buildDirectionBlock(state: PromptDirectorState, locale: PromptLocale): 
   const formatActive = isFieldActive('format', state.format, state);
   const modeActive = isFieldActive('mode', state.mode, state);
   const scenarioActive = isFieldActive('scenario', state.scenario, state);
+  const weatherActive = isFieldActive('weather', state.weather, state);
   const lightingActive = isFieldActive('lighting', state.lighting, state);
   const lensActive = isFieldActive('lens', state.lens, state);
   const cameraEffectActive =
@@ -485,6 +514,16 @@ function buildDirectionBlock(state: PromptDirectorState, locale: PromptLocale): 
         state.scenario,
         state,
         resolveScenarioForLighting(state.scenario, state.lighting, locale),
+        tracker,
+        locale
+      )
+    : '';
+  const weatherText = weatherActive
+    ? resolveCustomOrFree(
+        'weather',
+        state.weather,
+        state,
+        locale.options.weather[state.weather],
         tracker,
         locale
       )
@@ -619,6 +658,7 @@ function buildDirectionBlock(state: PromptDirectorState, locale: PromptLocale): 
 
   lines.push(headerParts.length > 0 ? d.headerWithParts(headerParts.join('. ')) : d.headerOpen);
   if (scenarioText) lines.push(d.scenarioLine(scenarioText));
+  if (weatherText) lines.push(d.weatherLine(weatherText));
   if (lightingText) lines.push(d.lightingLine(lightingText));
   if (lensText) {
     const presetDirective = preset ? locale.presets[preset.id] : undefined;
@@ -717,6 +757,10 @@ export function buildDirectionSummary(state: PromptDirectorState): string {
     const s = findOption(SCENARIO_OPTIONS, state.scenario);
     parts.push(s.shortLabel ?? s.label);
   }
+  if (isFieldActive('weather', state.weather, state)) {
+    const w = findOption(WEATHER_OPTIONS, state.weather);
+    parts.push(w.shortLabel ?? w.label);
+  }
   if (isFieldActive('lighting', state.lighting, state)) {
     const l = findOption(LIGHTING_OPTIONS, state.lighting);
     parts.push(l.shortLabel ?? l.label);
@@ -775,6 +819,26 @@ export function buildDirectionSummary(state: PromptDirectorState): string {
     if (!state.modelReference && isFieldActive('modelBodyType', state.modelBodyType, state)) {
       const bt = findOption(MODEL_BODY_TYPE_OPTIONS, state.modelBodyType);
       parts.push(bt.shortLabel ?? bt.label);
+    }
+    if (!state.modelReference && isFieldActive('modelAge', state.modelAge, state)) {
+      const ag = findOption(MODEL_AGE_OPTIONS, state.modelAge);
+      parts.push(ag.shortLabel ?? ag.label);
+    }
+    if (!state.modelReference && isFieldActive('modelTattoos', state.modelTattoos, state)) {
+      const tt = findOption(MODEL_TATTOO_OPTIONS, state.modelTattoos);
+      parts.push(tt.shortLabel ?? tt.label);
+    }
+    if (!state.modelReference && isFieldActive('modelFacialHair', state.modelFacialHair, state)) {
+      const fh = findOption(MODEL_FACIAL_HAIR_OPTIONS, state.modelFacialHair);
+      parts.push(fh.shortLabel ?? fh.label);
+    }
+    if (isFieldActive('modelMakeup', state.modelMakeup, state)) {
+      const mk = findOption(MODEL_MAKEUP_OPTIONS, state.modelMakeup);
+      parts.push(mk.shortLabel ?? mk.label);
+    }
+    for (const accId of state.modelAccessories) {
+      const acc = findOption(MODEL_ACCESSORY_OPTIONS, accId);
+      parts.push(acc.shortLabel ?? acc.label);
     }
     if (isFieldActive('modelHairColor', state.modelHairColor, state)) {
       parts.push(findOption(MODEL_HAIR_COLOR_OPTIONS, state.modelHairColor).label);
