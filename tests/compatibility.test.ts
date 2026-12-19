@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_STATE } from '../src/core/catalog';
 import {
   isAngleVerticalAllowed,
-  isAttitudeAllowed,
   isCameraEffectAllowed,
   isFramingAllowed,
   isHairLengthAllowed,
@@ -75,7 +74,7 @@ describe('compatibility matrix & fuzzing', () => {
       modelHairLength: 'curto',
       modelOutfitStyle: 'vestido-longo-basque-waist',
       modelPose: 'sentado-cadeira',
-      attitude: 'interagindo-produto',
+      attitude: 'outro',
     };
 
     const result = detectCombinationConflicts(contradictory);
@@ -88,7 +87,6 @@ describe('compatibility matrix & fuzzing', () => {
     expect(result.conflictingFields.has('modelHairCut')).toBe(true);
     expect(result.conflictingFields.has('modelHairLength')).toBe(true);
     expect(result.conflictingFields.has('modelPose')).toBe(true);
-    expect(result.conflictingFields.has('attitude')).toBe(true);
   });
 
   it('enforces specific unit compatibility predicates', () => {
@@ -127,16 +125,23 @@ describe('compatibility matrix & fuzzing', () => {
         angleHorizontal: 'frontal',
       })
     ).toBe(true);
-    expect(
-      isAttitudeAllowed('interagindo-produto', {
-        includeProduct: false,
-        scenario: 'estudio-cru',
-        framing: 'plano-medio',
-        angleVertical: 'nivel-olhos',
-        angleHorizontal: 'frontal',
-        cameraEffect: 'natural',
-      })
-    ).toBe(false);
+
+    const pocketlessConflict = detectCombinationConflicts({
+      ...DEFAULT_STATE,
+      mode: 'com-modelo',
+      modelOutfitStyle: 'biquini',
+      modelHands: 'maos-bolsos',
+    });
+    expect(pocketlessConflict.conflictingFields.has('modelHands')).toBe(true);
+
+    const closedEyesConflict = detectCombinationConflicts({
+      ...DEFAULT_STATE,
+      mode: 'com-modelo',
+      attitude: 'olhos-fechados',
+      modelGaze: 'olhando-camera',
+    });
+    expect(closedEyesConflict.conflictingFields.has('modelGaze')).toBe(true);
+    expect(closedEyesConflict.conflictingFields.has('attitude')).toBe(true);
   });
 
   it('supports animal-only model mode without human skin/hands/clothing artifacts and enforces animal compatibility', () => {

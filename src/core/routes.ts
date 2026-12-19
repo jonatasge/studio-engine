@@ -16,7 +16,9 @@ export const NAV_ROUTES: Record<NavSectionId, string> = {
   angleRoll: '/angle',
   framing: '/framing',
   film: '/film',
-  attitude: '/attitude',
+  attitude: '/expressions',
+  modelExpressions: '/expressions',
+  modelGaze: '/expressions',
   modelProfile: '/model-profile',
   modelSex: '/model-profile',
   modelEthnicity: '/model-profile',
@@ -27,6 +29,7 @@ export const NAV_ROUTES: Record<NavSectionId, string> = {
   modelHairLength: '/hair',
   modelOutfitStyle: '/outfit',
   modelPose: '/pose',
+  modelHands: '/hands',
   animalSpecies: '/animal-species',
   animalPose: '/animal-pose',
 };
@@ -34,6 +37,7 @@ export const NAV_ROUTES: Record<NavSectionId, string> = {
 export const LEGACY_ROUTE_REDIRECTS: Record<string, string> = {
   '/produto': '/settings',
   '/historico': '/history',
+  '/attitude': '/expressions',
   '/formato': '/format',
   '/mode': '/format',
   '/modo': '/format',

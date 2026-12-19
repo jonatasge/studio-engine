@@ -116,33 +116,16 @@ export type FilmStockId =
   | 'outro';
 
 export type AttitudeId =
-  | 'interagindo-produto'
-  | 'olhar-dominante'
-  | 'ignorando-camera'
-  | 'enquadramento-assimetrico'
-  | 'serio-estoico'
-  | 'olhar-sedutor'
-  | 'sorriso-sutil'
-  | 'melancolico-pensativo'
-  | 'surpreso-flagrado'
+  | 'serio-neutro'
   | 'olhos-fechados'
-  | 'olhos-semicerrados'
-  | 'olhar-por-cima-oculos'
-  | 'despojado-relaxado'
-  | 'confiante-imponente'
-  | 'vulneravel-intimista'
-  | 'rebelde-provocador'
-  | 'elegante-aristocratico'
-  | 'tomando-cafe'
-  | 'lendo-livro'
-  | 'ouvindo-musica'
-  | 'usando-celular'
-  | 'colocando-casaco'
-  | 'arrumando-gola'
-  | 'protegendo-vento'
-  | 'cabelo-ao-vento'
-  | 'conversando-offscreen'
-  | 'carregando-sacolas'
+  | 'sorriso-olhos-fechados'
+  | 'olhar-sedutor'
+  | 'vulneravel-melancolico'
+  | 'sorriso-sutil'
+  | 'sorriso-espontaneo'
+  | 'piscadinha'
+  | 'biquinho'
+  | 'olhar-misterioso-fios'
   | 'outro';
 
 export type ModelSexId = 'livre' | 'feminino' | 'masculino' | 'androgino' | 'outro';
@@ -211,17 +194,10 @@ export type ModelOutfitStyleId =
 export type ModelPoseId =
   | 'livre'
   | 'em-pe-reto'
-  | 'maos-bolsos'
-  | 'bracos-cruzados'
   | 'encostado-parede'
   | 'apoiado-corrimao'
   | 'uma-perna-frente'
-  | 'mao-quadril'
-  | 'ajustando-manga-relogio'
-  | 'maos-juntas'
-  | 'maos-atras-costas'
   | 'base-larga'
-  | 'bracos-cima'
   | 'caminhando-frente'
   | 'caminhando-lado'
   | 'girando'
@@ -240,17 +216,35 @@ export type ModelPoseId =
   | 'deitado-costas'
   | 'deitado-brucos'
   | 'apoiado-mesa'
-  | 'olhando-sobre-ombro'
-  | 'olhando-lado'
-  | 'olhando-baixo'
-  | 'olhando-cima'
+  | 'outro';
+
+export type ModelHandsId =
+  | 'livre'
+  | 'maos-bolsos'
+  | 'bracos-cruzados'
+  | 'mao-quadril'
+  | 'ajustando-manga-relogio'
+  | 'maos-juntas'
+  | 'maos-atras-costas'
+  | 'bracos-cima'
   | 'mao-queixo'
   | 'mao-cabelo'
   | 'ajustando-oculos'
   | 'mao-rosto'
-  | 'cabeca-inclinada'
   | 'mao-para-camera'
-  | 'sorriso-espontaneo'
+  | 'mao-ombro'
+  | 'sinal-paz'
+  | 'interagindo-produto'
+  | 'outro';
+
+export type ModelGazeId =
+  | 'livre'
+  | 'olhando-camera'
+  | 'olhando-lado'
+  | 'olhando-baixo'
+  | 'olhando-cima'
+  | 'olhando-sobre-ombro'
+  | 'cabeca-inclinada'
   | 'outro';
 
 export type ModelSubjectType = 'pessoa' | 'animal';
@@ -288,6 +282,8 @@ export type CustomFieldKey =
   | 'modelHairLength'
   | 'modelOutfitStyle'
   | 'modelPose'
+  | 'modelHands'
+  | 'modelGaze'
   | 'animalSpecies'
   | 'animalPose';
 
@@ -366,6 +362,8 @@ export interface PromptDirectorState {
   modelHairLength: ModelHairLengthId;
   modelOutfitStyle: ModelOutfitStyleId;
   modelPose: ModelPoseId;
+  modelHands: ModelHandsId;
+  modelGaze: ModelGazeId;
   animalSpecies: AnimalSpeciesId;
   animalPose: AnimalPoseId;
   customValues: Partial<Record<CustomFieldKey, string>>;

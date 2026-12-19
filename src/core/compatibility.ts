@@ -9,8 +9,10 @@ import type {
   FramingCompositionId,
   LensId,
   LightingId,
+  ModelGazeId,
   ModelHairCutId,
   ModelHairLengthId,
+  ModelHandsId,
   ModelOutfitStyleId,
   ModelPoseId,
   ModelSexId,
@@ -87,16 +89,32 @@ const CAR_CABIN_POSES: ReadonlySet<ModelPoseId> = new Set([
   'sentado-reclinado',
   'sentado-perna-cruzada',
   'sentado-de-lado',
-  'olhando-sobre-ombro',
-  'olhando-lado',
-  'olhando-baixo',
-  'olhando-cima',
-  'mao-queixo',
-  'mao-cabelo',
-  'ajustando-oculos',
-  'mao-rosto',
-  'cabeca-inclinada',
+]);
+
+const CLOSED_EYES_EXPRESSIONS: ReadonlySet<AttitudeId> = new Set([
+  'olhos-fechados',
+  'sorriso-olhos-fechados',
+]);
+
+const FRONT_FACE_EXPRESSIONS: ReadonlySet<AttitudeId> = new Set([
+  'serio-neutro',
+  'olhar-sedutor',
+  'sorriso-sutil',
   'sorriso-espontaneo',
+  'piscadinha',
+  'biquinho',
+  'olhar-misterioso-fios',
+]);
+
+const NO_POCKET_OUTFITS: ReadonlySet<ModelOutfitStyleId> = new Set([
+  'biquini',
+  'lingerie',
+  'vestido-de-verao',
+  'vestido-curto-de-verao',
+  'vestido-curto-backless-fit-flare',
+  'vestido-curto-backless-fit-flare-babados-plissados',
+  'vestido-mid-camponesa-ombro-a-ombro-manga-bufante',
+  'vestido-longo-basque-waist',
 ]);
 
 const ELEVATOR_DISALLOWED_POSES: ReadonlySet<ModelPoseId> = new Set([
@@ -120,11 +138,6 @@ const OPEN_MINIMAL_SCENARIO_DISALLOWED_POSES: ReadonlySet<ModelPoseId> = new Set
 const WET_ASPHALT_DISALLOWED_POSES: ReadonlySet<ModelPoseId> = new Set([
   'sentado-cadeira',
   'apoiado-mesa',
-]);
-
-const BACK_VIEW_DISALLOWED_POSES: ReadonlySet<ModelPoseId> = new Set([
-  'sorriso-espontaneo',
-  'mao-para-camera',
 ]);
 
 function isFreeOrCustom(value: string): boolean {
@@ -234,32 +247,22 @@ export function isFramingAllowed(
 export function isAttitudeAllowed(
   attitude: AttitudeId,
   ctx: {
-    includeProduct: boolean;
-    scenario: ScenarioId;
     framing: FramingCompositionId;
-    angleVertical: AngleVerticalId;
     angleHorizontal: AngleHorizontalId;
-    cameraEffect: CameraEffectId;
+    angleVertical: AngleVerticalId;
+    modelGaze?: ModelGazeId;
   }
 ): boolean {
   if (isFreeOrCustom(attitude)) return true;
-  if (!ctx.includeProduct && attitude === 'interagindo-produto') return false;
   if (
-    attitude === 'enquadramento-assimetrico' &&
-    (ctx.framing === 'simetrico' || ctx.angleHorizontal === 'ponto-de-vista-pov')
-  ) {
-    return false;
-  }
-  if (
-    (attitude === 'olhar-dominante' ||
-      attitude === 'olhar-sedutor' ||
-      attitude === 'sorriso-sutil' ||
-      attitude === 'olhar-por-cima-oculos' ||
-      attitude === 'surpreso-flagrado') &&
+    FRONT_FACE_EXPRESSIONS.has(attitude) &&
     (ctx.angleHorizontal === 'vista-costas' ||
       ctx.angleVertical === 'vista-topo' ||
       ctx.framing === 'sobre-ombro')
   ) {
+    return false;
+  }
+  if (CLOSED_EYES_EXPRESSIONS.has(attitude) && ctx.modelGaze === 'olhando-camera') {
     return false;
   }
   return true;
@@ -286,9 +289,6 @@ export function isModelPoseAllowed(
   ctx: { scenario: ScenarioId; angleHorizontal: AngleHorizontalId }
 ): boolean {
   if (isFreeOrCustom(pose)) return true;
-  if (ctx.angleHorizontal === 'vista-costas' && BACK_VIEW_DISALLOWED_POSES.has(pose)) {
-    return false;
-  }
   if (ctx.scenario === 'interior-carro') return CAR_CABIN_POSES.has(pose);
   if (ctx.scenario === 'elevador-inox') return !ELEVATOR_DISALLOWED_POSES.has(pose);
   if (
@@ -301,6 +301,42 @@ export function isModelPoseAllowed(
   if (ctx.scenario === 'asfalto-molhado-noite') {
     return !WET_ASPHALT_DISALLOWED_POSES.has(pose);
   }
+  return true;
+}
+
+export function isModelHandsAllowed(
+  hands: ModelHandsId,
+  ctx: {
+    includeProduct: boolean;
+    scenario: ScenarioId;
+    angleHorizontal: AngleHorizontalId;
+    modelOutfitStyle: ModelOutfitStyleId;
+  }
+): boolean {
+  if (isFreeOrCustom(hands)) return true;
+  if (hands === 'interagindo-produto' && !ctx.includeProduct) return false;
+  if (hands === 'maos-bolsos' && NO_POCKET_OUTFITS.has(ctx.modelOutfitStyle)) return false;
+  if (hands === 'mao-para-camera' && ctx.angleHorizontal === 'vista-costas') return false;
+  if (hands === 'bracos-cima' && ctx.scenario === 'interior-carro') return false;
+  return true;
+}
+
+export function isModelGazeAllowed(
+  gaze: ModelGazeId,
+  ctx: {
+    angleHorizontal: AngleHorizontalId;
+    angleVertical: AngleVerticalId;
+    attitude: AttitudeId;
+  }
+): boolean {
+  if (isFreeOrCustom(gaze)) return true;
+  if (
+    gaze === 'olhando-camera' &&
+    (ctx.angleHorizontal === 'vista-costas' || CLOSED_EYES_EXPRESSIONS.has(ctx.attitude))
+  ) {
+    return false;
+  }
+  if (gaze === 'olhando-sobre-ombro' && ctx.angleVertical === 'vista-topo') return false;
   return true;
 }
 
@@ -445,40 +481,6 @@ export function evaluateStateConflicts(state: PromptDirectorState): ConflictRepo
   }
 
   if (state.mode !== 'still') {
-    if (!state.includeProduct && state.attitude === 'interagindo-produto') {
-      addConflict(
-        'A atitude "Interagindo com o produto" exige que "Incluir produto" esteja ativo.',
-        '"Interacting with product" attitude requires "Include product" to be enabled.',
-        'attitude'
-      );
-    }
-    if (
-      state.attitude === 'enquadramento-assimetrico' &&
-      (state.framing === 'simetrico' || state.angleHorizontal === 'ponto-de-vista-pov')
-    ) {
-      addConflict(
-        'Corte Assimétrico conflita com Composição Simétrica ou POV.',
-        'Asymmetric crop conflicts with Symmetrical framing or POV.',
-        'framing',
-        'attitude'
-      );
-    }
-    if (
-      state.attitude === 'olhar-dominante' &&
-      (state.angleHorizontal === 'vista-costas' ||
-        state.angleVertical === 'vista-topo' ||
-        state.framing === 'sobre-ombro')
-    ) {
-      addConflict(
-        'Olhar dominante para a lente conflita com Vista de costas, Vista aérea ou Sobre o ombro.',
-        'Dominant gaze to lens conflicts with Back view, Top-down view, or Over-the-shoulder.',
-        'attitude',
-        'angleHorizontal'
-      );
-    }
-  }
-
-  if (state.mode !== 'still') {
     if (!isAnimalSpeciesAllowed(state.animalSpecies, state.scenario)) {
       addConflict(
         'Espécie de grande porte (cavalo) é incompatível com espaço confinado (carro/elevador).',
@@ -516,10 +518,54 @@ export function evaluateStateConflicts(state: PromptDirectorState): ConflictRepo
       })
     ) {
       addConflict(
-        'A pose selecionada é incompatível com o cenário ou ângulo atual (ex: cadeira/escada dentro do carro).',
-        'The selected pose is incompatible with the current scenario or camera angle.',
+        'A postura selecionada é incompatível com o cenário atual (ex: cadeira/escada dentro do carro).',
+        'The selected posture is incompatible with the current scenario.',
         'modelPose',
         'scenario'
+      );
+    }
+    if (
+      !isModelHandsAllowed(state.modelHands, {
+        includeProduct: state.includeProduct,
+        scenario: state.scenario,
+        angleHorizontal: state.angleHorizontal,
+        modelOutfitStyle: state.modelOutfitStyle,
+      })
+    ) {
+      addConflict(
+        'O gesto de mãos conflita com o produto desativado, roupa sem bolsos, vista de costas ou cabine de carro.',
+        'The hand gesture conflicts with disabled product, pocketless outfit, back view, or car cabin.',
+        'modelHands',
+        state.modelHands === 'maos-bolsos' ? 'modelOutfitStyle' : 'scenario'
+      );
+    }
+    if (
+      !isModelGazeAllowed(state.modelGaze, {
+        angleHorizontal: state.angleHorizontal,
+        angleVertical: state.angleVertical,
+        attitude: state.attitude,
+      })
+    ) {
+      addConflict(
+        'A direção do olhar conflita com Vista de costas, Vista aérea ou expressão de olhos fechados.',
+        'Gaze direction conflicts with Back view, Top-down view, or closed-eyes expression.',
+        'modelGaze',
+        CLOSED_EYES_EXPRESSIONS.has(state.attitude) ? 'attitude' : 'angleHorizontal'
+      );
+    }
+    if (
+      !isAttitudeAllowed(state.attitude, {
+        framing: state.framing,
+        angleHorizontal: state.angleHorizontal,
+        angleVertical: state.angleVertical,
+        modelGaze: state.modelGaze,
+      })
+    ) {
+      addConflict(
+        'A expressão facial conflita com Vista de costas, Vista aérea, Sobre o ombro ou Olhando para a câmera.',
+        'Facial expression conflicts with Back view, Top-down view, Over-the-shoulder, or Looking at camera.',
+        'attitude',
+        state.modelGaze === 'olhando-camera' ? 'modelGaze' : 'angleHorizontal'
       );
     }
   }

@@ -18,15 +18,17 @@ import {
   ANIMAL_SPECIES_OPTIONS,
   MODEL_BODY_TYPE_OPTIONS,
   MODEL_ETHNICITY_OPTIONS,
+  MODEL_GAZE_OPTIONS,
   MODEL_HAIR_COLOR_OPTIONS,
   MODEL_HAIR_CUT_OPTIONS,
   MODEL_HAIR_LENGTH_OPTIONS,
+  MODEL_HANDS_OPTIONS,
   MODEL_OUTFIT_STYLE_OPTIONS,
   MODEL_POSE_OPTIONS,
   MODEL_SEX_OPTIONS,
 } from './model-options';
 
-export type GroupedNavKey = 'angle' | 'modelProfile' | 'modelHair';
+export type GroupedNavKey = 'angle' | 'modelProfile' | 'modelHair' | 'modelExpressions';
 
 export type NavSectionId = 'produto' | 'presets' | 'historico' | CustomFieldKey | GroupedNavKey;
 
@@ -76,7 +78,13 @@ export const PICKER_FIELDS: readonly PickerFieldConfig[] = [
   },
   { key: 'framing', label: 'Plano & Composição', section: 'direction', options: FRAMING_OPTIONS },
   { key: 'film', label: 'Película / Acabamento', section: 'direction', options: FILM_OPTIONS },
-  { key: 'attitude', label: 'Atitude / Ação', section: 'model', options: ATTITUDE_OPTIONS },
+  { key: 'attitude', label: 'Expressão Facial', section: 'model', options: ATTITUDE_OPTIONS },
+  {
+    key: 'modelGaze',
+    label: 'Cabeça & Olhar',
+    section: 'model',
+    options: MODEL_GAZE_OPTIONS,
+  },
   { key: 'modelSex', label: 'Modelo — Sexo', section: 'model', options: MODEL_SEX_OPTIONS },
   {
     key: 'modelEthnicity',
@@ -114,7 +122,8 @@ export const PICKER_FIELDS: readonly PickerFieldConfig[] = [
     section: 'model',
     options: MODEL_OUTFIT_STYLE_OPTIONS,
   },
-  { key: 'modelPose', label: 'Pose', section: 'model', options: MODEL_POSE_OPTIONS },
+  { key: 'modelPose', label: 'Postura Corporal', section: 'model', options: MODEL_POSE_OPTIONS },
+  { key: 'modelHands', label: 'Gestos & Mãos', section: 'model', options: MODEL_HANDS_OPTIONS },
 ];
 
 export const ANIMAL_PICKER_FIELDS: readonly PickerFieldConfig[] = [
@@ -169,8 +178,14 @@ export const SIDEBAR_PICKER_GROUPS: readonly PickerNavGroup[] = [
     section: 'model',
     fieldKeys: ['modelOutfitStyle'],
   },
-  { id: 'modelPose', label: 'Pose', section: 'model', fieldKeys: ['modelPose'] },
-  { id: 'attitude', label: 'Atitude / Ação', section: 'model', fieldKeys: ['attitude'] },
+  { id: 'modelPose', label: 'Postura Corporal', section: 'model', fieldKeys: ['modelPose'] },
+  { id: 'modelHands', label: 'Gestos & Mãos', section: 'model', fieldKeys: ['modelHands'] },
+  {
+    id: 'modelExpressions',
+    label: 'Expressões & Olhar',
+    section: 'model',
+    fieldKeys: ['attitude', 'modelGaze'],
+  },
   {
     id: 'animalSpecies',
     label: 'Animal — Espécie',

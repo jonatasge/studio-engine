@@ -16,9 +16,11 @@ import {
   LIGHTING_OPTIONS,
   MODEL_BODY_TYPE_OPTIONS,
   MODEL_ETHNICITY_OPTIONS,
+  MODEL_GAZE_OPTIONS,
   MODEL_HAIR_COLOR_OPTIONS,
   MODEL_HAIR_CUT_OPTIONS,
   MODEL_HAIR_LENGTH_OPTIONS,
+  MODEL_HANDS_OPTIONS,
   MODEL_OUTFIT_STYLE_OPTIONS,
   MODEL_POSE_OPTIONS,
   MODEL_SEX_OPTIONS,
@@ -176,7 +178,9 @@ export function sanitizeState(raw: unknown): PromptDirectorState {
     film: isValidId(FILM_OPTIONS, candidate.film) ? candidate.film : DEFAULT_STATE.film,
     attitude: isValidId(ATTITUDE_OPTIONS, candidate.attitude)
       ? candidate.attitude
-      : DEFAULT_STATE.attitude,
+      : candidate.modelPose === ('sorriso-espontaneo' as unknown)
+        ? 'sorriso-espontaneo'
+        : DEFAULT_STATE.attitude,
     modelSubjectType: candidate.modelSubjectType === 'animal' ? 'animal' : 'pessoa',
     modelSex: isValidId(MODEL_SEX_OPTIONS, candidate.modelSex)
       ? candidate.modelSex
@@ -203,6 +207,18 @@ export function sanitizeState(raw: unknown): PromptDirectorState {
       candidate.modelPose === 'livre' || isValidId(MODEL_POSE_OPTIONS, candidate.modelPose)
         ? candidate.modelPose
         : DEFAULT_STATE.modelPose,
+    modelHands:
+      candidate.modelHands === 'livre' || isValidId(MODEL_HANDS_OPTIONS, candidate.modelHands)
+        ? candidate.modelHands
+        : isValidId(MODEL_HANDS_OPTIONS, candidate.modelPose)
+          ? candidate.modelPose
+          : DEFAULT_STATE.modelHands,
+    modelGaze:
+      candidate.modelGaze === 'livre' || isValidId(MODEL_GAZE_OPTIONS, candidate.modelGaze)
+        ? candidate.modelGaze
+        : isValidId(MODEL_GAZE_OPTIONS, candidate.modelPose)
+          ? candidate.modelPose
+          : DEFAULT_STATE.modelGaze,
     animalSpecies: isValidId(ANIMAL_SPECIES_OPTIONS, candidate.animalSpecies)
       ? candidate.animalSpecies
       : DEFAULT_STATE.animalSpecies,

@@ -55,6 +55,8 @@ export const DEFAULT_STATE: PromptDirectorState = {
   modelHairLength: 'outro',
   modelOutfitStyle: 'outro',
   modelPose: 'outro',
+  modelHands: 'outro',
+  modelGaze: 'outro',
   animalSpecies: 'outro',
   animalPose: 'outro',
   customValues: {},

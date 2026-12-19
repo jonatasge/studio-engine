@@ -13,9 +13,11 @@ import {
   LIGHTING_OPTIONS,
   MODEL_BODY_TYPE_OPTIONS,
   MODEL_ETHNICITY_OPTIONS,
+  MODEL_GAZE_OPTIONS,
   MODEL_HAIR_COLOR_OPTIONS,
   MODEL_HAIR_CUT_OPTIONS,
   MODEL_HAIR_LENGTH_OPTIONS,
+  MODEL_HANDS_OPTIONS,
   MODEL_OUTFIT_STYLE_OPTIONS,
   MODEL_POSE_OPTIONS,
   MODEL_SEX_OPTIONS,
@@ -195,20 +197,12 @@ export function resolveLensPrompt(
 
 export function resolveAttitudePrompt(
   attitude: AttitudeId,
-  angleHorizontal: AngleHorizontalId,
-  framing: FramingCompositionId,
+  _angleHorizontal: AngleHorizontalId,
+  _framing: FramingCompositionId,
   isEn: boolean,
   includeProduct = true
 ): string {
   const locale = localeForFlag(isEn);
-
-  if (attitude === 'enquadramento-assimetrico' && framing === 'simetrico') {
-    return locale.contextual.attitude.asymmetricOnSymmetrical;
-  }
-
-  if (attitude === 'olhar-dominante' && angleHorizontal === 'vista-costas') {
-    return locale.contextual.attitude.dominantOnBackView;
-  }
 
   if (!includeProduct) {
     const noProd = locale.noProductOverrides.attitude[attitude];
@@ -321,7 +315,9 @@ function hasActiveHumanModel(state: PromptDirectorState): boolean {
     isFieldActive('modelHairCut', state.modelHairCut, state) ||
     isFieldActive('modelHairLength', state.modelHairLength, state) ||
     isFieldActive('modelOutfitStyle', state.modelOutfitStyle, state) ||
-    isFieldActive('modelPose', state.modelPose, state)
+    isFieldActive('modelPose', state.modelPose, state) ||
+    isFieldActive('modelHands', state.modelHands, state) ||
+    isFieldActive('modelGaze', state.modelGaze, state)
   );
 }
 
@@ -422,6 +418,8 @@ function resolveModelAppearanceLines(
     hairParts.length > 0 ? hairParts.join(', ') : '',
     pick('modelOutfitStyle', locale.options.modelOutfitStyle, state.modelOutfitStyle),
     pick('modelPose', locale.options.modelPose, state.modelPose),
+    pick('modelHands', locale.options.modelHands, state.modelHands),
+    pick('modelGaze', locale.options.modelGaze, state.modelGaze),
   ].filter(Boolean);
 
   if (modelParts.length > 0) {
@@ -794,6 +792,14 @@ export function buildDirectionSummary(state: PromptDirectorState): string {
     if (isFieldActive('modelPose', state.modelPose, state)) {
       const p = findOption(MODEL_POSE_OPTIONS, state.modelPose);
       parts.push(p.shortLabel ?? p.label);
+    }
+    if (isFieldActive('modelHands', state.modelHands, state)) {
+      const h = findOption(MODEL_HANDS_OPTIONS, state.modelHands);
+      parts.push(h.shortLabel ?? h.label);
+    }
+    if (isFieldActive('modelGaze', state.modelGaze, state)) {
+      const g = findOption(MODEL_GAZE_OPTIONS, state.modelGaze);
+      parts.push(g.shortLabel ?? g.label);
     }
     if (isFieldActive('animalSpecies', state.animalSpecies, state)) {
       const s = findOption(ANIMAL_SPECIES_OPTIONS, state.animalSpecies);

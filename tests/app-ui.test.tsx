@@ -79,8 +79,12 @@ describe('Studio Engine React UI', () => {
     const stillCard = screen.getAllByRole('button', { name: /Still \/ Produto Isolado/i })[0]!;
     fireEvent.click(stillCard);
 
-    const modelPoseLink = screen.getByRole('link', { name: /^Pose$/i });
+    const modelPoseLink = screen.getByRole('link', { name: /^Postura Corporal$/i });
+    const modelHandsLink = screen.getByRole('link', { name: /^Gestos & Mãos$/i });
+    const modelExpLink = screen.getByRole('link', { name: /^Expressões & Olhar$/i });
     expect(modelPoseLink.getAttribute('data-muted')).toBe('true');
+    expect(modelHandsLink.getAttribute('data-muted')).toBe('true');
+    expect(modelExpLink.getAttribute('data-muted')).toBe('true');
   });
 
   it('switches prompt language between PT and EN', () => {

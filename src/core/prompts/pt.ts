@@ -143,7 +143,7 @@ export const PROMPT_PT: PromptLocale = {
       'mirante-montanha':
         'Mirante elevado em rocha natural e montanha aberta com vegetação rasteira e horizonte amplo ao fundo',
       'campo-flores':
-        'Campo aberto de flores naturais silvestres ou lavanda com textura orgânica rica, cores vivas e luz natural suave ao ar livre',
+        'Plantação de flores a céu aberto com fileiras contínuas em plena floração, textura botânica rica, cores vivas e luz natural suave ao ar livre',
       outro: '',
     },
     lighting: {
@@ -267,53 +267,21 @@ export const PROMPT_PT: PromptLocale = {
       outro: '',
     },
     attitude: {
-      'interagindo-produto':
-        'Mão/corpo interagindo com o produto em gesto funcional espontâneo, sem exibi-lo artificialmente para a lente',
-      'olhar-dominante':
-        'Expressão neutra blasé, queixo ligeiramente erguido, olhar direto firme sem sorriso comercial',
-      'ignorando-camera':
-        'Sujeito completamente alheio à câmera, olhar fora de quadro, momento observado sem consciência de estar sendo fotografado',
-      'enquadramento-assimetrico':
-        'Corte assimétrico ousado (rosto ou corpo parcialmente cortado pela borda do quadro), deslocando o peso visual para o produto',
-      'serio-estoico':
-        'Rosto relaxado e sério, mandíbula firme e expressão estoica contida sem tensão artificial',
+      'serio-neutro': 'olhar direto neutro e blasé, rosto relaxado e firme sem sorriso',
+      'olhos-fechados': 'olhos fechados em momento sensorial sereno aproveitando a luz natural',
+      'sorriso-olhos-fechados': 'sorriso doce e sereno com olhos fechados de alegria contida',
       'olhar-sedutor':
-        'Olhar intenso e magnético direto para a lente com pálpebras levemente relaxadas e lábios entreabertos',
+        'olhar lânguido e sedutor intenso na lente, pálpebras relaxadas e lábios entreabertos',
+      'vulneravel-melancolico':
+        'expressão vulnerável e melancólica suave com olhar contemplativo e lábios relaxados',
       'sorriso-sutil':
-        'Sorriso sutil e enigmático com o canto dos lábios levemente erguido, expressão calorosa e contida',
-      'melancolico-pensativo':
-        'Expressão melancólica e introspectiva com olhar perdido e clima contemplativo suave',
-      'surpreso-flagrado':
-        'Expressão genuína de quem acabou de notar a câmera no meio de um momento espontâneo',
-      'olhos-fechados':
-        'Olhos fechados em momento sensorial sereno aproveitando a luz ou a brisa natural',
-      'olhos-semicerrados': 'Olhos naturalmente semicerrados reagindo à luz forte real do ambiente',
-      'olhar-por-cima-oculos':
-        'Olhar direto e expressivo por cima da armação dos óculos com atitude editorial',
-      'despojado-relaxado':
-        'Energia despojada e corpo solto sem rigidez, atitude despreocupada e autêntica',
-      'confiante-imponente':
-        'Presença confiante e imponente com postura aberta e energia dominante de campanha',
-      'vulneravel-intimista':
-        'Proximidade emocional crua e intimista com expressão suave e postura vulnerável natural',
-      'rebelde-provocador': 'Atitude rebelde e provocadora, energia urbana crua e anti-catálogo',
-      'elegante-aristocratico':
-        'Compostura elegante e aristocrática com gestos contidos e presença refinada',
-      'tomando-cafe':
-        'Segurando xícara ou copo de café perto dos lábios ou sobre a mesa em pausa natural',
-      'lendo-livro': 'Focado na leitura de livro, jornal ou revista de forma espontânea e imersa',
-      'ouvindo-musica': 'Usando fones de ouvido imerso no próprio ritmo e alheio ao entorno',
-      'usando-celular':
-        'Olhando ou interagindo naturalmente com o celular em cena cotidiana sem posar',
-      'colocando-casaco':
-        'Capturado no meio do gesto de vestir ou apoiar jaqueta/casaco sobre os ombros',
-      'arrumando-gola': 'Gesto rápido e natural ajustando colarinho, lapela ou cachecol',
-      'protegendo-vento': 'Segurando a gola ou barra do casaco protegendo-se do vento ou frio real',
-      'cabelo-ao-vento':
-        'Fios de cabelo movendo-se organicamente com brisa real enquanto o sujeito mantém o momento',
-      'conversando-offscreen':
-        'Conversando ou rindo espontaneamente para alguém fora de quadro em registro candid',
-      'carregando-sacolas': 'Carregando sacolas de compras ou bolsa no ritmo natural da rua',
+        'sorriso sutil e doce de lábios fechados com canto da boca levemente erguido',
+      'sorriso-espontaneo':
+        'expressão genuína de riso ou sorriso aberto espontâneo em momento candid',
+      piscadinha: 'piscando um olho (wink) em expressão leve e cúmplice',
+      biquinho: 'lábios projetados em biquinho / beijo brincalhão para a câmera',
+      'olhar-misterioso-fios':
+        'mechas soltas de cabelo caindo sobre parte do rosto com olhar intenso e misterioso por trás dos fios',
       outro: '',
     },
     modelSex: {
@@ -422,19 +390,11 @@ export const PROMPT_PT: PromptLocale = {
       outro: '',
     },
     modelPose: {
-      'em-pe-reto': 'em pé com postura reta e natural, braços relaxados ao lado do corpo',
-      'maos-bolsos': 'em pé com as mãos nos bolsos de forma descontraída',
-      'bracos-cruzados': 'em pé com braços cruzados à frente do peito em postura firme',
+      'em-pe-reto': 'em pé com postura reta e natural',
       'encostado-parede': 'encostado lateralmente ou de costas na parede com uma perna flexionada',
-      'apoiado-corrimao': 'apoiado em corrimão ou guarda-corpo observando o entorno',
+      'apoiado-corrimao': 'apoiado em corrimão ou guarda-corpo',
       'uma-perna-frente': 'em pé com o peso apoiado atrás e uma perna posicionada à frente',
-      'mao-quadril': 'em pé com uma mão apoiada na cintura/quadril destacando a silhueta',
-      'ajustando-manga-relogio':
-        'ajustando o punho da manga, colarinho ou olhando/tocando o relógio no pulso',
-      'maos-juntas': 'em pé com as mãos suavemente unidas à frente do corpo',
-      'maos-atras-costas': 'em pé com as mãos cruzadas atrás das costas',
       'base-larga': 'em pé com pernas afastadas em base firme e presença imponente',
-      'bracos-cima': 'com os braços erguidos ou mãos atrás da cabeça em gesto livre',
       'caminhando-frente': 'caminhando naturalmente em direção à câmera em passo firme',
       'caminhando-lado': 'caminhando lateralmente em perfil ou três quartos atravessando o quadro',
       girando: 'em meio giro corporal criando movimento fluido no tecido da roupa',
@@ -451,22 +411,40 @@ export const PROMPT_PT: PromptLocale = {
       'sentado-chao-pernas-cruzadas':
         'sentado no chão com as pernas cruzadas em posição de lótus relaxada',
       'sentado-chao-pernas-estendidas': 'sentado no chão com as duas pernas estendidas à frente',
-      ajoelhado: 'ajoelhado sobre superfície limpa com postura ereta e mãos apoiadas nas coxas',
+      ajoelhado: 'ajoelhado sobre superfície limpa com tronco ereto',
       agachado: 'agachado (crouch/squat) baixo próximo ao chão em pose urbana editorial',
       'deitado-costas': 'deitado de costas olhando para cima ou para a câmera',
-      'deitado-brucos': 'deitado de bruços apoiado nos cotovelos com queixo nas mãos',
-      'apoiado-mesa': 'sentado à mesa com braços apoiados na superfície',
-      'olhando-sobre-ombro': 'de costas ou três quartos virando o rosto para olhar sobre o ombro',
-      'olhando-lado': 'rosto virado para o lado com olhar distante fora do quadro',
-      'olhando-baixo': 'cabeça levemente inclinada com olhar dirigido para baixo',
-      'olhando-cima': 'queixo erguido com olhar voltado para cima em direção à luz',
+      'deitado-brucos': 'deitado de bruços apoiado nos cotovelos',
+      'apoiado-mesa': 'sentado à mesa com o corpo inclinado sobre a superfície',
+      outro: '',
+    },
+    modelHands: {
+      'maos-bolsos': 'mãos nos bolsos de forma descontraída',
+      'bracos-cruzados': 'braços cruzados à frente do peito em postura firme',
+      'mao-quadril': 'uma mão apoiada na cintura/quadril destacando a silhueta',
+      'ajustando-manga-relogio':
+        'ajustando o punho da manga, colarinho ou tocando o relógio no pulso',
+      'maos-juntas': 'mãos suavemente unidas à frente do corpo',
+      'maos-atras-costas': 'mãos cruzadas atrás das costas',
+      'bracos-cima': 'braços erguidos ou mãos atrás da cabeça em gesto livre',
       'mao-queixo': 'uma mão ou ambas tocando suavemente o queixo em gesto pensativo',
       'mao-cabelo': 'uma mão passando pelos fios de cabelo de forma espontânea',
       'ajustando-oculos': 'dedos segurando ou ajustando discretamente a haste dos óculos',
-      'mao-rosto': 'mão delicadamente apoiada na bochecha, maxilar ou perto dos lábios',
-      'cabeca-inclinada': 'cabeça suavemente tombada para o lado criando linha diagonal no pescoço',
+      'mao-rosto': 'mão delicadamente apoiada na bochecha, maxilar ou tocando os lábios',
       'mao-para-camera': 'mão estendida em direção à lente em primeiro plano com profundidade',
-      'sorriso-espontaneo': 'expressão genuína de riso ou sorriso espontâneo em momento candid',
+      'mao-ombro': 'mão tocando suavemente o próprio ombro em gesto delicado',
+      'sinal-paz': 'fazendo sinal de paz (V) com os dedos perto do rosto',
+      'interagindo-produto':
+        'mão/corpo interagindo com o produto em gesto funcional espontâneo, sem exibi-lo artificialmente para a lente',
+      outro: '',
+    },
+    modelGaze: {
+      'olhando-camera': 'olhar direto e focado na lente da câmera',
+      'olhando-lado': 'rosto virado para o lado com olhar distante fora do quadro',
+      'olhando-baixo': 'cabeça levemente inclinada com olhar dirigido para baixo',
+      'olhando-cima': 'queixo erguido com olhar voltado para cima em direção à luz',
+      'olhando-sobre-ombro': 'virando o rosto para olhar sobre o ombro',
+      'cabeca-inclinada': 'cabeça suavemente tombada para o lado criando linha diagonal no pescoço',
       outro: '',
     },
     animalSpecies: {
@@ -575,10 +553,7 @@ export const PROMPT_PT: PromptLocale = {
       'sobre-ombro':
         'Enquadramento com elemento desfocado na borda do primeiro plano criando profundidade e foco seletivo no sujeito',
     },
-    attitude: {
-      'enquadramento-assimetrico':
-        'Corte assimétrico ousado (rosto ou corpo parcialmente cortado pela borda do quadro), criando tensão gráfica e espaço negativo intencional',
-    },
+    attitude: {},
   },
   contextual: {
     cameraEffect: {
@@ -668,7 +643,7 @@ export const PROMPT_PT: PromptLocale = {
       angleLine: (text) => `Ângulo de Câmera: ${text}.`,
       framingLine: (text) => `Plano & Composição: ${text}.`,
       filmLine: (text) => `Película/Acabamento: ${text}.`,
-      attitudeLine: (text) => `Atitude/Ação: ${text}.`,
+      attitudeLine: (text) => `Expressões: ${text}.`,
       outputAspectRatioLine: (ratioText) => `Proporção de saída: ${ratioText}.`,
       geminiOutroAction:
         'Ação obrigatória: para os itens marcados como [PROPOR OPÇÕES FORA DO PADRÃO], proponha 3 opções criativas fora do padrão tradicional e pergunte minha escolha antes de gerar a imagem.',

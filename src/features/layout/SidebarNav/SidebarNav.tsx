@@ -119,7 +119,14 @@ function renderNavIcon(id: NavSectionId): ReactNode {
       );
       break;
     case 'attitude':
+    case 'modelExpressions':
+    case 'modelGaze':
       paths = <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />;
+      break;
+    case 'modelHands':
+      paths = (
+        <path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v0M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2m0 4V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8l-1.5-1.5a2 2 0 0 0-2.83 2.83L7 20a4 4 0 0 0 2.83 1.17H16a4 4 0 0 0 4-4v-6a2 2 0 0 0-2-2Z" />
+      );
       break;
     case 'modelOutfitStyle':
       paths = (

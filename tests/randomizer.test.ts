@@ -52,7 +52,6 @@ describe('randomizeBoldDirection', () => {
     expect(next.angleVertical).not.toBe(DEFAULT_STATE.angleVertical);
     expect(next.framing).not.toBe(DEFAULT_STATE.framing);
     expect(next.film).not.toBe(DEFAULT_STATE.film);
-    expect(next.attitude).not.toBe(DEFAULT_STATE.attitude);
   });
 
   it('never pairs sobre-ombro framing with still format', () => {
@@ -71,11 +70,7 @@ describe('randomizeBoldDirection', () => {
         expect(stillState.framing).not.toBe('sobre-ombro');
       }
 
-      if (modelState.framing === 'simetrico') {
-        expect(modelState.attitude).not.toBe('enquadramento-assimetrico');
-      }
       if (modelState.angleHorizontal === 'vista-costas') {
-        expect(modelState.attitude).not.toBe('olhar-dominante');
         expect(modelState.framing).not.toBe('close-up');
       }
       if (modelState.lighting === 'sol-brutal') {

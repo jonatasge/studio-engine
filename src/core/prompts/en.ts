@@ -145,7 +145,7 @@ export const PROMPT_EN: PromptLocale = {
       'mirante-montanha':
         'Elevated rocky mountain overlook with raw stone, sparse alpine vegetation, and a vast open horizon in the background',
       'campo-flores':
-        'Open natural wildflower or lavender field with rich organic texture, vivid natural colors, and soft outdoor daylight',
+        'Open-air flower plantation with continuous rows in full bloom, rich botanical texture, vivid natural colors, and soft outdoor daylight',
       outro: '',
     },
     lighting: {
@@ -268,56 +268,20 @@ export const PROMPT_EN: PromptLocale = {
       outro: '',
     },
     attitude: {
-      'interagindo-produto':
-        'Hand/body interacting with the product in a natural functional gesture, never presenting it artificially toward the lens',
-      'olhar-dominante':
-        'Deadpan blasé expression, chin slightly raised, direct unwavering gaze, zero commercial smile',
-      'ignorando-camera':
-        'Subject completely oblivious to the camera, gaze directed off-frame, unobserved candid moment',
-      'enquadramento-assimetrico':
-        'Bold cropped asymmetric framing (face or body partially cut off by frame edge), shifting full visual weight onto the product',
-      'serio-estoico':
-        'Relaxed serious face, firm jawline, and restrained stoic expression with zero artificial tension',
-      'olhar-sedutor':
-        'Intense magnetic gaze directly into the lens with softly relaxed eyelids and slightly parted lips',
-      'sorriso-sutil':
-        'Subtle enigmatic smile with gently upturned lip corners, warm and understated expression',
-      'melancolico-pensativo':
-        'Melancholic introspective expression with a distant gaze and soft contemplative mood',
-      'surpreso-flagrado':
-        'Genuine candid expression of someone who just noticed the camera mid-moment',
+      'serio-neutro': 'direct neutral blasé gaze, relaxed firm face with zero forced smile',
       'olhos-fechados':
-        'Eyes gently closed in a serene sensory moment soaking in the natural light or breeze',
-      'olhos-semicerrados': 'Eyes naturally squinting against real bright ambient sunlight',
-      'olhar-por-cima-oculos':
-        'Direct expressive gaze peering over the rim of glasses with sharp editorial attitude',
-      'despojado-relaxado':
-        'Laid-back relaxed energy with unforced body language and effortless authentic attitude',
-      'confiante-imponente':
-        'Confident commanding presence with open posture and bold campaign authority',
-      'vulneravel-intimista':
-        'Raw intimate emotional closeness with soft expression and unguarded vulnerability',
-      'rebelde-provocador':
-        'Rebellious provocative attitude, raw urban edge, completely anti-catalog',
-      'elegante-aristocratico':
-        'Refined aristocratic composure with restrained gestures and elevated poise',
-      'tomando-cafe':
-        'Holding a coffee cup near the lips or resting on a table during an unscripted pause',
-      'lendo-livro':
-        'Focused naturally on reading a book, newspaper, or magazine, absorbed in the pages',
-      'ouvindo-musica':
-        'Wearing headphones, immersed in their own rhythm and detached from the surroundings',
-      'usando-celular':
-        'Naturally glancing at or using a smartphone in an everyday candid moment without posing',
-      'colocando-casaco':
-        'Captured mid-motion putting on a jacket or draping a coat effortlessly over the shoulders',
-      'arrumando-gola': 'Quick natural gesture adjusting a shirt collar, lapel, or scarf',
-      'protegendo-vento': 'Holding coat lapels or collar closed against real wind or chill',
-      'cabelo-ao-vento':
-        'Loose hair strands blowing organically in a real breeze while staying in the moment',
-      'conversando-offscreen':
-        'Talking or laughing spontaneously with someone off-frame in an unposed candid moment',
-      'carregando-sacolas': 'Carrying shopping bags or a tote naturally at an everyday street pace',
+        'eyes gently closed in a serene sensory moment soaking in the natural light',
+      'sorriso-olhos-fechados': 'sweet serene smile with eyes softly closed in quiet joy',
+      'olhar-sedutor':
+        'intense languid seductive gaze into the lens with relaxed eyelids and slightly parted lips',
+      'vulneravel-melancolico':
+        'soft vulnerable melancholic expression with contemplative gaze and relaxed lips',
+      'sorriso-sutil': 'subtle sweet closed-lip smile with gently upturned lip corners',
+      'sorriso-espontaneo': 'genuine candid laugh or spontaneous relaxed smile',
+      piscadinha: 'playful winking eye expression with light knowing charm',
+      biquinho: 'playful pout / kiss lips toward the camera',
+      'olhar-misterioso-fios':
+        'loose hair strands falling across part of the face with an intense mysterious gaze behind them',
       outro: '',
     },
     modelSex: {
@@ -424,18 +388,11 @@ export const PROMPT_EN: PromptLocale = {
       outro: '',
     },
     modelPose: {
-      'em-pe-reto': 'standing straight with natural relaxed posture, arms resting at sides',
-      'maos-bolsos': 'standing casually with hands in pockets',
-      'bracos-cruzados': 'standing with arms crossed across the chest in confident posture',
+      'em-pe-reto': 'standing straight with natural relaxed posture',
       'encostado-parede': 'leaning casually against a wall with one knee slightly bent',
       'apoiado-corrimao': 'leaning against a railing or balustrade',
       'uma-perna-frente': 'standing with weight shifted back and one leg stepped forward',
-      'mao-quadril': 'standing with one hand resting on the hip accentuating silhouette',
-      'ajustando-manga-relogio': 'adjusting shirt cuff/collar or checking wristwatch naturally',
-      'maos-juntas': 'standing with hands lightly clasped in front of the torso',
-      'maos-atras-costas': 'standing with hands clasped behind the back',
       'base-larga': 'standing in a wide confident stance',
-      'bracos-cima': 'with arms raised overhead or hands behind the head in an open gesture',
       'caminhando-frente': 'walking naturally toward the camera mid-stride',
       'caminhando-lado': 'walking sideways across the frame in profile or three-quarter stride',
       girando: 'mid-twirl creating fluid natural motion in garment fabric',
@@ -449,22 +406,39 @@ export const PROMPT_EN: PromptLocale = {
       'sentado-chao-joelho': 'sitting on the floor with one knee bent upward and arm resting on it',
       'sentado-chao-pernas-cruzadas': 'sitting cross-legged on the floor in a relaxed posture',
       'sentado-chao-pernas-estendidas': 'sitting on the floor with both legs extended forward',
-      ajoelhado: 'kneeling upright with hands resting lightly on thighs',
+      ajoelhado: 'kneeling upright with straight torso',
       agachado: 'crouching or squatting low near the ground in an editorial streetwear pose',
       'deitado-costas': 'lying on back looking upward or toward the camera',
-      'deitado-brucos': 'lying on stomach propped on elbows with chin resting in hands',
-      'apoiado-mesa': 'seated at a table with arms resting on the surface',
-      'olhando-sobre-ombro': 'turned partially away looking back over the shoulder',
-      'olhando-lado': 'head turned sideways gazing into the distance off-frame',
-      'olhando-baixo': 'head slightly lowered looking downward',
-      'olhando-cima': 'chin tilted upward gazing toward the light above',
+      'deitado-brucos': 'lying on stomach propped on elbows',
+      'apoiado-mesa': 'seated leaning over a minimalist table surface',
+      outro: '',
+    },
+    modelHands: {
+      'maos-bolsos': 'hands casually in pockets',
+      'bracos-cruzados': 'arms crossed across the chest in confident posture',
+      'mao-quadril': 'one hand resting on the hip accentuating silhouette',
+      'ajustando-manga-relogio': 'adjusting shirt cuff/collar or checking wristwatch naturally',
+      'maos-juntas': 'hands lightly clasped in front of the torso',
+      'maos-atras-costas': 'hands clasped behind the back',
+      'bracos-cima': 'arms raised overhead or hands behind the head in an open gesture',
       'mao-queixo': 'hand resting thoughtfully against the chin',
       'mao-cabelo': 'hand running naturally through the hair',
       'ajustando-oculos': 'fingers lightly holding or adjusting eyewear frame',
-      'mao-rosto': 'hand resting softly against cheek, jawline, or near lips',
-      'cabeca-inclinada': 'head gently tilted to one side creating a natural neck line',
+      'mao-rosto': 'hand resting softly against cheek, jawline, or touching lips',
       'mao-para-camera': 'hand reaching forward toward the lens creating foreground depth',
-      'sorriso-espontaneo': 'genuine candid laugh or spontaneous relaxed smile',
+      'mao-ombro': 'hand resting gently on own shoulder',
+      'sinal-paz': 'making a relaxed peace (V) sign near the face',
+      'interagindo-produto':
+        'hand/body interacting naturally with the product in a functional gesture, never presenting it artificially toward the lens',
+      outro: '',
+    },
+    modelGaze: {
+      'olhando-camera': 'direct focused gaze into the camera lens',
+      'olhando-lado': 'head turned sideways gazing into the distance off-frame',
+      'olhando-baixo': 'head slightly lowered looking downward',
+      'olhando-cima': 'chin tilted upward gazing toward the light above',
+      'olhando-sobre-ombro': 'turning head to look back over the shoulder',
+      'cabeca-inclinada': 'head gently tilted to one side creating a natural neck line',
       outro: '',
     },
     animalSpecies: {
@@ -571,10 +545,7 @@ export const PROMPT_EN: PromptLocale = {
       'sobre-ombro':
         'Layered depth framing with a soft out-of-focus foreground edge leading directly into the tack-sharp subject',
     },
-    attitude: {
-      'enquadramento-assimetrico':
-        'Bold asymmetric edge-crop (face or body partially cropped by the frame border), creating graphic tension and intentional negative space',
-    },
+    attitude: {},
   },
   contextual: {
     cameraEffect: {
@@ -663,7 +634,7 @@ export const PROMPT_EN: PromptLocale = {
       angleLine: (text) => `Camera Angle: ${text}.`,
       framingLine: (text) => `Framing & Composition: ${text}.`,
       filmLine: (text) => `Film/Finish: ${text}.`,
-      attitudeLine: (text) => `Subject Action: ${text}.`,
+      attitudeLine: (text) => `Expressions: ${text}.`,
       outputAspectRatioLine: (ratioText) => `Output aspect ratio: ${ratioText}.`,
       geminiOutroAction:
         'Required action: for any field marked [PROPOSE NON-TRADITIONAL OPTIONS], propose 3 unconventional creative options and ask for my choice before generating the image.',

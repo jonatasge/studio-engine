@@ -7,6 +7,8 @@ import {
   isFramingAllowed,
   isHairLengthAllowed,
   isLightingAllowed,
+  isModelGazeAllowed,
+  isModelHandsAllowed,
   isModelPoseAllowed,
   isOutfitStyleAllowed,
 } from './compatibility';
@@ -25,9 +27,11 @@ import {
   LIGHTING_OPTIONS,
   MODEL_BODY_TYPE_OPTIONS,
   MODEL_ETHNICITY_OPTIONS,
+  MODEL_GAZE_OPTIONS,
   MODEL_HAIR_COLOR_OPTIONS,
   MODEL_HAIR_CUT_OPTIONS,
   MODEL_HAIR_LENGTH_OPTIONS,
+  MODEL_HANDS_OPTIONS,
   MODEL_OUTFIT_STYLE_OPTIONS,
   MODEL_POSE_OPTIONS,
   MODEL_SEX_OPTIONS,
@@ -51,9 +55,11 @@ import type {
   LightingId,
   ModelBodyTypeId,
   ModelEthnicityId,
+  ModelGazeId,
   ModelHairColorId,
   ModelHairCutId,
   ModelHairLengthId,
+  ModelHandsId,
   ModelOutfitStyleId,
   ModelPoseId,
   ModelSexId,
@@ -182,26 +188,76 @@ export function randomizeBoldDirection(
 
   const nextFilm: FilmStockId = pickDifferent(FILM_OPTIONS, current.film, rng);
 
-  const allowedAttitudes: readonly AttitudeId[] = ATTITUDE_OPTIONS.filter(
-    (a) =>
-      isSelectableId(a.id) &&
-      isAttitudeAllowed(a.id, {
-        includeProduct: current.includeProduct,
-        scenario: nextScenario,
-        framing: nextFraming,
-        angleVertical: nextAngleVertical,
-        angleHorizontal: nextAngleHorizontal,
-        cameraEffect: nextCameraEffect,
-      })
-  ).map((a) => a.id);
-  const nextAttitude: AttitudeId = pickFromIds(allowedAttitudes, current.attitude, rng);
-
-  // If the model already has a concrete pose incompatible with the newly rolled scene, re-roll pose.
+  // If the model already has a concrete pose/expression incompatible with the newly rolled scene, re-roll it.
+  let nextAttitude = current.attitude;
   let nextModelPose = current.modelPose;
+  let nextModelHands = current.modelHands;
+  let nextModelGaze = current.modelGaze;
   let nextAnimalSpecies = current.animalSpecies;
   let nextAnimalPose = current.animalPose;
 
   if (nextMode === 'com-modelo') {
+    if (
+      isConcreteId(current.attitude) &&
+      !isAttitudeAllowed(current.attitude, {
+        framing: nextFraming,
+        angleHorizontal: nextAngleHorizontal,
+        angleVertical: nextAngleVertical,
+        modelGaze: nextModelGaze,
+      })
+    ) {
+      const allowedAttitudes: readonly AttitudeId[] = ATTITUDE_OPTIONS.filter(
+        (a) =>
+          isSelectableId(a.id) &&
+          isAttitudeAllowed(a.id, {
+            framing: nextFraming,
+            angleHorizontal: nextAngleHorizontal,
+            angleVertical: nextAngleVertical,
+            modelGaze: nextModelGaze,
+          })
+      ).map((a) => a.id);
+      nextAttitude = pickFromIds(allowedAttitudes, current.attitude, rng);
+    }
+    if (
+      isConcreteId(current.modelHands) &&
+      !isModelHandsAllowed(current.modelHands, {
+        includeProduct: current.includeProduct,
+        scenario: nextScenario,
+        angleHorizontal: nextAngleHorizontal,
+        modelOutfitStyle: current.modelOutfitStyle,
+      })
+    ) {
+      const allowedHands: readonly ModelHandsId[] = MODEL_HANDS_OPTIONS.filter(
+        (h) =>
+          isSelectableId(h.id) &&
+          isModelHandsAllowed(h.id, {
+            includeProduct: current.includeProduct,
+            scenario: nextScenario,
+            angleHorizontal: nextAngleHorizontal,
+            modelOutfitStyle: current.modelOutfitStyle,
+          })
+      ).map((h) => h.id);
+      nextModelHands = pickFromIds(allowedHands, current.modelHands, rng);
+    }
+    if (
+      isConcreteId(current.modelGaze) &&
+      !isModelGazeAllowed(current.modelGaze, {
+        angleHorizontal: nextAngleHorizontal,
+        angleVertical: nextAngleVertical,
+        attitude: nextAttitude,
+      })
+    ) {
+      const allowedGaze: readonly ModelGazeId[] = MODEL_GAZE_OPTIONS.filter(
+        (g) =>
+          isSelectableId(g.id) &&
+          isModelGazeAllowed(g.id, {
+            angleHorizontal: nextAngleHorizontal,
+            angleVertical: nextAngleVertical,
+            attitude: nextAttitude,
+          })
+      ).map((g) => g.id);
+      nextModelGaze = pickFromIds(allowedGaze, current.modelGaze, rng);
+    }
     if (
       isConcreteId(current.animalSpecies) &&
       !isAnimalSpeciesAllowed(current.animalSpecies, nextScenario)
@@ -280,6 +336,8 @@ export function randomizeBoldDirection(
     film: nextFilm,
     attitude: nextAttitude,
     modelPose: nextModelPose,
+    modelHands: nextModelHands,
+    modelGaze: nextModelGaze,
     animalSpecies: nextAnimalSpecies,
     animalPose: nextAnimalPose,
     activePreset: null,
@@ -318,32 +376,27 @@ export function randomizeModelAppearance(
     nextFraming = pickFromIds(allowedFramings, current.framing, rng);
   }
 
-  let nextAttitude = current.attitude;
-  if (
-    isConcreteId(nextAttitude) &&
-    !isAttitudeAllowed(nextAttitude, {
-      includeProduct: current.includeProduct,
-      scenario: current.scenario,
-      framing: nextFraming,
-      angleVertical: current.angleVertical,
-      angleHorizontal: current.angleHorizontal,
-      cameraEffect: current.cameraEffect,
-    })
-  ) {
-    const allowedAttitudes: readonly AttitudeId[] = ATTITUDE_OPTIONS.filter(
-      (a) =>
-        isSelectableId(a.id) &&
-        isAttitudeAllowed(a.id, {
-          includeProduct: current.includeProduct,
-          scenario: current.scenario,
-          framing: nextFraming,
-          angleVertical: current.angleVertical,
-          angleHorizontal: current.angleHorizontal,
-          cameraEffect: current.cameraEffect,
-        })
-    ).map((a) => a.id);
-    nextAttitude = pickFromIds(allowedAttitudes, current.attitude, rng);
-  }
+  const allowedAttitudes: readonly AttitudeId[] = ATTITUDE_OPTIONS.filter(
+    (a) =>
+      isSelectableId(a.id) &&
+      isAttitudeAllowed(a.id, {
+        framing: nextFraming,
+        angleHorizontal: current.angleHorizontal,
+        angleVertical: current.angleVertical,
+      })
+  ).map((a) => a.id);
+  const nextAttitude: AttitudeId = pickFromIds(allowedAttitudes, current.attitude, rng);
+
+  const allowedGaze: readonly ModelGazeId[] = MODEL_GAZE_OPTIONS.filter(
+    (g) =>
+      isSelectableId(g.id) &&
+      isModelGazeAllowed(g.id, {
+        angleHorizontal: current.angleHorizontal,
+        angleVertical: current.angleVertical,
+        attitude: nextAttitude,
+      })
+  ).map((g) => g.id);
+  const modelGaze: ModelGazeId = pickFromIds(allowedGaze, current.modelGaze, rng);
 
   const allowedSpecies: readonly AnimalSpeciesId[] = ANIMAL_SPECIES_OPTIONS.filter(
     (s) => isSelectableId(s.id) && isAnimalSpeciesAllowed(s.id, current.scenario)
@@ -409,6 +462,18 @@ export function randomizeModelAppearance(
   ).map((p) => p.id);
   const modelPose: ModelPoseId = pickFromIds(allowedPoses, current.modelPose, rng);
 
+  const allowedHands: readonly ModelHandsId[] = MODEL_HANDS_OPTIONS.filter(
+    (h) =>
+      isSelectableId(h.id) &&
+      isModelHandsAllowed(h.id, {
+        includeProduct: current.includeProduct,
+        scenario: current.scenario,
+        angleHorizontal: current.angleHorizontal,
+        modelOutfitStyle,
+      })
+  ).map((h) => h.id);
+  const modelHands: ModelHandsId = pickFromIds(allowedHands, current.modelHands, rng);
+
   const cleared = clearRolledCustomFields(current, [
     ...(current.modelReference ? [] : (['modelSex', 'modelEthnicity', 'modelBodyType'] as const)),
     'modelHairColor',
@@ -416,6 +481,9 @@ export function randomizeModelAppearance(
     'modelHairLength',
     'modelOutfitStyle',
     'modelPose',
+    'modelHands',
+    'modelGaze',
+    'attitude',
     'animalSpecies',
     'animalPose',
   ]);
@@ -434,6 +502,8 @@ export function randomizeModelAppearance(
     modelHairLength,
     modelOutfitStyle,
     modelPose,
+    modelHands,
+    modelGaze,
     animalSpecies,
     animalPose,
   };

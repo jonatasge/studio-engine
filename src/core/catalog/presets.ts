@@ -22,7 +22,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       angleRoll: 'reto',
       framing: 'corpo-inteiro',
       film: 'kodak-portra-400',
-      attitude: 'ignorando-camera',
+      attitude: 'outro',
     },
   },
   {
@@ -43,7 +43,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       angleRoll: 'reto',
       framing: 'corpo-inteiro',
       film: 'kodak-ektar-100',
-      attitude: 'olhar-dominante',
+      attitude: 'outro',
     },
   },
   {
@@ -65,7 +65,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       angleRoll: 'reto',
       framing: 'emoldurado',
       film: 'cinestill-800t',
-      attitude: 'ignorando-camera',
+      attitude: 'outro',
     },
   },
   {
@@ -86,7 +86,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       angleRoll: 'reto',
       framing: 'linhas-guia',
       film: 'medio-formato-cru',
-      attitude: 'enquadramento-assimetrico',
+      attitude: 'outro',
     },
   },
   {
@@ -107,7 +107,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       angleRoll: 'reto',
       framing: 'simetrico',
       film: 'medio-formato-cru',
-      attitude: 'enquadramento-assimetrico',
+      attitude: 'outro',
     },
   },
   {
@@ -128,7 +128,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       angleRoll: 'angulo-holandes',
       framing: 'plano-medio',
       film: 'pb-35mm-puxado',
-      attitude: 'enquadramento-assimetrico',
+      attitude: 'outro',
     },
   },
   {
@@ -150,7 +150,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       angleRoll: 'reto',
       framing: 'close-up',
       film: 'medio-formato-cru',
-      attitude: 'enquadramento-assimetrico',
+      attitude: 'outro',
     },
   },
   {
@@ -171,7 +171,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       angleRoll: 'reto',
       framing: 'plano-aberto',
       film: 'kodak-portra-400',
-      attitude: 'ignorando-camera',
+      attitude: 'outro',
     },
   },
   {
@@ -193,7 +193,7 @@ export const DIRECTION_PRESETS: readonly DirectionPreset[] = [
       angleRoll: 'reto',
       framing: 'simetrico',
       film: 'kodak-ektar-100',
-      attitude: 'enquadramento-assimetrico',
+      attitude: 'outro',
     },
   },
 ];

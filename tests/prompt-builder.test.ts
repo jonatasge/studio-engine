@@ -38,20 +38,40 @@ describe('prompt-builder', () => {
     expect(prompt).toContain('escala milimétrica real');
   });
 
-  it('includes attitude block only when mode is com-modelo and omits it in still mode', () => {
+  it('includes expression block only when mode is com-modelo and omits it in still mode', () => {
     const withModel = buildPrompt({
       ...DEFAULT_STATE,
       mode: 'com-modelo',
-      attitude: 'olhar-dominante',
+      attitude: 'outro',
+      customValues: { attitude: 'sorriso sutil' },
+      explicitOutros: ['attitude'],
     });
     const stillOnly = buildPrompt({
       ...DEFAULT_STATE,
       mode: 'still',
-      attitude: 'olhar-dominante',
+      attitude: 'outro',
+      customValues: { attitude: 'sorriso sutil' },
+      explicitOutros: ['attitude'],
     });
 
-    expect(withModel).toContain('Atitude/Ação:');
-    expect(stillOnly).not.toContain('Atitude/Ação:');
+    expect(withModel).toContain('Expressões:');
+    expect(stillOnly).not.toContain('Expressões:');
+  });
+
+  it('combines posture, hands, gaze, and facial expression without conflict', () => {
+    const combined = buildPrompt({
+      ...DEFAULT_STATE,
+      mode: 'com-modelo',
+      modelPose: 'encostado-parede',
+      modelHands: 'mao-cabelo',
+      modelGaze: 'olhando-sobre-ombro',
+      attitude: 'olhar-sedutor',
+    });
+
+    expect(combined).toContain('encostado lateralmente ou de costas na parede');
+    expect(combined).toContain('uma mão passando pelos fios de cabelo');
+    expect(combined).toContain('virando o rosto para olhar sobre o ombro');
+    expect(combined).toContain('Expressões: olhar lânguido e sedutor');
   });
 
   it('adapts Anti-AI lock to shooting mode (never leaks skin terms into Still mode)', () => {
