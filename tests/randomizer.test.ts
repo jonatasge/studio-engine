@@ -41,7 +41,7 @@ describe('randomizeBoldDirection', () => {
   it('changes scenario, lighting, lens, cameraEffect, angle axes, framing, film, format, and attitude away from the immediately previous roll', () => {
     const next = randomizeBoldDirection(
       DEFAULT_STATE,
-      createSequenceRng([0.2, 0.3, 0.5, 0.6, 0.4, 0.35, 0.45, 0.7, 0.8, 0.1, 0.25])
+      createSequenceRng([0.2, 0.3, 0.5, 0.6, 0.4, 0.35, 0.45, 0.7, 0.5, 0.1, 0.25])
     );
 
     expect(next.format).not.toBe(DEFAULT_STATE.format);

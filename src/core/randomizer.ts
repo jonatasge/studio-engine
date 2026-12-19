@@ -186,9 +186,11 @@ export function randomizeBoldDirection(
     nextAngleVertical === 'vista-topo'
       ? 'frontal'
       : pickDifferent(ANGLE_HORIZONTAL_OPTIONS, current.angleHorizontal, rng);
+  const resolvedAngleVertical: AngleVerticalId =
+    nextAngleHorizontal === 'ponto-de-vista-pov' ? 'outro' : nextAngleVertical;
   const nextAngleRoll: AngleRollId =
-    nextAngleVertical === 'vista-topo'
-      ? 'reto'
+    resolvedAngleVertical === 'vista-topo' || nextAngleHorizontal === 'ponto-de-vista-pov'
+      ? 'outro'
       : pickDifferent(ANGLE_ROLL_OPTIONS, current.angleRoll, rng);
 
   const allowedFramings: readonly FramingCompositionId[] = FRAMING_OPTIONS.filter(
@@ -219,7 +221,7 @@ export function randomizeBoldDirection(
       !isAttitudeAllowed(current.attitude, {
         framing: nextFraming,
         angleHorizontal: nextAngleHorizontal,
-        angleVertical: nextAngleVertical,
+        angleVertical: resolvedAngleVertical,
         modelGaze: nextModelGaze,
       })
     ) {
@@ -229,7 +231,7 @@ export function randomizeBoldDirection(
           isAttitudeAllowed(a.id, {
             framing: nextFraming,
             angleHorizontal: nextAngleHorizontal,
-            angleVertical: nextAngleVertical,
+            angleVertical: resolvedAngleVertical,
             modelGaze: nextModelGaze,
           })
       ).map((a) => a.id);
@@ -260,7 +262,7 @@ export function randomizeBoldDirection(
       isConcreteId(current.modelGaze) &&
       !isModelGazeAllowed(current.modelGaze, {
         angleHorizontal: nextAngleHorizontal,
-        angleVertical: nextAngleVertical,
+        angleVertical: resolvedAngleVertical,
         attitude: nextAttitude,
       })
     ) {
@@ -269,7 +271,7 @@ export function randomizeBoldDirection(
           isSelectableId(g.id) &&
           isModelGazeAllowed(g.id, {
             angleHorizontal: nextAngleHorizontal,
-            angleVertical: nextAngleVertical,
+            angleVertical: resolvedAngleVertical,
             attitude: nextAttitude,
           })
       ).map((g) => g.id);
@@ -348,7 +350,7 @@ export function randomizeBoldDirection(
     lighting: nextLighting,
     lens: nextLens,
     cameraEffect: nextCameraEffect,
-    angleVertical: nextAngleVertical,
+    angleVertical: resolvedAngleVertical,
     angleHorizontal: nextAngleHorizontal,
     angleRoll: nextAngleRoll,
     framing: nextFraming,

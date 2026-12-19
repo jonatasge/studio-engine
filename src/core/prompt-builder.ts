@@ -94,6 +94,15 @@ export function resolveAnglePrompt(
     return verticalText;
   }
 
+  // First-person POV is exclusive and ignores vertical/roll axes
+  if (angleHorizontal === 'ponto-de-vista-pov') {
+    return (
+      (!includeProduct ? locale.noProductOverrides.angleHorizontal[angleHorizontal] : undefined) ??
+      (mode === 'still' ? locale.stillOverrides.angleHorizontal[angleHorizontal] : undefined) ??
+      locale.options.angleHorizontal[angleHorizontal]
+    );
+  }
+
   const parts: string[] = [verticalText];
 
   if (angleHorizontal !== 'frontal') {

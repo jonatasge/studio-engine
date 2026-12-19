@@ -47,6 +47,12 @@ function getFieldNote(config: PickerFieldConfig, state: PromptDirectorState): st
   ) {
     return 'Ignorado em Vista de Topo (90°)';
   }
+  if (
+    state.angleHorizontal === 'ponto-de-vista-pov' &&
+    (config.key === 'angleVertical' || config.key === 'angleRoll')
+  ) {
+    return 'Ignorado em Ponto de Vista (POV)';
+  }
   return '';
 }
 

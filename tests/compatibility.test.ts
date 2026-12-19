@@ -87,6 +87,17 @@ describe('compatibility matrix & fuzzing', () => {
     expect(result.conflictingFields.has('modelHairCut')).toBe(true);
     expect(result.conflictingFields.has('modelHairLength')).toBe(true);
     expect(result.conflictingFields.has('modelPose')).toBe(true);
+
+    const povConflict = detectCombinationConflicts({
+      ...DEFAULT_STATE,
+      angleHorizontal: 'ponto-de-vista-pov',
+      angleVertical: 'contra-plongee',
+      angleRoll: 'angulo-holandes',
+    });
+    expect(povConflict.warnings.length).toBeGreaterThanOrEqual(1);
+    expect(povConflict.conflictingFields.has('angleHorizontal')).toBe(true);
+    expect(povConflict.conflictingFields.has('angleVertical')).toBe(true);
+    expect(povConflict.conflictingFields.has('angleRoll')).toBe(true);
   });
 
   it('enforces specific unit compatibility predicates', () => {

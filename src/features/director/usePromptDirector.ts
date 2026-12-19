@@ -43,6 +43,12 @@ export function isPickerFieldDisabled(state: PromptDirectorState, key: CustomFie
   if (state.angleVertical === 'vista-topo' && (key === 'angleHorizontal' || key === 'angleRoll')) {
     return true;
   }
+  if (
+    state.angleHorizontal === 'ponto-de-vista-pov' &&
+    (key === 'angleVertical' || key === 'angleRoll')
+  ) {
+    return true;
+  }
   return false;
 }
 
@@ -164,13 +170,7 @@ function clearConflictKeys(
     explicitOutros: state.explicitOutros.filter((k) => !keySet.has(k)),
   };
   for (const key of keySet) {
-    if (key === 'angleHorizontal') {
-      cleared.angleHorizontal = 'frontal';
-    } else if (key === 'angleRoll') {
-      cleared.angleRoll = 'reto';
-    } else {
-      (cleared as unknown as Record<string, unknown>)[key] = 'outro';
-    }
+    (cleared as unknown as Record<string, unknown>)[key] = 'outro';
   }
   return cleared;
 }

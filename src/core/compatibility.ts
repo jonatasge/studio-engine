@@ -531,6 +531,20 @@ export function evaluateStateConflicts(state: PromptDirectorState): ConflictRepo
   }
 
   if (
+    state.angleHorizontal === 'ponto-de-vista-pov' &&
+    (!isFreeOrCustom(state.angleVertical) || !isFreeOrCustom(state.angleRoll))
+  ) {
+    const conflictingAngleFields: CustomFieldKey[] = ['angleHorizontal'];
+    if (!isFreeOrCustom(state.angleVertical)) conflictingAngleFields.push('angleVertical');
+    if (!isFreeOrCustom(state.angleRoll)) conflictingAngleFields.push('angleRoll');
+    addConflict(
+      'POV (1ª pessoa) conflita com outros eixos de ângulo (vertical ou rotação).',
+      'First-person POV conflicts with other camera angle axes (vertical or roll).',
+      ...conflictingAngleFields
+    );
+  }
+
+  if (
     state.mode === 'com-modelo' &&
     state.angleHorizontal === 'vista-costas' &&
     state.framing === 'close-up'
