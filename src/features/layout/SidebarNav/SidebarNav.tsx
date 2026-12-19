@@ -5,15 +5,12 @@ import type { NavSectionId } from '../../../core/catalog';
 import { getRouteForNav } from '../../../core/routes';
 import { isFieldSelected, isPickerFieldDisabled } from '../../director/usePromptDirector';
 import type { PromptDirectorState } from '../../../types/prompt';
-import { Button } from '../../../shared/components/atoms/Button/Button';
 import { cn } from '../../../shared/utils/cn';
 import styles from './SidebarNav.module.css';
 
 interface SidebarNavProps {
   state: PromptDirectorState;
   onNavigate?: () => void;
-  onRandomizeDirection: () => void;
-  onRandomizeModel: () => void;
 }
 
 function renderNavIcon(id: NavSectionId): ReactNode {
@@ -160,12 +157,7 @@ function renderNavIcon(id: NavSectionId): ReactNode {
   );
 }
 
-export function SidebarNav({
-  state,
-  onNavigate,
-  onRandomizeDirection,
-  onRandomizeModel,
-}: SidebarNavProps) {
+export function SidebarNav({ state, onNavigate }: SidebarNavProps) {
   const directionGroups = SIDEBAR_PICKER_GROUPS.filter((g) => g.section === 'direction');
   const modelGroups = SIDEBAR_PICKER_GROUPS.filter((g) => g.section === 'model');
   const animalGroups = SIDEBAR_PICKER_GROUPS.filter((g) => g.section === 'animal');
@@ -235,15 +227,6 @@ export function SidebarNav({
           )
         )}
       </nav>
-
-      <div className={styles['sidebar-nav__randomize-bar']}>
-        <Button size="sm" title="Sortear direção" onClick={onRandomizeDirection}>
-          <span>🎲 Direção</span>
-        </Button>
-        <Button size="sm" title="Sortear modelo" onClick={onRandomizeModel}>
-          <span>🎲 Modelo</span>
-        </Button>
-      </div>
     </aside>
   );
 }

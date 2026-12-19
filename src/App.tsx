@@ -255,16 +255,7 @@ export function App() {
 
       {viewMode === 'catalog' ? (
         <CatalogBottomSheet selectedCount={selectedCount} onClose={handleGoBoard}>
-          <FlowWorkspace
-            centerRef={centerRef}
-            sidebar={
-              <SidebarNav
-                state={state}
-                onRandomizeDirection={handleRandomizeDirection}
-                onRandomizeModel={handleRandomizeModel}
-              />
-            }
-          >
+          <FlowWorkspace centerRef={centerRef} sidebar={<SidebarNav state={state} />}>
             <Routes>
               <Route
                 path={NAV_ROUTES.produto}
