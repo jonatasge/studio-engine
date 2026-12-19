@@ -324,6 +324,13 @@ export const PROMPT_EN: PromptLocale = {
       'senior-60-mais': 'distinguished senior in 60s+ with authentic mature features',
       outro: '',
     },
+    modelHeight: {
+      baixo: 'short / petite stature with natural proportions',
+      'estatura-media': 'average proportional height',
+      alto: 'tall, elongated stature',
+      'muito-alto': 'very tall, imposing stature (6ft 1in+ / 1.85m+)',
+      outro: '',
+    },
     modelTattoos: {
       'sem-tatuagens': 'clean unblemished skin with zero tattoos',
       'discretas-fineline': 'subtle minimalist fine-line tattoos on wrist, forearm, or collarbone',

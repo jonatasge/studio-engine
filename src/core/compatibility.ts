@@ -59,6 +59,16 @@ const MACRO_ALLOWED_FRAMINGS: ReadonlySet<FramingCompositionId> = new Set([
   'plano-medio',
 ]);
 
+export const POV_HIDDEN_MODEL_FIELDS: readonly CustomFieldKey[] = [
+  'attitude',
+  'modelGaze',
+  'modelFacialHair',
+  'modelMakeup',
+  'modelHairColor',
+  'modelHairCut',
+  'modelHairLength',
+];
+
 const MACRO_DISALLOWED_VERTICAL_ANGLES: ReadonlySet<AngleVerticalId> = new Set([
   'vista-topo',
   'contra-plongee-extremo',
@@ -542,6 +552,21 @@ export function evaluateStateConflicts(state: PromptDirectorState): ConflictRepo
       'First-person POV conflicts with other camera angle axes (vertical or roll).',
       ...conflictingAngleFields
     );
+  }
+
+  if (state.mode !== 'still' && state.angleHorizontal === 'ponto-de-vista-pov') {
+    const hiddenSelected = POV_HIDDEN_MODEL_FIELDS.filter((key) => {
+      const value = state[key];
+      return typeof value === 'string' && !isFreeOrCustom(value);
+    });
+    if (hiddenSelected.length > 0) {
+      addConflict(
+        'POV (1ª pessoa) não exibe rosto, expressão, olhar, maquiagem ou cabelo do modelo.',
+        'First-person POV does not show the model’s face, expression, gaze, makeup, or hair.',
+        'angleHorizontal',
+        ...hiddenSelected
+      );
+    }
   }
 
   if (

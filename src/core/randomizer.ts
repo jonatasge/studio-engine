@@ -36,6 +36,7 @@ import {
   MODEL_HAIR_CUT_OPTIONS,
   MODEL_HAIR_LENGTH_OPTIONS,
   MODEL_HANDS_OPTIONS,
+  MODEL_HEIGHT_OPTIONS,
   MODEL_MAKEUP_OPTIONS,
   MODEL_OUTFIT_STYLE_OPTIONS,
   MODEL_POSE_OPTIONS,
@@ -61,6 +62,7 @@ import type {
   LensId,
   LightingId,
   ModelAgeId,
+  ModelHeightId,
   ModelBodyTypeId,
   ModelEthnicityId,
   ModelFacialHairId,
@@ -340,6 +342,7 @@ export function randomizeBoldDirection(
     'attitude',
   ]);
 
+  const isPov = nextAngleHorizontal === 'ponto-de-vista-pov';
   const nextState: PromptDirectorState = {
     ...current,
     ...directionCleared,
@@ -355,10 +358,15 @@ export function randomizeBoldDirection(
     angleRoll: nextAngleRoll,
     framing: nextFraming,
     film: nextFilm,
-    attitude: nextAttitude,
+    attitude: isPov ? 'outro' : nextAttitude,
     modelPose: nextModelPose,
     modelHands: nextModelHands,
-    modelGaze: nextModelGaze,
+    modelGaze: isPov ? 'outro' : nextModelGaze,
+    modelFacialHair: isPov ? 'outro' : current.modelFacialHair,
+    modelMakeup: isPov ? 'outro' : current.modelMakeup,
+    modelHairColor: isPov ? 'outro' : current.modelHairColor,
+    modelHairCut: isPov ? 'outro' : current.modelHairCut,
+    modelHairLength: isPov ? 'outro' : current.modelHairLength,
     animalSpecies: nextAnimalSpecies,
     animalPose: nextAnimalPose,
     activePreset: null,
@@ -447,6 +455,9 @@ export function randomizeModelAppearance(
   const modelAge: ModelAgeId = current.modelReference
     ? current.modelAge
     : pickDifferent(MODEL_AGE_OPTIONS, current.modelAge, rng);
+  const modelHeight: ModelHeightId = current.modelReference
+    ? current.modelHeight
+    : pickDifferent(MODEL_HEIGHT_OPTIONS, current.modelHeight, rng);
   const modelTattoos: ModelTattooId = current.modelReference
     ? current.modelTattoos
     : pickDifferent(MODEL_TATTOO_OPTIONS, current.modelTattoos, rng);
@@ -518,6 +529,7 @@ export function randomizeModelAppearance(
           'modelEthnicity',
           'modelBodyType',
           'modelAge',
+          'modelHeight',
           'modelTattoos',
           'modelFacialHair',
         ] as const)),
@@ -534,26 +546,28 @@ export function randomizeModelAppearance(
     'animalPose',
   ]);
 
+  const isPov = current.angleHorizontal === 'ponto-de-vista-pov';
   const nextState: PromptDirectorState = {
     ...current,
     ...cleared,
     mode: nextMode,
     framing: nextFraming,
-    attitude: nextAttitude,
+    attitude: isPov ? 'outro' : nextAttitude,
     modelSex,
     modelEthnicity,
     modelBodyType,
     modelAge,
+    modelHeight,
     modelTattoos,
-    modelFacialHair,
-    modelMakeup,
-    modelHairColor,
-    modelHairCut,
-    modelHairLength,
+    modelFacialHair: isPov ? 'outro' : modelFacialHair,
+    modelMakeup: isPov ? 'outro' : modelMakeup,
+    modelHairColor: isPov ? 'outro' : modelHairColor,
+    modelHairCut: isPov ? 'outro' : modelHairCut,
+    modelHairLength: isPov ? 'outro' : modelHairLength,
     modelOutfitStyle,
     modelPose,
     modelHands,
-    modelGaze,
+    modelGaze: isPov ? 'outro' : modelGaze,
     animalSpecies,
     animalPose,
   };

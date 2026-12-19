@@ -150,6 +150,8 @@ export type ModelBodyTypeId =
 export type ModelAgeId =
   'livre' | 'jovem-20s' | 'adulto-30s' | 'maduro-40s-50s' | 'senior-60-mais' | 'outro';
 
+export type ModelHeightId = 'livre' | 'baixo' | 'estatura-media' | 'alto' | 'muito-alto' | 'outro';
+
 export type ModelTattooId =
   'livre' | 'sem-tatuagens' | 'discretas-fineline' | 'braco-fechado' | 'pescoco-maos' | 'outro';
 
@@ -324,6 +326,7 @@ export type CustomFieldKey =
   | 'modelEthnicity'
   | 'modelBodyType'
   | 'modelAge'
+  | 'modelHeight'
   | 'modelTattoos'
   | 'modelFacialHair'
   | 'modelMakeup'
@@ -410,6 +413,7 @@ export interface PromptDirectorState {
   modelEthnicity: ModelEthnicityId;
   modelBodyType: ModelBodyTypeId;
   modelAge: ModelAgeId;
+  modelHeight: ModelHeightId;
   modelTattoos: ModelTattooId;
   modelFacialHair: ModelFacialHairId;
   modelMakeup: ModelMakeupId;

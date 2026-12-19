@@ -4,6 +4,7 @@ import type {
   CatalogOption,
   ModelAccessoryId,
   ModelAgeId,
+  ModelHeightId,
   ModelBodyTypeId,
   ModelEthnicityId,
   ModelFacialHairId,
@@ -139,6 +140,29 @@ export const MODEL_AGE_OPTIONS: readonly CatalogOption<ModelAgeId>[] = withOutro
     label: 'Sênior (60+)',
     shortLabel: '60+ anos',
     imageUrl: './options/model/age/senior-60-mais.jpg',
+  },
+]);
+
+export const MODEL_HEIGHT_OPTIONS: readonly CatalogOption<ModelHeightId>[] = withOutroAndLivre([
+  {
+    id: 'baixo',
+    label: 'Baixa Estatura',
+    shortLabel: 'Baixo',
+  },
+  {
+    id: 'estatura-media',
+    label: 'Estatura Média',
+    shortLabel: 'Média',
+  },
+  {
+    id: 'alto',
+    label: 'Alto(a)',
+    shortLabel: 'Alto',
+  },
+  {
+    id: 'muito-alto',
+    label: 'Muito Alto(a) (1,85m+)',
+    shortLabel: 'Muito alto',
   },
 ]);
 

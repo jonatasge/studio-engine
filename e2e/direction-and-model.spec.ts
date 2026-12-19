@@ -127,7 +127,7 @@ test.describe('Direção Fotográfica, Modelo & Regras Contextuais', () => {
 
     await page.getByTestId('back-to-board-btn').click();
     await expect(page.getByTestId('board-section-model')).toContainText('Feminino');
-    await expect(page.getByTestId('board-section-model')).toContainText('Cachorro');
+    await expect(page.getByTestId('board-section-scene')).toContainText('Cachorro');
   });
 
   test('exibe modal de confirmação quando opção conflita com parâmetros já selecionados', async ({

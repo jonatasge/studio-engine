@@ -7,6 +7,7 @@ import {
   findOption,
   findPreset,
 } from '../../core/catalog';
+import { POV_HIDDEN_MODEL_FIELDS } from '../../core/compatibility';
 import { randomizeBoldDirection, randomizeModelAppearance } from '../../core/randomizer';
 import { loadDraftState, saveDraftState } from '../../services/storage';
 import type {
@@ -32,6 +33,7 @@ export function isPickerFieldDisabled(state: PromptDirectorState, key: CustomFie
       key === 'modelEthnicity' ||
       key === 'modelBodyType' ||
       key === 'modelAge' ||
+      key === 'modelHeight' ||
       key === 'modelTattoos' ||
       key === 'modelFacialHair')
   ) {
@@ -45,7 +47,7 @@ export function isPickerFieldDisabled(state: PromptDirectorState, key: CustomFie
   }
   if (
     state.angleHorizontal === 'ponto-de-vista-pov' &&
-    (key === 'angleVertical' || key === 'angleRoll')
+    (key === 'angleVertical' || key === 'angleRoll' || POV_HIDDEN_MODEL_FIELDS.includes(key))
   ) {
     return true;
   }

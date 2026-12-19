@@ -14,6 +14,7 @@ import type {
   OutputAspectRatioId,
   ModelAccessoryId,
   ModelAgeId,
+  ModelHeightId,
   ModelBodyTypeId,
   ModelEthnicityId,
   ModelFacialHairId,
@@ -58,6 +59,7 @@ export interface PromptLocale {
     modelEthnicity: Record<Exclude<ModelEthnicityId, 'livre'>, string>;
     modelBodyType: Record<Exclude<ModelBodyTypeId, 'livre'>, string>;
     modelAge: Record<Exclude<ModelAgeId, 'livre'>, string>;
+    modelHeight: Record<Exclude<ModelHeightId, 'livre'>, string>;
     modelTattoos: Record<Exclude<ModelTattooId, 'livre'>, string>;
     modelFacialHair: Record<Exclude<ModelFacialHairId, 'livre'>, string>;
     modelMakeup: Record<Exclude<ModelMakeupId, 'livre'>, string>;

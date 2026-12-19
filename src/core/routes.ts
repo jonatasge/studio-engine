@@ -30,6 +30,7 @@ export const NAV_ROUTES: Record<NavSectionId, string> = {
   modelEthnicity: '/model-profile',
   modelBodyType: '/model-profile',
   modelAge: '/model-profile',
+  modelHeight: '/model-profile',
   modelTattoos: '/model-profile',
   modelFacialHair: '/model-profile',
   modelHair: '/hair',

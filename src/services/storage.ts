@@ -24,6 +24,7 @@ import {
   MODEL_HAIR_CUT_OPTIONS,
   MODEL_HAIR_LENGTH_OPTIONS,
   MODEL_HANDS_OPTIONS,
+  MODEL_HEIGHT_OPTIONS,
   MODEL_MAKEUP_OPTIONS,
   MODEL_OUTFIT_STYLE_OPTIONS,
   MODEL_POSE_OPTIONS,
@@ -204,6 +205,9 @@ export function sanitizeState(raw: unknown): PromptDirectorState {
     modelAge: isValidId(MODEL_AGE_OPTIONS, candidate.modelAge)
       ? candidate.modelAge
       : DEFAULT_STATE.modelAge,
+    modelHeight: isValidId(MODEL_HEIGHT_OPTIONS, candidate.modelHeight)
+      ? candidate.modelHeight
+      : DEFAULT_STATE.modelHeight,
     modelTattoos: isValidId(MODEL_TATTOO_OPTIONS, candidate.modelTattoos)
       ? candidate.modelTattoos
       : DEFAULT_STATE.modelTattoos,

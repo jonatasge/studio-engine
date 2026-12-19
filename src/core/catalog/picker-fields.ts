@@ -27,6 +27,7 @@ import {
   MODEL_HAIR_CUT_OPTIONS,
   MODEL_HAIR_LENGTH_OPTIONS,
   MODEL_HANDS_OPTIONS,
+  MODEL_HEIGHT_OPTIONS,
   MODEL_MAKEUP_OPTIONS,
   MODEL_OUTFIT_STYLE_OPTIONS,
   MODEL_POSE_OPTIONS,
@@ -111,6 +112,12 @@ export const PICKER_FIELDS: readonly PickerFieldConfig[] = [
     label: 'Modelo — Faixa Etária',
     section: 'model',
     options: MODEL_AGE_OPTIONS,
+  },
+  {
+    key: 'modelHeight',
+    label: 'Modelo — Faixa de Altura',
+    section: 'model',
+    options: MODEL_HEIGHT_OPTIONS,
   },
   {
     key: 'modelTattoos',
@@ -214,6 +221,7 @@ export const SIDEBAR_PICKER_GROUPS: readonly PickerNavGroup[] = [
       'modelEthnicity',
       'modelBodyType',
       'modelAge',
+      'modelHeight',
       'modelTattoos',
       'modelFacialHair',
     ],

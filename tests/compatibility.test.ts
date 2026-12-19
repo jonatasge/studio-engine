@@ -93,11 +93,15 @@ describe('compatibility matrix & fuzzing', () => {
       angleHorizontal: 'ponto-de-vista-pov',
       angleVertical: 'contra-plongee',
       angleRoll: 'angulo-holandes',
+      modelHairColor: 'loiro',
+      attitude: 'sorriso-sutil',
     });
-    expect(povConflict.warnings.length).toBeGreaterThanOrEqual(1);
+    expect(povConflict.warnings.length).toBeGreaterThanOrEqual(2);
     expect(povConflict.conflictingFields.has('angleHorizontal')).toBe(true);
     expect(povConflict.conflictingFields.has('angleVertical')).toBe(true);
     expect(povConflict.conflictingFields.has('angleRoll')).toBe(true);
+    expect(povConflict.conflictingFields.has('modelHairColor')).toBe(true);
+    expect(povConflict.conflictingFields.has('attitude')).toBe(true);
   });
 
   it('enforces specific unit compatibility predicates', () => {

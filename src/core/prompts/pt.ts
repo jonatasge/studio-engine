@@ -324,6 +324,13 @@ export const PROMPT_PT: PromptLocale = {
       'senior-60-mais': 'sênior acima de 60 anos com traços maduros autênticos',
       outro: '',
     },
+    modelHeight: {
+      baixo: 'estatura baixa / petite com proporções naturais',
+      'estatura-media': 'estatura média proporcional',
+      alto: 'estatura alta e esguia',
+      'muito-alto': 'estatura muito alta e imponente (acima de 1,85 m)',
+      outro: '',
+    },
     modelTattoos: {
       'sem-tatuagens': 'pele limpa sem nenhuma tatuagem',
       'discretas-fineline':

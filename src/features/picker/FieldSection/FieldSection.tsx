@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import styles from './FieldSection.module.css';
 import type { PickerFieldConfig } from '../../../core/catalog';
+import { POV_HIDDEN_MODEL_FIELDS } from '../../../core/compatibility';
 import { Button } from '../../../shared/components/atoms/Button/Button';
 import { FieldGroup } from '../../../shared/components/molecules/FieldGroup/FieldGroup';
 import { Input } from '../../../shared/components/atoms/Input/Input';
@@ -33,6 +34,7 @@ function getFieldNote(config: PickerFieldConfig, state: PromptDirectorState): st
       config.key === 'modelEthnicity' ||
       config.key === 'modelBodyType' ||
       config.key === 'modelAge' ||
+      config.key === 'modelHeight' ||
       config.key === 'modelTattoos' ||
       config.key === 'modelFacialHair')
   ) {
@@ -52,6 +54,12 @@ function getFieldNote(config: PickerFieldConfig, state: PromptDirectorState): st
     (config.key === 'angleVertical' || config.key === 'angleRoll')
   ) {
     return 'Ignorado em Ponto de Vista (POV)';
+  }
+  if (
+    state.angleHorizontal === 'ponto-de-vista-pov' &&
+    POV_HIDDEN_MODEL_FIELDS.includes(config.key)
+  ) {
+    return 'Desativado em Ponto de Vista (POV) — não visível em 1ª pessoa';
   }
   return '';
 }

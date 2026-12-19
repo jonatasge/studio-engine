@@ -21,6 +21,7 @@ import {
   MODEL_HAIR_CUT_OPTIONS,
   MODEL_HAIR_LENGTH_OPTIONS,
   MODEL_HANDS_OPTIONS,
+  MODEL_HEIGHT_OPTIONS,
   MODEL_MAKEUP_OPTIONS,
   MODEL_OUTFIT_STYLE_OPTIONS,
   MODEL_POSE_OPTIONS,
@@ -327,6 +328,7 @@ function hasActiveHumanModel(state: PromptDirectorState): boolean {
     isFieldActive('modelEthnicity', state.modelEthnicity, state) ||
     isFieldActive('modelBodyType', state.modelBodyType, state) ||
     isFieldActive('modelAge', state.modelAge, state) ||
+    isFieldActive('modelHeight', state.modelHeight, state) ||
     isFieldActive('modelTattoos', state.modelTattoos, state) ||
     isFieldActive('modelFacialHair', state.modelFacialHair, state) ||
     isFieldActive('modelMakeup', state.modelMakeup, state) ||
@@ -446,6 +448,7 @@ function resolveModelAppearanceLines(
           pick('modelSex', locale.options.modelSex, state.modelSex),
           pick('modelEthnicity', locale.options.modelEthnicity, state.modelEthnicity),
           pick('modelAge', locale.options.modelAge, state.modelAge),
+          pick('modelHeight', locale.options.modelHeight, state.modelHeight),
           pick('modelBodyType', locale.options.modelBodyType, state.modelBodyType),
           pick('modelFacialHair', locale.options.modelFacialHair, state.modelFacialHair),
           pick('modelTattoos', locale.options.modelTattoos, state.modelTattoos),
@@ -832,6 +835,10 @@ export function buildDirectionSummary(state: PromptDirectorState): string {
     if (!state.modelReference && isFieldActive('modelAge', state.modelAge, state)) {
       const ag = findOption(MODEL_AGE_OPTIONS, state.modelAge);
       parts.push(ag.shortLabel ?? ag.label);
+    }
+    if (!state.modelReference && isFieldActive('modelHeight', state.modelHeight, state)) {
+      const ht = findOption(MODEL_HEIGHT_OPTIONS, state.modelHeight);
+      parts.push(ht.shortLabel ?? ht.label);
     }
     if (!state.modelReference && isFieldActive('modelTattoos', state.modelTattoos, state)) {
       const tt = findOption(MODEL_TATTOO_OPTIONS, state.modelTattoos);
