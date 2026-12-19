@@ -11,7 +11,6 @@ import styles from './SidebarNav.module.css';
 
 interface SidebarNavProps {
   state: PromptDirectorState;
-  mobileOpen: boolean;
   onNavigate?: () => void;
   onRandomizeDirection: () => void;
   onRandomizeModel: () => void;
@@ -163,7 +162,6 @@ function renderNavIcon(id: NavSectionId): ReactNode {
 
 export function SidebarNav({
   state,
-  mobileOpen,
   onNavigate,
   onRandomizeDirection,
   onRandomizeModel,
@@ -197,12 +195,11 @@ export function SidebarNav({
 
   return (
     <aside
-      className={cn(styles['sidebar-nav'], mobileOpen && styles['sidebar-nav--open'])}
+      className={styles['sidebar-nav']}
       aria-label="Navegação de categorias"
       data-testid="flow-sidebar"
-      data-open={mobileOpen ? 'true' : 'false'}
     >
-      <nav>
+      <nav className={styles['sidebar-nav__nav']}>
         <div className={styles['sidebar-nav__group']}>Início</div>
         {renderNavLink('produto', 'Ajustes', state.productDescription.trim().length > 0)}
         {renderNavLink('presets', 'Presets de Direção', state.activePreset !== null)}

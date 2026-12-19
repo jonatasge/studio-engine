@@ -2,7 +2,7 @@
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(11, 11, 11, 0.9);
+  background: rgba(11, 11, 11, 0.92);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border);
 }
@@ -10,23 +10,30 @@
 .app-header__inner {
   max-width: var(--container-max-width);
   margin: 0 auto;
-  padding: 0.5rem calc(var(--workspace-col-padding) + 0.25rem);
-  min-height: 44px;
+  padding: 0.55rem calc(var(--workspace-col-padding) + 0.5rem);
+  min-height: 52px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
 }
 
-.app-header__brand-group {
+.app-header__brand-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0.15rem 0;
   display: flex;
   align-items: center;
   gap: 0.65rem;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
 }
 
 .app-header__brand-mark {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 6px;
   border: 1px solid rgba(212, 175, 55, 0.5);
   background: var(--surface);
@@ -36,14 +43,14 @@
 }
 
 .app-header__brand-mark svg {
-  width: 12px;
-  height: 12px;
+  width: 13px;
+  height: 13px;
   color: var(--amber-lux);
 }
 
 .app-header__brand-title {
   margin: 0;
-  font-size: 0.69rem;
+  font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -57,31 +64,40 @@
   margin: 0 0.22rem;
 }
 
-.app-header__menu-btn {
-  display: none;
-  appearance: none;
-  border: none;
-  background: transparent;
-  color: var(--text-primary);
-  width: 32px;
-  height: 32px;
-  border-radius: 7px;
-  place-items: center;
-  cursor: pointer;
+.app-header__right {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
   flex-shrink: 0;
 }
 
-.app-header__menu-btn svg {
-  width: 16px;
-  height: 16px;
+.app-header__counter {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  white-space: nowrap;
 }
 
-@media (max-width: 1020px) {
-  .app-header__menu-btn {
-    display: grid;
+@media (max-width: 1023px) {
+  .app-header__inner {
+    padding: 0.5rem 0.85rem;
+    min-height: 48px;
   }
 
-  .app-header__inner {
-    padding: 0.5rem;
+  .app-header__brand-title {
+    font-size: 0.62rem;
+    letter-spacing: 0.11em;
+  }
+
+  .app-header__right {
+    gap: 0.5rem;
+  }
+
+  .app-header__counter {
+    display: none;
+  }
+
+  .app-header__desktop-prefix {
+    display: none;
   }
 }

@@ -32,24 +32,54 @@ describe('Studio Engine React UI', () => {
     cleanup();
   });
 
-  it('renders the 3-column workspace with Product & References active by default', () => {
+  it('renders the Direction Board at / with 3 categories, counter, and Ver Prompt CTA', () => {
     renderApp();
     expect(screen.getByText(/STUDIO ENGINE/i)).toBeTruthy();
-    expect(screen.getByText(/^Especificações$/i)).toBeTruthy();
-    expect(screen.getByLabelText(/Preview do prompt gerado/i)).toBeTruthy();
+    expect(screen.getByTestId('board-view')).toBeTruthy();
+    expect(screen.getByTestId('board-section-model')).toBeTruthy();
+    expect(screen.getByTestId('board-section-scene')).toBeTruthy();
+    expect(screen.getByTestId('board-section-camera')).toBeTruthy();
+    expect(screen.getByTestId('active-params-counter').textContent).toBe('0 parâmetros ativos');
+    expect(screen.getByTestId('view-prompt-btn')).toBeTruthy();
+  });
+
+  it('navigates from Board -> Catalog -> Board and allows swapping and removing cards', () => {
+    renderApp();
+
+    // Empty category CTA opens Catalog (Tela B) without PreviewPanel
+    fireEvent.click(screen.getByRole('button', { name: /Adicionar parâmetro em Câmera & Luz/i }));
+    expect(screen.getByTestId('flow-sidebar')).toBeTruthy();
+    expect(screen.queryByTestId('flow-output')).toBeNull();
+    expect(screen.getByTestId('back-to-board-btn').textContent).toContain('Voltar ao Quadro (0)');
+
+    // Select an option and return to Board
+    const editorialCard = screen.getAllByRole('button', { name: /Editorial/i })[0]!;
+    fireEvent.click(editorialCard);
+    expect(screen.getByTestId('back-to-board-btn').textContent).toContain('Voltar ao Quadro (1)');
+
+    fireEvent.click(screen.getByTestId('back-to-board-btn'));
+    expect(screen.getByTestId('board-view')).toBeTruthy();
+    expect(screen.getByTestId('active-params-counter').textContent).toBe('1 parâmetro ativo');
+    expect(screen.getAllByTestId('board-card')).toHaveLength(1);
+
+    // Non-empty category still shows "+ Adicionar" at the end
+    const cameraSection = screen.getByTestId('board-section-camera');
+    expect(within(cameraSection).getByTestId('board-add-card')).toBeTruthy();
+
+    // Remove card directly from Board
+    fireEvent.click(screen.getByRole('button', { name: /^Remover Editorial$/i }));
+    expect(screen.queryAllByTestId('board-card')).toHaveLength(0);
+    expect(screen.getByTestId('active-params-counter').textContent).toBe('0 parâmetros ativos');
   });
 
   it('skips preset confirmation when no pre-selected parameter changes, and confirms with list when overwriting', () => {
-    renderApp();
-    fireEvent.click(screen.getByRole('link', { name: /Presets de Direção/i }));
+    renderApp(['/presets']);
     const cinemaCard = screen.getAllByRole('button', { name: /Cinema 35mm/i })[0]!;
     fireEvent.click(cinemaCard);
 
     // No pre-selected parameters conflict with Cinema 35mm -> applies immediately without modal
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.getByText(/Preset: Cinema 35mm/i)).toBeTruthy();
-    const preview = screen.getByLabelText(/Preview do prompt gerado/i);
-    expect(preview.textContent).toContain('CineStill 800T');
 
     // Switching to another preset overwrites already selected preset parameters -> asks confirmation
     const otherPresetCard = screen.getAllByRole('button', { name: /Sol Brutal/i })[0]!;
@@ -58,7 +88,6 @@ describe('Studio Engine React UI', () => {
     const dialog = screen.getByRole('dialog');
     expect(dialog).toBeTruthy();
     expect(screen.getByText(/Aplicar preset de direção\?/i)).toBeTruthy();
-    // Lists specific overwritten fields inside the confirmation modal
     expect(within(dialog).getByText(/CineStill 800T/i)).toBeTruthy();
 
     // Canceling preserves Cinema 35mm
@@ -71,11 +100,16 @@ describe('Studio Engine React UI', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Aplicar preset$/i }));
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.getByText(/Preset: Sol Brutal/i)).toBeTruthy();
+
+    // Prompt view reflects the selected preset
+    fireEvent.click(screen.getByTestId('back-to-board-btn'));
+    fireEvent.click(screen.getByTestId('view-prompt-btn'));
+    const preview = screen.getByLabelText(/Preview do prompt gerado/i);
+    expect(preview.textContent).toContain('Kodak Ektar 100');
   });
 
   it('mutes model fields in sidebar when mode is set to Still', () => {
-    renderApp();
-    fireEvent.click(screen.getByRole('link', { name: /^Formato$/i }));
+    renderApp(['/format']);
     const stillCard = screen.getAllByRole('button', { name: /Still \/ Produto Isolado/i })[0]!;
     fireEvent.click(stillCard);
 
@@ -87,8 +121,8 @@ describe('Studio Engine React UI', () => {
     expect(modelExpLink.getAttribute('data-muted')).toBe('true');
   });
 
-  it('switches prompt language between PT and EN', () => {
-    renderApp();
+  it('switches prompt language between PT and EN in Prompt screen', () => {
+    renderApp(['/prompt']);
     const preview = screen.getByLabelText(/Preview do prompt gerado/i);
     const ptText = preview.textContent ?? '';
     fireEvent.click(screen.getByRole('button', { name: 'EN' }));
@@ -98,12 +132,11 @@ describe('Studio Engine React UI', () => {
   });
 
   it('saves prompt to local history and displays it in History panel', () => {
-    renderApp();
+    renderApp(['/prompt']);
     fireEvent.click(screen.getByRole('button', { name: /^Salvar$/i }));
-    const historyNav = screen.getByRole('link', { name: /Histórico/i });
-    expect(historyNav).toBeTruthy();
 
-    fireEvent.click(historyNav);
+    fireEvent.click(screen.getByTestId('prompt-back-btn'));
+    fireEvent.click(screen.getByRole('button', { name: /^Histórico$/i }));
     expect(screen.getAllByRole('button', { name: /Reutilizar/i }).length).toBeGreaterThan(0);
   });
 
@@ -124,24 +157,28 @@ describe('Studio Engine React UI', () => {
       },
     });
 
-    renderApp();
+    renderApp(['/prompt']);
 
     // Save first prompt
     fireEvent.click(screen.getByRole('button', { name: /^Salvar$/i }));
     expect(screen.getByRole('button', { name: /^Salvo$/i })).toBeTruthy();
 
-    // Change brand so prompt differs, then copy it (not saved yet -> button reverts to Salvar)
+    // Change brand in Ajustes so prompt differs, then copy it in Prompt view
+    fireEvent.click(screen.getByTestId('prompt-back-btn'));
+    fireEvent.click(screen.getByRole('button', { name: /^Ajustes$/i }));
     const brandInput = screen.getByPlaceholderText(/Nome da marca/i);
     fireEvent.change(brandInput, { target: { value: 'AURORA' } });
+
+    fireEvent.click(screen.getByTestId('back-to-board-btn'));
+    fireEvent.click(screen.getByTestId('view-prompt-btn'));
     expect(screen.getByRole('button', { name: /^Salvar$/i })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /^Copiar$/i }));
     expect(screen.getByRole('button', { name: /^Salvar$/i })).toBeTruthy();
 
     await waitFor(() => {
-      expect(screen.getByRole('link', { name: /Histórico/i })).toBeTruthy();
+      fireEvent.click(screen.getByTestId('prompt-back-btn'));
     });
-
-    fireEvent.click(screen.getByRole('link', { name: /Histórico/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Histórico$/i }));
 
     const items = screen.getAllByTestId('history-item');
     expect(items).toHaveLength(2);
@@ -176,7 +213,7 @@ describe('Studio Engine React UI', () => {
     );
     window.localStorage.setItem(SAVED_STORAGE_KEY, JSON.stringify(prefilled));
 
-    renderApp();
+    renderApp(['/prompt']);
 
     // Current prompt (default brand) is not in the 50 prefilled saved prompts
     fireEvent.click(screen.getByRole('button', { name: /^Salvar$/i }));
@@ -194,23 +231,27 @@ describe('Studio Engine React UI', () => {
   });
 
   it('reverts save button from Salvo to Salvar when loading a saved prompt and changing language', () => {
-    renderApp();
+    renderApp(['/prompt']);
 
     // Save prompt in PT
     fireEvent.click(screen.getByRole('button', { name: /^Salvar$/i }));
     expect(screen.getByRole('button', { name: /^Salvo$/i })).toBeTruthy();
 
     // Change brand so prompt is unsaved, then reload the saved entry from History
+    fireEvent.click(screen.getByTestId('prompt-back-btn'));
+    fireEvent.click(screen.getByRole('button', { name: /^Ajustes$/i }));
     fireEvent.change(screen.getByPlaceholderText(/Nome da marca/i), {
       target: { value: 'OUTRA' },
     });
-    expect(screen.getByRole('button', { name: /^Salvar$/i })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('link', { name: /Histórico/i }));
     fireEvent.click(screen.getByRole('button', { name: /^Reutilizar$/i }));
+
+    // Go to Prompt view and verify it is saved in PT, then switches to Salvar in EN
+    fireEvent.click(screen.getByTestId('back-to-board-btn'));
+    fireEvent.click(screen.getByTestId('view-prompt-btn'));
     expect(screen.getByRole('button', { name: /^Salvo$/i })).toBeTruthy();
 
-    // Switch language to EN -> prompt text changes, so it is no longer saved
     fireEvent.click(screen.getByRole('button', { name: 'EN' }));
     expect(screen.getByRole('button', { name: /^Salvar$/i })).toBeTruthy();
   });
@@ -223,10 +264,11 @@ describe('Studio Engine React UI', () => {
       },
     });
 
-    renderApp();
+    renderApp(['/prompt']);
 
     fireEvent.click(screen.getByRole('button', { name: /^Salvar$/i }));
-    fireEvent.click(screen.getByRole('link', { name: /Histórico/i }));
+    fireEvent.click(screen.getByTestId('prompt-back-btn'));
+    fireEvent.click(screen.getByRole('button', { name: /^Histórico$/i }));
 
     // Copy directly from the saved card in HistoryPanel
     const savedCard = screen.getByTestId('history-item');
@@ -236,11 +278,10 @@ describe('Studio Engine React UI', () => {
       expect(screen.getByRole('button', { name: /Copiados \(1\/50\)/i })).toBeTruthy();
     });
     expect(screen.getByRole('button', { name: /Salvos \(1\/50\)/i })).toBeTruthy();
-    expect(screen.getByRole('link', { name: /Histórico/i })).toBeTruthy();
   });
 
   it('asks confirmation before clearing history or resetting settings', () => {
-    renderApp();
+    renderApp(['/settings']);
 
     // Change brand so "Limpar tudo" appears in ProductPanel
     const brandInput = screen.getByPlaceholderText(/Nome da marca/i);
@@ -264,8 +305,11 @@ describe('Studio Engine React UI', () => {
     expect((screen.getByPlaceholderText(/Nome da marca/i) as HTMLInputElement).value).toBe('');
 
     // Save a prompt and test confirmation in HistoryPanel
+    fireEvent.click(screen.getByTestId('back-to-board-btn'));
+    fireEvent.click(screen.getByTestId('view-prompt-btn'));
     fireEvent.click(screen.getByRole('button', { name: /^Salvar$/i }));
-    fireEvent.click(screen.getByRole('link', { name: /Histórico/i }));
+    fireEvent.click(screen.getByTestId('prompt-back-btn'));
+    fireEvent.click(screen.getByRole('button', { name: /^Histórico$/i }));
 
     fireEvent.click(screen.getByRole('button', { name: /^Limpar tudo$/i }));
     expect(screen.getByRole('dialog')).toBeTruthy();
@@ -284,9 +328,10 @@ describe('Studio Engine React UI', () => {
   });
 
   it('displays words, characters and references count in HistoryDetailModal', () => {
-    renderApp();
+    renderApp(['/prompt']);
     fireEvent.click(screen.getByRole('button', { name: /^Salvar$/i }));
-    fireEvent.click(screen.getByRole('link', { name: /Histórico/i }));
+    fireEvent.click(screen.getByTestId('prompt-back-btn'));
+    fireEvent.click(screen.getByRole('button', { name: /^Histórico$/i }));
 
     fireEvent.click(screen.getByTestId('history-item'));
     const detailModal = screen.getByRole('dialog');

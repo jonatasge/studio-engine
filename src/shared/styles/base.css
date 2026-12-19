@@ -5,7 +5,7 @@
   overflow: hidden;
 }
 
-@media (max-width: 1020px) {
+@media (max-width: 1023px) {
   #app {
     height: auto;
     overflow: visible;

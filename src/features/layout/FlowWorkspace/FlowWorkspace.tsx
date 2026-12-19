@@ -3,12 +3,11 @@ import styles from './FlowWorkspace.module.css';
 
 interface FlowWorkspaceProps {
   sidebar: ReactNode;
-  aside: ReactNode;
   centerRef?: RefObject<HTMLElement | null>;
   children: ReactNode;
 }
 
-export function FlowWorkspace({ sidebar, aside, centerRef, children }: FlowWorkspaceProps) {
+export function FlowWorkspace({ sidebar, centerRef, children }: FlowWorkspaceProps) {
   return (
     <main className={styles['flow-workspace']}>
       {sidebar}
@@ -20,7 +19,6 @@ export function FlowWorkspace({ sidebar, aside, centerRef, children }: FlowWorks
       >
         {children}
       </section>
-      {aside}
     </main>
   );
 }

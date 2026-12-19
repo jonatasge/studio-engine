@@ -1,0 +1,120 @@
+.board-view {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1.5rem calc(var(--workspace-col-padding) + 0.5rem) 3rem;
+}
+
+.board-view__inner {
+  max-width: var(--container-max-width);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.board-view__toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-bottom: 1.15rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.board-view__intro {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.board-view__kicker {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--amber-lux);
+}
+
+.board-view__subtitle {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.board-view__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.board-view__sections {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+.board-view__section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.board-view__section-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.board-view__section-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.board-view__section-desc {
+  margin: 0.15rem 0 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.board-view__section-count {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.board-view__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.9rem;
+  align-items: stretch;
+}
+
+@media (max-width: 1023px) {
+  .board-view {
+    overflow: visible;
+    padding: 1rem 0.85rem 2.5rem;
+  }
+
+  .board-view__inner {
+    gap: 1.4rem;
+  }
+
+  .board-view__sections {
+    gap: 2rem;
+  }
+
+  .board-view__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+}

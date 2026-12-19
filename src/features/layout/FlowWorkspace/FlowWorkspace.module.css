@@ -5,7 +5,7 @@
   max-width: var(--container-max-width);
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 248px minmax(370px, 1fr) clamp(300px, 28vw, 410px);
+  grid-template-columns: 260px minmax(0, 1fr);
   gap: 0.25rem;
   align-items: stretch;
   overflow: hidden;
@@ -18,13 +18,14 @@
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  padding: var(--workspace-col-padding);
+  padding: var(--workspace-col-padding) calc(var(--workspace-col-padding) + 0.25rem);
 }
 
-@media (max-width: 1020px) {
+@media (max-width: 1023px) {
   .flow-workspace {
-    grid-template-columns: 1fr;
-    padding: 0.9rem 0.9rem 165px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
     overflow: visible;
   }
 
@@ -32,6 +33,6 @@
     height: auto;
     min-width: 0;
     overflow: visible;
-    padding: 0;
+    padding: 0.85rem;
   }
 }

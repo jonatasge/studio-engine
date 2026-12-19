@@ -1,5 +1,10 @@
 import type { NavSectionId } from './catalog';
 
+export const APP_ROUTES = {
+  board: '/',
+  prompt: '/prompt',
+} as const;
+
 export const NAV_ROUTES: Record<NavSectionId, string> = {
   produto: '/settings',
   presets: '/presets',
